@@ -169,7 +169,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
    <div class="act" style="max-width:440px;margin:12px auto 0"><button id="editBtn">Розставити кнопки</button><button class="alt" id="resetLay">Кнопки за замовчуванням</button></div></div>
   <div class="pane sel" id="pPlay">
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
-  <div class="diff" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button></div>
+  <div class="diff" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button><button data-m="4">Руїни</button></div>
   <div class="diff" id="modeSel"><span>Режим</span><button data-m="0" class="sel">Знищення</button><button data-m="1">Заряд</button><button data-m="2">Розминка</button></div>
   <div class="diff" id="bcnt"><span>Вороги</span><button data-n="3">3</button><button data-n="5" class="sel">5</button><button data-n="8">8</button></div>
   <div class="diff" id="acnt"><span>Союзники</span><button data-n="0">0</button><button data-n="2" class="sel">2</button><button data-n="4">4</button></div>
@@ -298,6 +298,53 @@ function oaza(add,col){const box=(x,y,z,w,h,d,m,ry=0)=>{const o=new THREE.Mesh(n
  lamp(-5.5,4,-14.6,Math.PI);lamp(5.5,4,-14.6,Math.PI);lamp(-7.9,3.6,4,Math.PI/2);lamp(7.9,3.6,-2,-Math.PI/2);
  const fn=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.1,.9,20),M.stone);fn.position.set(0,.45,-26);add(fn);const wt=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.1,20),dm(0x3a8ab0));wt.position.set(0,.88,-26);add(wt);
  const fc=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,1.4,8),M.stone);fc.position.set(0,1.4,-26);add(fc);boxesC(0,-26,3.6,3.6,.9)}
+M.moss=new THREE.MeshLambertMaterial({map:tex('#7f8571','30,70,20',1)});
+M.moss2=new THREE.MeshLambertMaterial({map:tex('#6a7060','30,60,20',1)});
+M.mpave=new THREE.MeshLambertMaterial({map:tex('#8c8e7a','40,70,30',1,44)});
+function ruins(add){const box=(x,y,z,w,h,d,m,ry=0,rx=0,rz=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof m=='number'?dm(m):m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);add(o);return o},R_=Math.random;
+ const B=MAPS.find(m=>m.deco==ruins).blocks;
+ {const cv=document.createElement('canvas');cv.width=8;cv.height=256;const q=cv.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#4a86b8');gr.addColorStop(.42,'#a8cbd8');gr.addColorStop(.5,'#d4dcc4');gr.addColorStop(1,'#9aa888');q.fillStyle=gr;q.fillRect(0,0,8,256);
+  add(new THREE.Mesh(new THREE.SphereGeometry(150,24,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide,fog:false,depthWrite:false})));
+  [[-60,50,-90],[50,58,-100],[-100,46,40],[95,50,30],[10,62,110]].forEach(([x,y,z])=>{for(let i=0;i<6;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(6+R_()*5,10,8),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.8}));c.scale.y=.42;c.position.set(x+i*7-17,y+R_()*3,z+R_()*8);add(c)}})}
+ // capstones + moss on wall tops, plinths
+ B.forEach(([x,z,w,d,h,mt])=>{if(mt!='moss'&&mt!='moss2')return;box(x,h+.12,z,w+.25,.24,d+.25,0x737866);box(x,h+.27,z,w*.8,.08,d*.8,0x4e6a30);box(x,.2,z,w+.12,.4,d+.12,0x5f6553)});
+ // vines on walls
+ for(let i=0;i<60;i++){const b=B[R_()*B.length|0];const [x,z,w,d,h]=b;if(h<2.5)continue;const side=R_()<.5?-1:1,ax=w>d,len=.8+R_()*(h-1),px=ax?x+(R_()-.5)*(w-.4):x+side*(w/2+.04),pz=ax?z+side*(d/2+.04):z+(R_()-.5)*(d-.4);
+  const v=box(px,h-len/2,pz,ax?.12+R_()*.25:.05,len,ax?.05:.12+R_()*.25,R_()<.5?0x3e6a28:0x4d7a30);for(let k=0;k<3;k++)box(px+(ax?(R_()-.5)*.4:side*.03),h-R_()*len,pz+(ax?side*.03:(R_()-.5)*.4),ax?.22:.05,.16,ax?.05:.22,0x5a8a34)}
+ // jungle trees
+ const tree=(x,z,h)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.28,.45,h,8),dm(0x5a4a38));t.position.set(x,h/2,z);add(t);[0,1,2,3].forEach(k=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.25,.5,1.1),dm(0x4a3c2c));r.position.set(x+Math.cos(k*1.6)*.45,.2,z+Math.sin(k*1.6)*.45);r.rotation.y=-k*1.6;add(r)});
+  for(let k=0;k<6;k++){const c=new THREE.Mesh(new THREE.SphereGeometry(1.6+R_()*1.4,10,8),dm(k%2?0x2f5a24:0x3a6e2c));c.scale.y=.55;c.position.set(x+(R_()-.5)*3.4,h+(R_()-.3)*1.2,z+(R_()-.5)*3.4);add(c)}boxesC(x,z,.9,.9,h)};
+ [[-38,-37,9],[38,-36,10],[-37,37,11],[37,24,9],[-26,-30,8],[24,-30,8.5],[-37,8,9],[12,26,8],[-10,36,10],[38,-18,9],[-14,-30,7]].forEach(p=>tree(...p));
+ // bushes / ferns
+ for(let i=0;i<46;i++){const b=B[R_()*B.length|0],[x,z,w,d]=b,side=R_()<.5?-1:1,ax=R_()<.5,px=ax?x+(R_()-.5)*w:x+side*(w/2+.5),pz=ax?z+side*(d/2+.5):z+(R_()-.5)*d;if(Math.abs(px)>39||Math.abs(pz)>39)continue;
+  for(let k=0;k<5;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.14,.9+R_()*.5,4),dm(k%2?0x3a7a2a:0x4e8a34));f.position.set(px,.35,pz);f.rotation.set((R_()-.5)*1.4,R_()*6,(R_()-.5)*1.4);add(f)}}
+ // grass patches & rubble
+ for(let i=0;i<40;i++){const g=new THREE.Mesh(new THREE.CircleGeometry(.8+R_()*1.6,8),dm(R_()<.5?0x5e7a3a:0x6e8448));g.rotation.x=-Math.PI/2;g.position.set((R_()-.5)*76,.025,(R_()-.5)*76);add(g)}
+ for(let i=0;i<30;i++){const r=.2+R_()*.4;box((R_()-.5)*74,r/2,(R_()-.5)*74,r*1.6,r,r*1.2,R_()<.5?0x7a7e6c:0x6a6e5e,R_()*3)}
+ // fallen column
+ {const c=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,4,10),M.moss2);c.rotation.set(0,.6,Math.PI/2);c.position.set(-31,.55,-6);add(c);boxesC(-31,-6,3,2.4,1.1)}
+ // pyramid on the horizon
+ for(let i=0;i<7;i++){const w=34-i*4.4;box(0,1.8+i*3.6,62,w,3.6,w,i%2?0x7a7f6a:0x6e7360)}box(0,27.8,62,5,4,5,0x5e6352);box(0,28.2,59.4,2,2.6,.2,0x1a1a14);
+ for(let i=0;i<14;i++)box(0,.9+i*1.85,62-17+i*1.6*.95,5,.5,1.4,0x8a8e78);
+ // lintels: T gate (wood), temple door (stone)
+ box(0,5.4,-20,6,.6,1.3,0x5a3c22);[-1.8,0,1.8].forEach(x=>box(x,5.8,-20,.35,.3,1.4,0x4a3018));
+ box(31.25,4.2,30,4,.7,1.2,0x6a6f5c);box(31.25,4.9,30,2.5,1.4,1.1,M.moss);
+ // carved stone face above temple door
+ {const fx=31.25,fz=29.35;box(fx,5.1,fz,2.2,1.8,.25,0x8a8e78);[-1,1].forEach(k=>{box(fx+k*.45,5.45,fz-.15,.45,.22,.12,0x5a5e4c);box(fx+k*.45,5.45,fz-.2,.18,.18,.06,0x2a2c22)});
+  box(fx,5.05,fz-.2,.3,.55,.2,0x7a7e6a);box(fx,4.6,fz-.15,.8,.15,.12,0x3a3c30);box(fx,5.85,fz-.12,2.4,.3,.2,0x6a6f5c)}
+ // temple interior: dark floor, ceiling, altar
+ {const fl=new THREE.Mesh(new THREE.PlaneGeometry(17,9.5),dm(0x4a4c3e));fl.rotation.x=-Math.PI/2;fl.position.set(31,.02,35);add(fl);box(31,3.8,35,17,.4,9.5,0x5a5e4c);box(31,.5,38,3,1,1.4,0x8a8e78);box(31,1.05,38,3.2,.1,1.6,0x9a9e88);
+  [[29.6,38],[32.4,38]].forEach(([x,z])=>{box(x,1.2,z,.3,.3,.3,0xd8b040)})}
+ // torches
+ const torch=(x,z,light)=>{box(x,1,z,.14,2,.14,0x4a3018);box(x,2.05,z,.3,.2,.3,0x2a2a22);const fl=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,6),new THREE.MeshBasicMaterial({color:0xffa030}));fl.position.set(x,2.4,z);add(fl);
+  const f2=new THREE.Mesh(new THREE.ConeGeometry(.09,.35,6),new THREE.MeshBasicMaterial({color:0xfff0a0}));f2.position.set(x,2.35,z);add(f2);if(light){const p=new THREE.PointLight(0xff9a40,.55,6,1.5);p.position.set(x,2.6,z);add(p)}};
+ torch(29.2,29.2,1);torch(33.3,29.2,1);torch(26,36,1);torch(36,36,0);torch(-1.6,-19.2,0);torch(1.6,-19.2,0);torch(-19.2,24,0);
+ // site signs
+ const sign=(t,x,y,z,ry)=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const q=cv.getContext('2d');q.fillStyle='#9a2a22';q.fillRect(4,4,120,120);q.strokeStyle='#d8c090';q.lineWidth=6;q.strokeRect(10,10,108,108);q.fillStyle='#f2e2c0';q.font='bold 88px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,64,70);
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)}));o.position.set(x,y,z);o.rotation.y=ry;add(o)};
+ sign('A',-18.45,2.3,24,-Math.PI/2);sign('A',-30,1.8,16.53,0);sign('B',21.45,1.8,16,-Math.PI/2);sign('B',26,2.6,29.45,Math.PI);
+ // broken pillars tops
+ [[-30,-8,4.5],[-34,-2,3],[-28,4,2.2],[-36,-14,4],[-24,-16,3.4]].forEach(([x,z,h])=>{box(x,h+.15,z,1.5,.3,1.5,0x737866);box(x+.2,h+.4,z-.1,.7,.3,.6,0x737866,.5,.2)})}
 function boxesC(x,z,w,d,h){boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:h})}
 const S=40;
 const MAPS=[{n:'Пустеля',sky:0xe8c896,hemi:[0xfff3dc,0x7a5a30],ground:'ground',edge:'dark',A:{x:-26,z:31},B:{x:21,z:31},
@@ -322,7 +369,14 @@ const MAPS=[{n:'Пустеля',sky:0xe8c896,hemi:[0xfff3dc,0x7a5a30],ground:'gr
   [14,25.5,1,10,4.5,'blue'],[14,16.5,1,3,5,'blue'],[14,21.5,1,1,5,'blue'],[34,13,8,6,6,'wall'],[26,15,6,1,2.8,'stone'],[-26,14,8,1,3,'stone'],
   [-22,-27,1,8,4,'stone'],[22,-27,1,8,4,'stone'],[0,30,6,1,2.4,'stone']],
  crates:[[-28,26,2,2,2],[-26,26,2,2,1.1],[-23,30,2,2,1.1],[-33,31,2,2,2],[24,26,2,2,2],[28,30,2,2,1.1],[30,26,2,2,1.1],[33,32,2,2,2],
-  [-26,-4,2,2,1.1],[-26,-10,2,2,1.1],[-34,-12,2,2,2],[3,-6,2,2,1.1],[-3,4,2,2,2],[34,-6,2,2,1.1],[26,-12,2,2,2],[-8,26,2,2,1.1],[8,30,2,2,1.1],[-30,-30,2,2,1.1],[30,-30,2,2,1.1]]}];
+  [-26,-4,2,2,1.1],[-26,-10,2,2,1.1],[-34,-12,2,2,2],[3,-6,2,2,1.1],[-3,4,2,2,2],[34,-6,2,2,1.1],[26,-12,2,2,2],[-8,30,2,2,1.1],[8,30,2,2,1.1],[-30,-30,2,2,1.1],[30,-30,2,2,1.1]]},
+ {n:'Руїни',sky:0xc8d4c0,hemi:[0xf2ffe6,0x4a5a3a],ground:'mpave',edge:'moss2',A:{x:-28,z:27},B:{x:27,z:21},deco:ruins,
+ blocks:[[-16,-6,12,16,5,'moss'],[17,-8,10,14,5,'moss'],[-6,12,1,14,4.5,'moss'],[6,8,1,10,4.5,'moss'],[0,20,6,4,6,'moss2'],
+  [-5.5,-20,7,1,5.5,'moss'],[5.5,-20,7,1,5.5,'moss'],[-24,-24,1,10,4,'moss'],[24,-24,1,10,4,'moss'],
+  [-32,16,14,1,3,'moss'],[-18.5,26,1,14,4,'moss'],[-12,6,10,1,3,'moss2'],
+  [26,30,8,1,5.5,'moss'],[35.75,30,6.5,1,5.5,'moss'],[22,35,1,9,5.5,'moss'],[22,16,1,8,3,'moss'],[30,0,1,16,4,'moss'],[14,14,8,1,3,'moss2'],
+  [-30,-8,1.2,1.2,4.5,'moss2'],[-34,-2,1.2,1.2,3,'moss2'],[-28,4,1.2,1.2,2.2,'moss2'],[-36,-14,1.2,1.2,4,'moss2'],[-24,-16,1.2,1.2,3.4,'moss2']],
+ crates:[[-30,24,2,2,2],[-27,29,2,2,1.1],[-34,30,2,2,1.1],[-23,21,2,2,1.1],[27,24,2,2,1.1],[30,19,2,2,2],[24,20,2,2,1.1],[2,0,2,2,1.1],[-2,-10,2,2,1.1],[12,21,2,2,2],[-12,15,2,2,1.1],[34,-12,2,2,1.1],[-30,-28,2,2,2],[9,-26,2,2,1.1],[-34,10,2,2,1.1]]}];
 const snowGeo=new THREE.BufferGeometry(),snowN=900,snowP=new Float32Array(snowN*3);for(let i=0;i<snowN;i++){snowP[i*3]=(Math.random()-.5)*80;snowP[i*3+1]=Math.random()*22;snowP[i*3+2]=(Math.random()-.5)*80}
 snowGeo.setAttribute('position',new THREE.BufferAttribute(snowP,3));const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.85}));snow.visible=false;scene.add(snow);
 function updSnow(dt){if(!snow.visible)return;for(let i=0;i<snowN;i++){snowP[i*3+1]-=dt*(1.5+(i%5)*.3);snowP[i*3]+=Math.sin(i+performance.now()/900)*dt*.4;if(snowP[i*3+1]<0)snowP[i*3+1]=22}snowGeo.attributes.position.needsUpdate=true}

@@ -118,6 +118,9 @@ h1{font:clamp(40px,9vw,64px)/1.02 'Russo One',sans-serif;margin:0 0 6px;color:va
 #scope{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at center,transparent 0 37vmin,#000 calc(37vmin + 2px))}
 #scope:before,#scope:after{content:"";position:absolute;background:#000}
 #scope:before{left:0;right:0;top:50%;height:2px;margin-top:-1px}#scope:after{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
+#scope.dot{background:radial-gradient(circle at center,rgba(120,160,140,.06) 0 33vmin,#0c0c0c calc(33vmin + 1px) calc(34.5vmin),rgba(0,0,0,.93) calc(34.5vmin + 1px))}
+#scope.dot:before{left:50%;top:50%;right:auto;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 8px 2px rgba(255,40,40,.8)}
+#scope.dot:after{display:none}
 .diff span{align-self:center;font-size:14px;opacity:.75;min-width:70px;text-align:right}
 .case canvas{width:120px;height:60px;position:static;margin:0 auto}
 .case.own{border-color:#9be37a}
@@ -259,7 +262,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 <div id="scope"></div>
 <div id="cross"><i></i><i></i><i></i><i></i><b></b><u></u></div><div id="dnum"></div><div id="streak"></div><div id="lowhp"></div>
 <div id="dmg"></div><div id="flashW"></div><div id="hitdir"></div>
-<div id="msg"></div>
+<div id="netst" style="position:absolute;left:50%;top:50px;transform:translateX(-50%);font:12px sans-serif;color:#9fd8ff;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;display:none;pointer-events:none"></div><div id="msg"></div>
 <div id="spec"></div>
 <div id="ctl">
   <div id="stickZone"></div><div id="stick"><div id="knob"></div></div>
@@ -287,6 +290,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
   <div class="diff maps" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button><button data-m="4">Руїни</button><button data-m="5">Фортеця</button><button data-m="6">Завод</button></div>
   <div class="diff" id="modeSel"><span>Режим</span><button data-m="0" class="sel">Знищення</button><button data-m="1">Заряд</button><button data-m="2">Розминка</button><button data-m="3">Онлайн</button></div>
+  <div class="diff" id="netRow" style="display:none"><span>Код кімнати</span><input id="netCode" inputmode="numeric" maxlength="6" style="width:110px;font:700 20px 'Russo One',sans-serif;letter-spacing:3px;text-align:center;background:#11151a;color:#fff;border:1px solid #f0a030;border-radius:6px;padding:8px"><span id="netInfo" style="font-size:12px;opacity:.8;margin-left:8px">Скажи другу цей код — він вводить такий самий. Карта береться в того, хто зайшов першим.</span></div>
   <div class="diff" id="bcnt"><span>Вороги</span><button data-n="3">3</button><button data-n="5" class="sel">5</button><button data-n="8">8</button></div>
   <div class="diff" id="acnt"><span>Союзники</span><button data-n="0">0</button><button data-n="2" class="sel">2</button><button data-n="4">4</button></div>
   <div class="diff" id="diff"><span>Складність</span><button data-d="0">Легко</button><button data-d="1" class="sel">Нормально</button><button data-d="2">Важко</button></div>
@@ -989,7 +993,7 @@ const GAC={};function agGLB(k){if(GAC[k])return GAC[k];const d=GAG[k];const mats
 const GLC={};function glGeo(k){if(GLC[k])return GLC[k];const d=GLM[k],dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
  const P=new Uint16Array(dec(d.p)),N=new Int8Array(dec(d.n)),U=new Uint16Array(dec(d.u)),I=d.i32?new Uint32Array(dec(d.i)):new Uint16Array(dec(d.i));
  const pos=new Float32Array(P.length),nr=new Float32Array(N.length),uv=new Float32Array(U.length);for(let i=0;i<P.length;i++){pos[i]=d.mn[i%3]+P[i]/65535*d.sc;nr[i]=N[i]/127}for(let i=0;i<U.length;i++)uv[i]=d.umn?d.umn[i%2]+U[i]/65535*d.usc[i%2]:U[i]/65535;
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingBox();if(d.gr)d.gr.forEach(r=>g.addGroup(r[0],r[1],r[2]));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingBox();if(k=='aug'){const keep=[],ng=[],GR=d.gr||[[0,I.length,0]];for(const [st,cn,mi] of GR){const s0=keep.length;for(let t=st;t<st+cn;t+=3){let y=0,nx=0;for(let q=0;q<3;q++){y+=pos[I[t+q]*3+1];nx+=nr[I[t+q]*3]}if(!(y/3>12.3&&Math.abs(nx/3)>.85))keep.push(I[t],I[t+1],I[t+2])}ng.push([s0,keep.length-s0,mi])}g.setIndex(keep);if(d.gr)ng.forEach(r=>g.addGroup(r[0],r[1],r[2]))}else if(d.gr)d.gr.forEach(r=>g.addGroup(r[0],r[1],r[2]));
  const mk=s=>{if(!s)return null;const im=new Image(),t=new THREE.Texture(im);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;im.onload=()=>{t.needsUpdate=true};im.src=s;return t};
  const texs=(d.tl||[d.tex]).map(mk),tex=texs[0];return GLC[k]={g,tex,texs}}
 function glFit(k,sz,bot){const {g}=glGeo(k),bb=g.boundingBox,d=bb.getSize(new THREE.Vector3()),sc=sz/Math.max(d.x,d.y,d.z),o=new THREE.Mesh(g,glMat(k)),G=new THREE.Group();o.scale.setScalar(sc);o.position.set(-(bb.min.x+bb.max.x)/2*sc,bot?-bb.min.y*sc:-(bb.min.y+bb.max.y)/2*sc,-(bb.min.z+bb.max.z)/2*sc);G.add(o);G.userData.h=d.y*sc;return G}
@@ -1363,16 +1367,23 @@ let NAV=null;function navPath(a,g){if(!NAV||NAV.n!==spots.length){const m=new Ma
  if(!prev.has(s1))return null;const path=[{x:g.x,z:g.z}];for(let q=s1;q;q=prev.get(q))path.unshift(q);return path}
 
 // ---- online (room capability): players share presence; each client owns its own hp ----
-const NET={want:0,room:null,me:null,R:new Map(),hits:[],hs:0,sh:0,team:0,seen:{},init:0,t:0,kb:null,wasAlive:true,warned:0};
+const NET={nr:null,code:'',joining:0,want:0,room:null,me:null,R:new Map(),hits:[],hs:0,sh:0,team:0,seen:{},init:0,t:0,kb:null,wasAlive:true,warned:0};
 async function netInit(){if(NET.init)return;NET.init=1;try{const u=window.claude&&window.claude.use;if(!u)return;const r=await window.claude.use('room');if(!r)return;NET.room=r;r.onPeers(()=>{},()=>{NET.room=null})}catch(e){NET.room=null}}
+function respawnNet(){const PS=MAPS[mapI].ps||{x:0,z:-34};P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.vy=0;P.yaw=Math.PI;netSpawn()}
 function netSpawn(){if(!NET.want)return;if(NET.team==1){const ES=MAPS[mapI].es||{x:0,z:34};P.x=ES.x+(Math.random()-.5)*6;P.z=ES.z;P.yaw=0}}
 function netHit(e,dmg,head,how){NET.hits.push({t:e.peer,d:Math.round(dmg),h:head?1:0,s:++NET.hs,w:how||null});if(NET.hits.length>8)NET.hits.shift()}
 function netDrop(b){scene.remove(b.g);for(let i=botParts.length-1;i>=0;i--)if(b.parts.includes(botParts[i]))botParts.splice(i,1);const i=bots.indexOf(b);if(i>=0)bots.splice(i,1);NET.R.delete(b.peer)}
 const netNum=(v,d=0)=>typeof v=='number'&&isFinite(v)?v:d;
-function netTick(dt){const r=NET.room;if(!r){if(NET.want&&state==='play'&&!NET.warned&&NET.init){NET.warned=1;setTimeout(()=>{if(!NET.room)say('Онлайн тут недоступний: відкрий гру за запрошенням на claude.ai',4000)},8000)}return}
+function netCodeNow(){const v=String(($('netCode')||{}).value||'').replace(/[^0-9]/g,'').slice(0,6);return v||'0'}
+function netRoomSync(){const r=NET.room;if(!r||NET.joining)return;const want=NET.want&&(state==='play'||state==='end')?'g-'+netCodeNow():'';if(want===NET.code)return;NET.joining=1;
+ (async()=>{try{if(NET.nr){const o=NET.nr;NET.nr=null;await o.leave().catch(()=>{})}for(const [,b] of NET.R)netDrop(b);NET.seen={};if(want){NET.nr=await r.join(want)}NET.code=want}catch(e){NET.code=want;NET.nr=null;say('Не вдалося зайти в кімнату',2500)}NET.joining=0})()}
+function netTick(dt){if(NET.room)netRoomSync();const r=NET.nr;const st=$('netst');if(st)st.style.display=NET.want&&(state==='play'||state==='end')?'block':'none';
+ if(NET.want&&st&&(state==='play'||state==='end')){if(!NET.room)st.textContent=NET.init?'Онлайн недоступний: зайди в гру за запрошенням на claude.ai':'Підключення…';else if(!r)st.textContent='Заходжу в кімнату '+netCodeNow()+'…';else{const n=r.peers().filter(p=>p.presence&&p.presence.g===1).length;st.textContent='Кімната '+netCodeNow()+' · гравців: '+Math.max(1,n)}}if(!r)return;
  const all=r.peers(),mine=all.find(p=>p.sameTab);if(mine)NET.me=mine.peer;const ing=NET.want&&(state==='play'||state==='end');
  NET.t-=dt;if(NET.t<=0){NET.t=1/15;r.presence({g:ing?1:0,m:mapI,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),yw:+P.yaw.toFixed(3),cr:+(P.cr||0).toFixed(2),al:P.alive?1:0,sh:NET.sh,w:W[wi].t,hits:NET.hits,k:P.k||0,d:P.d||0,kb:NET.kb,n:NET.name||(NET.name='Гравець '+String(NET.me||'').slice(-3).toUpperCase())}).catch(()=>{})}
- const ps=ing?all.filter(p=>!p.sameTab&&!p.isMe&&p.kind=='viewer'&&p.presence&&p.presence.g===1&&p.presence.m===mapI):[];
+ const ps0=ing?all.filter(p=>!p.sameTab&&p.kind=='viewer'&&p.presence&&p.presence.g===1):[];
+ if(ing&&NET.me&&ps0.length){const host=[...ps0.map(p=>p.peer),NET.me].sort()[0];if(host!==NET.me){const hp=ps0.find(p=>p.peer===host),hm=hp&&hp.presence.m;if(typeof hm=='number'&&MAPS[hm]&&hm!==mapI){for(const [,b] of NET.R)netDrop(b);buildMap(hm);document.querySelectorAll('#mapSel button').forEach(x=>x.classList.toggle('sel',+x.dataset.m===hm));respawnNet();say('Карта: '+MAPS[hm].n,2000)}}}
+ const ps=ps0.filter(p=>p.presence.m===mapI);
  if(NET.me){const ids=[NET.me,...ps.map(p=>p.peer)].sort(),t=ids.indexOf(NET.me)%2;if(t!==NET.team){NET.team=t;if(ing&&P.alive){netSpawn()}}}
  const seenNow=new Set(),ms=mySide(),ids=[NET.me,...ps.map(p=>p.peer)].sort();
  for(const p of ps){const q=p.presence;seenNow.add(p.peer);let b=NET.R.get(p.peer);
@@ -1441,7 +1452,7 @@ tap('bJump',()=>jump=true);tap('bReload',reload);tap('bSwap',()=>swap());tap('bS
 
 // menu
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b);[...$(id).querySelectorAll('button')].forEach(x=>x.classList.toggle('sel',x===b))});
-pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{mode=+b.dataset.m;NET.want=mode==3?1:0;if(mode==3){mode=2;netInit()}showSites();needNew=true});pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
+pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{mode=+b.dataset.m;NET.want=mode==3?1:0;$('netRow').style.display=NET.want?'flex':'none';if(mode==3){mode=2;netInit();const c=$('netCode');if(!c.value)c.value=String(1000+Math.random()*9000|0)}showSites();needNew=true});pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
 let needNew=false;
 function pause(){if(state!=='play')return;state='pause';firing=false;mv.x=mv.y=0;$('menu').style.display='grid';$('ctl').style.display='none';document.querySelector('h1').textContent='Пауза';
  $('sub').textContent='Гра на паузі. Тут можна змінити налаштування.';$('go').textContent='Продовжити';$('newr').style.display='inline-block';needNew=false;shop();if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
@@ -1588,8 +1599,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(spec){const q=spec.g.position,ry=spec.g.rotation.y,hx=q.x,hz=q.z;let L=2.6;tmp.set(Math.sin(ry),.25,Math.cos(ry)).normalize();ray.set(V1.set(hx,1.8,hz),tmp);ray.far=L;const wh=ray.intersectObjects(walls)[0];if(wh)L=Math.max(.6,wh.distance-.3);cam.position.set(hx+tmp.x*L,1.8+tmp.y*L,hz+tmp.z*L);cam.rotation.set(-.16,ry,0,'YXZ');$('spec').style.display='block';$('spec').textContent='Спостереження: '+spec.name}
   else{P.crT=(keys.KeyC||keys.ControlLeft||crTouch)?1:0;P.cr+=(P.crT-P.cr)*Math.min(1,dt*10);cam.position.set(P.x,P.y+(P.alive?1.6-.55*P.cr:.4),P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ');if(shk>0){const a=shk*shk;cam.rotation.x+=(Math.random()-.5)*.03*a;cam.rotation.y+=(Math.random()-.5)*.03*a;cam.rotation.z=(Math.random()-.5)*.02*a}$('spec').style.display='none'}
   const tf=scoped?w.zoom:SET.fov;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*14);cam.updateProjectionMatrix()}
-  const sniperView=scoped&&w.t=='sniper'&&cam.fov<SET.fov-8;$('scope').style.display=sniperView?'block':'none';$('cross').style.display=sniperView?'none':'block';
-  const mvg=(Math.abs(fx_)+Math.abs(fz_))>.1,bob=mvg?Math.sin(now/110)*.012:0;let dyw=P.yaw-SW.py;if(dyw>Math.PI)dyw-=Math.PI*2;if(dyw<-Math.PI)dyw+=Math.PI*2;SW.py=P.yaw;const dpt=P.pitch-SW.pp;SW.pp=P.pitch;const kk=Math.min(1,dt*9);SW.x+=(Math.max(-.05,Math.min(.05,dyw*.9))-SW.x)*kk;SW.y+=(Math.max(-.04,Math.min(.04,-dpt*.7))-SW.y)*kk;SW.bx=mvg?Math.cos(now/220)*.012:SW.bx*.9;gun.visible=P.alive&&!(scoped&&w.t=='sniper');
+  const dotView=scoped&&w.m=='bull'&&cam.fov<SET.fov-6,sniperView=scoped&&w.t=='sniper'&&cam.fov<SET.fov-8||dotView;$('scope').style.display=sniperView?'block':'none';$('scope').classList.toggle('dot',dotView);$('cross').style.display=sniperView?'none':'block';
+  const mvg=(Math.abs(fx_)+Math.abs(fz_))>.1,bob=mvg?Math.sin(now/110)*.012:0;let dyw=P.yaw-SW.py;if(dyw>Math.PI)dyw-=Math.PI*2;if(dyw<-Math.PI)dyw+=Math.PI*2;SW.py=P.yaw;const dpt=P.pitch-SW.pp;SW.pp=P.pitch;const kk=Math.min(1,dt*9);SW.x+=(Math.max(-.05,Math.min(.05,dyw*.9))-SW.x)*kk;SW.y+=(Math.max(-.04,Math.min(.04,-dpt*.7))-SW.y)*kk;SW.bx=mvg?Math.cos(now/220)*.012:SW.bx*.9;gun.visible=P.alive&&!(scoped&&(w.t=='sniper'||w.m=='bull'&&cam.fov<SET.fov-6));
   if(w.t=='knife'){kflip=Math.max(0,kflip-dt);const kf=kflip/.7;gun.position.set(.3,-.3+bob+kf*.06,-.55);gun.rotation.set(-.1-swingT*5-kf*.4,.6-swingT*3,-.3+(1-Math.cos(kf*Math.PI))*Math.PI*1.5*(SK[equip[2]].kt==2?-1:1))}
   else{gun.position.set(scoped?0:.24,(scoped?-.15:-.22)+bob-(reloadT>0?.15:0),-.52+recoil*.012);gun.rotation.set(recoil*.02+(reloadT>0?.5:0),0,reloadT>0?-.35:0)}
   if(!scoped){gun.position.x+=SW.x+SW.bx;gun.position.y+=SW.y;gun.rotation.y+=SW.x*1.5;gun.rotation.z+=SW.x*1.2}

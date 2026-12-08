@@ -286,7 +286,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
   <div class="pane sel" id="pPlay">
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
   <div class="diff maps" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button><button data-m="4">Руїни</button><button data-m="5">Фортеця</button><button data-m="6">Завод</button></div>
-  <div class="diff" id="modeSel"><span>Режим</span><button data-m="0" class="sel">Знищення</button><button data-m="1">Заряд</button><button data-m="2">Розминка</button></div>
+  <div class="diff" id="modeSel"><span>Режим</span><button data-m="0" class="sel">Знищення</button><button data-m="1">Заряд</button><button data-m="2">Розминка</button><button data-m="3">Онлайн</button></div>
   <div class="diff" id="bcnt"><span>Вороги</span><button data-n="3">3</button><button data-n="5" class="sel">5</button><button data-n="8">8</button></div>
   <div class="diff" id="acnt"><span>Союзники</span><button data-n="0">0</button><button data-n="2" class="sel">2</button><button data-n="4">4</button></div>
   <div class="diff" id="diff"><span>Складність</span><button data-d="0">Легко</button><button data-d="1" class="sel">Нормально</button><button data-d="2">Важко</button></div>
@@ -1192,7 +1192,7 @@ function dress(b,ai){b.agI=ai;const old=new Set(b.parts);for(let i=botParts.leng
 function pose(b,dt){b.crv+=(b.crT-b.crv)*Math.min(1,dt*7);b.fl=Math.max(0,b.fl-dt*5);poseM(b,b.crv,b.swing,0);b.body.rotation.x=-b.fl*.25;
  b.arms.rotation.x=b.rl>0?(-.35+Math.sin(b.rl*6)*.12)*(b.arms.parent&&b.glb?.3:1):0;b.head.rotation.y=b.rl>0?.3:0}
 const GLBA=[AG.findIndex(a=>a.glb=='swat'),AG.findIndex(a=>a.glb=='expl')].map(i=>i<0?undefined:i);const mySide=()=>AG[SK[equip[3]].ag].side,SIDEA=[[10,12,11,1,4,5],[8,13,2,9,3,6,7]];
-function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{const side=b.team?1-ms:ms,k=c[b.team]++,ai=GLBA[side]??SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(b.agI!==ai)dress(b,ai)})}
+function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{if(b.remote)return;const side=b.team?1-ms:ms,k=c[b.team]++,ai=GLBA[side]??SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(b.agI!==ai)dress(b,ai)})}
 for(let i=0;i<8;i++)makeBot(1);for(let i=0;i<4;i++)makeBot(0);applyTeams();
 const enemyParts=()=>botParts.filter(m=>{const b=m.userData.bot;return b.alive&&b.team==1});
 
@@ -1209,9 +1209,9 @@ const SW={x:0,y:0,bx:0,py:0,pp:0};let score=[0,0],kills=0,roundT=115,state='menu
 const keys={},mv={x:0,y:0};
 const ents=()=>[P,...bots.filter(b=>b.on)];
 const ep=e=>e.isP?e:e.g.position;
-function resetRound(){applyTeams();smokeZ.length=0;clearFires();smokes.forEach(o=>{scene.remove(o.m);o.m.material.dispose()});smokes.length=0;P.blind=0;bots.forEach(b=>{b.blind=0;b.nadeUsed=false;b.lastSeen=null});decals.forEach(m=>scene.remove(m));decals.length=0;freezeT=mode==2?0:3;lastN=-1;if(bomb){scene.remove(bomb.m);bomb=null}planting=false;plantT=0;atk=sites[Math.random()*2|0];const PS=MAPS[mapI].ps||{x:0,z:-34},ES=MAPS[mapI].es;P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.vy=0;P.yaw=Math.PI;P.pitch=0;P.hp=100;P.alive=true;roundT=115;refill();reloadT=0;nades=Math.max(nades,1);slot=0;setW();
+function resetRound(){applyTeams();smokeZ.length=0;clearFires();smokes.forEach(o=>{scene.remove(o.m);o.m.material.dispose()});smokes.length=0;P.blind=0;bots.forEach(b=>{b.blind=0;b.nadeUsed=false;b.lastSeen=null});decals.forEach(m=>scene.remove(m));decals.length=0;freezeT=mode==2?0:3;lastN=-1;if(bomb){scene.remove(bomb.m);bomb=null}planting=false;plantT=0;atk=sites[Math.random()*2|0];const PS=MAPS[mapI].ps||{x:0,z:-34},ES=MAPS[mapI].es;P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.vy=0;P.yaw=Math.PI;P.pitch=0;P.hp=100;P.alive=true;roundT=115;netSpawn();refill();reloadT=0;nades=Math.max(nades,1);slot=0;setW();
  const d=DIFF[difficulty];let e=0,a=0;
- bots.forEach(b=>{const on=b.team?e++<botCount:a++<allyCount;b.on=on;b.hp=b.team?d.hp:100;b.alive=on;b.fall=1;b.crv=b.crT=0;b.ammo=30;b.rl=0;b.g.visible=on;b.g.rotation.set(0,b.team&&!ES?0:b.team?Math.atan2(-ES.x,-ES.z)+Math.PI:Math.PI,0);
+ bots.forEach(b=>{if(b.remote)return;const on=!NET.want&&(b.team?e++<botCount:a++<allyCount);b.on=on;b.hp=b.team?d.hp:100;b.alive=on;b.fall=1;b.crv=b.crT=0;b.ammo=30;b.rl=0;b.g.visible=on;b.g.rotation.set(0,b.team&&!ES?0:b.team?Math.atan2(-ES.x,-ES.z)+Math.PI:Math.PI,0);
   const k=b.team?e-1:a-1;if(b.team&&ES)b.g.position.set(ES.x-6+(k%4)*3.5,0,ES.z+(k>>2)*2.5+Math.random());else b.g.position.set(b.team?-14+k*4:PS.x+(k%2?1:-1)*(2+Math.floor(k/2)*2.5),0,b.team?33+Math.random()*3:PS.z-1+Math.random());b.tgt=null;b.target=null;b.seeT=0;b.shotT=1+Math.random();b.spot=0;b.site=sites[k%2];const rn=score[0]+score[1];b.armor=rn>0&&Math.random()<.75;b.helm=b.armor&&Math.random()<.55;b.carrier=false;b.plT=0;b.path=null})
  defR=mode==1&&(score[0]+score[1])%2==1;defusing=false;P.defT=0;if(mode==1)setTimeout(()=>say(defR?'ЗАХИСТ: не дай ворогам закласти заряд':'АТАКА: заклади заряд на точці A або B',2600),400)}
 function say(t,ms=1600){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,ms)}
@@ -1225,14 +1225,14 @@ function flashDmg(){$('dmg').style.boxShadow='inset 0 0 120px 40px rgba(255,0,0,
 
 function hurt(e,dmg,src,head,how){if(!e.alive||state!=='play')return;
  if(e.isP){if(head&&how==null)dmg*=P.helm?1.25:2.2;if(P.armor>0){const ab=Math.min(P.armor,dmg*.5);P.armor-=ab;dmg-=ab}P.hp-=dmg;flashDmg();if(src&&!src.isP)hitDir(ep(src));addShake(.35+dmg/80);if(P.hp<=0){P.alive=false;kill(e,src,head,how)}}
- else{if(e.armor&&how!='ножем'&&how!='вогнем'){dmg*=head?(e.helm?.72:1):.75}e.hp-=dmg;e.fl=1;if(src&&src!==e){const q=ep(src);e.tgt={x:q.x,z:q.z}}if(e.hp<=0){e.alive=false;e.fall=0;kill(e,src,head,how)}}}
+ else{if(e.remote){if(src===P)netHit(e,dmg,head,how);return}if(e.armor&&how!='ножем'&&how!='вогнем'){dmg*=head?(e.helm?.72:1):.75}e.hp-=dmg;e.fl=1;if(src&&src!==e){const q=ep(src);e.tgt={x:q.x,z:q.z}}if(e.hp<=0){e.alive=false;e.fall=0;kill(e,src,head,how)}}}
 const RANKS=[['Новобранець',0],['Рядовий',300],['Єфрейтор',800],['Сержант',1500],['Старший сержант',2500],['Лейтенант',4000],['Капітан',6000],['Майор',9000],['Полковник',13000],['Генерал',18000]];
 const rankOf=x=>{let i=0;while(i+1<RANKS.length&&x>=RANKS[i+1][1])i++;return i};
 let roundXP=0,roundKills=0;
 function addXP(n){const r0=rankOf(xp);xp+=n;roundXP+=n;const r1=rankOf(xp);if(r1>r0){say('Нове звання: '+RANKS[r1][0],2600);voice('Нове звання! '+RANKS[r1][0]);feed('Нове звання: '+RANKS[r1][0],true)}save()}
 function voice(t){if(!SET.voice||!SET.vol||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='uk-UA';u.rate=1.15;u.volume=SET.vol;speechSynthesis.speak(u)}catch(e){}}
-function respawn(v){if(state!=='play'||mode!=2)return;
- if(v.isP){const PS=MAPS[mapI].ps||{x:0,z:-34};P.hp=100;P.alive=true;P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.vy=0;P.yaw=Math.PI;P.pitch=0;refill();setW();say('Ти знову в бою');return}
+function respawn(v){if(state!=='play'||mode!=2||v.remote)return;
+ if(v.isP){const PS=MAPS[mapI].ps||{x:0,z:-34};P.hp=100;P.alive=true;P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.vy=0;P.yaw=Math.PI;P.pitch=0;netSpawn();refill();setW();say('Ти знову в бою');return}
  const far=spots.filter(q=>Math.hypot(q.x-P.x,q.z-P.z)>25),q=far[Math.random()*far.length|0]||spots[0];
  v.alive=true;v.fall=1;v.hp=v.team?DIFF[difficulty].hp:100;v.g.rotation.set(0,0,0);v.g.position.set(q.x,0,q.z);v.target=null;v.tgt=null;v.seeT=0}
 function kill(v,k,head,how){const kn=k?k.name:'Заряд',vn=v.isP?'Ти':v.name;v.d=(v.d||0)+1;if(k&&k!==v&&k.team!==v.team)k.k=(k.k||0)+1;
@@ -1249,10 +1249,10 @@ function kill(v,k,head,how){const kn=k?k.name:'Заряд',vn=v.isP?'Ти':v.nam
 
 const ray=new THREE.Raycaster(),tmp=new THREE.Vector3(),dir=new THREE.Vector3(),V1=new THREE.Vector3(),V2=new THREE.Vector3();
 function shoot(){const w=W[wi];if(fireT>0||!P.alive)return;
- if(w.t=='knife'){fireT=w.rate;swingT=.25;snd(300,.08,.15,true);cam.getWorldDirection(dir);cam.getWorldPosition(tmp);ray.set(tmp,dir);ray.far=2.4;
+ if(w.t=='knife'){fireT=w.rate;swingT=.25;NET.sh++;snd(300,.08,.15,true);cam.getWorldDirection(dir);cam.getWorldPosition(tmp);ray.set(tmp,dir);ray.far=2.4;
   const h=ray.intersectObjects([...walls,...enemyParts()])[0];if(h&&h.object.userData.bot){dmgNum(h.object.userData.bot,w.dmg,false);hurt(h.object.userData.bot,w.dmg,P,false,'ножем');hitMark();spray(h.point,6,0xa01818,2,.05,.35,6)}else if(h)puff(h.point,0x6b5030);return}
  if(reloadT>0)return;if(ammo[wi]<=0){reload();return}
- ammo[wi]--;fireT=w.rate;recoil=Math.min(recoil+(scoped?.4:1),6);flash.visible=!w.sil;mlight.intensity=w.sil?.4:2.5;gunFlash.intensity=w.sil?.3:2;setTimeout(()=>{flash.visible=false;mlight.intensity=0;gunFlash.intensity=0},45);
+ ammo[wi]--;fireT=w.rate;NET.sh++;recoil=Math.min(recoil+(scoped?.4:1),6);flash.visible=!w.sil;mlight.intensity=w.sil?.4:2.5;gunFlash.intensity=w.sil?.3:2;setTimeout(()=>{flash.visible=false;mlight.intensity=0;gunFlash.intensity=0},45);
  gunSnd(w.t,null,w.sil?.35:1);eject(w.t);if(!w.sil)for(const b of bots)if(b.alive&&b.on&&b.team==1&&!b.target&&!b.carrier){const q=b.g.position;if(Math.hypot(q.x-P.x,q.z-P.z)<32){b.tgt={x:P.x+(Math.random()-.5)*4,z:P.z+(Math.random()-.5)*4};b.stuck=0}}addShake(w.t=='sniper'?.5:w.t=='shotgun'?.45:w.t=='deagle'?.3:.06);
  const moving=Math.abs(mv.x)+Math.abs(mv.y)>.2||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD;
  if(SPR.t>w.rate*2.2+.12)SPR.n=0;SPR.t=0;const air=P.y>groundAt(P,.3,P.y)+.05,mp={sniper:.16,rifle:.07,rifle2:.065,rifle3:.065,bull:.06,smg:.035,pdw:.035,pistol:.03,spistol:.025,deagle:.06,shotgun:.01,ashot:.01}[w.m||w.t]||.04;
@@ -1361,7 +1361,35 @@ let NAV=null;function navPath(a,g){if(!NAV||NAV.n!==spots.length){const m=new Ma
  const s0=near(a),s1=near(g);if(!s0||!s1)return null;const nb=q=>{let r=NAV.adj.get(q);if(r)return r;r=[];for(const[dx,dz]of[[4,0],[-4,0],[0,4],[0,-4]]){const o=NAV.m.get((q.x+dx)+','+(q.z+dz));if(o&&los(V1.set(q.x,1,q.z),V2.set(o.x,1,o.z)))r.push(o)}NAV.adj.set(q,r);return r};
  const prev=new Map([[s0,null]]),Q=[s0];while(Q.length){const q=Q.shift();if(q===s1)break;for(const o of nb(q))if(!prev.has(o)){prev.set(o,q);Q.push(o)}}
  if(!prev.has(s1))return null;const path=[{x:g.x,z:g.z}];for(let q=s1;q;q=prev.get(q))path.unshift(q);return path}
-function botAI(b,dt){if(!b.alive)return;const d=DIFF[difficulty],p=b.g.position,ally=b.team==0;b.spot-=dt;
+
+// ---- online (room capability): players share presence; each client owns its own hp ----
+const NET={want:0,room:null,me:null,R:new Map(),hits:[],hs:0,sh:0,team:0,seen:{},init:0,t:0,kb:null,wasAlive:true,warned:0};
+async function netInit(){if(NET.init)return;NET.init=1;try{const u=window.claude&&window.claude.use;if(!u)return;const r=await window.claude.use('room');if(!r)return;NET.room=r;r.onPeers(()=>{},()=>{NET.room=null})}catch(e){NET.room=null}}
+function netSpawn(){if(!NET.want)return;if(NET.team==1){const ES=MAPS[mapI].es||{x:0,z:34};P.x=ES.x+(Math.random()-.5)*6;P.z=ES.z;P.yaw=0}}
+function netHit(e,dmg,head,how){NET.hits.push({t:e.peer,d:Math.round(dmg),h:head?1:0,s:++NET.hs,w:how||null});if(NET.hits.length>8)NET.hits.shift()}
+function netDrop(b){scene.remove(b.g);for(let i=botParts.length-1;i>=0;i--)if(b.parts.includes(botParts[i]))botParts.splice(i,1);const i=bots.indexOf(b);if(i>=0)bots.splice(i,1);NET.R.delete(b.peer)}
+const netNum=(v,d=0)=>typeof v=='number'&&isFinite(v)?v:d;
+function netTick(dt){const r=NET.room;if(!r){if(NET.want&&state==='play'&&!NET.warned&&NET.init){NET.warned=1;setTimeout(()=>{if(!NET.room)say('Онлайн тут недоступний: відкрий гру за запрошенням на claude.ai',4000)},8000)}return}
+ const all=r.peers(),mine=all.find(p=>p.sameTab);if(mine)NET.me=mine.peer;const ing=NET.want&&(state==='play'||state==='end');
+ NET.t-=dt;if(NET.t<=0){NET.t=1/15;r.presence({g:ing?1:0,m:mapI,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),yw:+P.yaw.toFixed(3),cr:+(P.cr||0).toFixed(2),al:P.alive?1:0,sh:NET.sh,w:W[wi].t,hits:NET.hits,k:P.k||0,d:P.d||0,kb:NET.kb,n:NET.name||(NET.name='Гравець '+String(NET.me||'').slice(-3).toUpperCase())}).catch(()=>{})}
+ const ps=ing?all.filter(p=>!p.sameTab&&!p.isMe&&p.kind=='viewer'&&p.presence&&p.presence.g===1&&p.presence.m===mapI):[];
+ if(NET.me){const ids=[NET.me,...ps.map(p=>p.peer)].sort(),t=ids.indexOf(NET.me)%2;if(t!==NET.team){NET.team=t;if(ing&&P.alive){netSpawn()}}}
+ const seenNow=new Set(),ms=mySide(),ids=[NET.me,...ps.map(p=>p.peer)].sort();
+ for(const p of ps){const q=p.presence;seenNow.add(p.peer);let b=NET.R.get(p.peer);
+  if(!b){const g=new THREE.Group();scene.add(g);b={g,legs:[],knees:[],parts:[],team:-1,name:'',hp:100,alive:true,remote:true,peer:p.peer,on:true,ph:0,fall:1,agI:-1,crv:0,crT:0,swing:0,fl:0,ammo:30,rl:0,k:0,d:0,lsh:null};bots.push(b);NET.R.set(p.peer,b);
+   NET.seen[p.peer]=Math.max(0,...(Array.isArray(q.hits)?q.hits:[]).filter(h=>h&&h.t===NET.me).map(h=>netNum(h.s)));g.position.set(netNum(q.x),0,netNum(q.z));say((typeof q.n=='string'?q.n.slice(0,16):'Гравець')+' в грі',1800)}
+  const tm=ids.indexOf(p.peer)%2==NET.team?0:1,ai=GLBA[tm==0?ms:1-ms];if(b.team!==tm||b.agI!==ai){b.team=tm;dress(b,ai)}
+  b.name=typeof q.n=='string'?q.n.slice(0,16):'Гравець';b.k=netNum(q.k);b.d=netNum(q.d);
+  const pos=b.g.position,tx=netNum(q.x,pos.x),tz=netNum(q.z,pos.z),ox=pos.x,oz=pos.z;if(Math.hypot(tx-ox,tz-oz)>6){pos.x=tx;pos.z=tz}else{const k=Math.min(1,dt*12);pos.x+=(tx-ox)*k;pos.z+=(tz-oz)*k}
+  if(b.alive){let a=netNum(q.yw,b.g.rotation.y)-b.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));b.g.rotation.y+=a*Math.min(1,dt*14);b.crT=netNum(q.cr)>.5?1:0;const mv_=Math.hypot(pos.x-ox,pos.z-oz);b.ph+=mv_*3.2;b.swing=Math.sin(b.ph)*.55*Math.min(1,mv_/(dt*1.5||1))}
+  if(q.al===0&&b.alive){b.alive=false;b.fall=0;const kb=q.kb,k=kb&&kb===NET.me?P:NET.R.get(kb)||null;kill(b,k,false,null)}
+  else if(q.al===1&&!b.alive){b.alive=true;b.fall=1;b.hp=100;b.g.rotation.set(0,netNum(q.yw),0)}
+  const sh=netNum(q.sh);if(b.lsh!==null&&sh!==b.lsh&&b.alive){gunSnd(typeof q.w=='string'&&GSN[q.w]?q.w:'rifle',pos,1);const yw=b.g.rotation.y,st=new THREE.Vector3(pos.x,1.4-.45*b.crv,pos.z);tracer(st,st.clone().add(new THREE.Vector3(-Math.sin(yw)*30,0,-Math.cos(yw)*30)),b.team==0?0x9fd8ff:0xffd27a)}b.lsh=sh;
+  if(Array.isArray(q.hits))for(const h of q.hits.slice(-8)){if(!h||h.t!==NET.me)continue;const s_=netNum(h.s);if(s_<=(NET.seen[p.peer]||0))continue;NET.seen[p.peer]=s_;
+   if(P.alive&&state==='play'&&b.team==1){const dmg=Math.min(200,Math.max(0,netNum(h.d)));hurt(P,dmg,b,false,h.w==='ножем'||h.w==='гранатою'||h.w==='вогнем'?h.w:'net');if(!P.alive)NET.kb=p.peer}}}
+ for(const [id,b] of NET.R)if(!seenNow.has(id))netDrop(b);
+ if(P.alive&&!NET.wasAlive)NET.kb=null;NET.wasAlive=P.alive}
+function botAI(b,dt){if(!b.alive||b.remote)return;const d=DIFF[difficulty],p=b.g.position,ally=b.team==0;b.spot-=dt;
  if(b.blind>0){b.blind-=dt;b.target=null;b.seeT=0;b.crT=1;b.ph+=dt*2;return}
  b.retT-=dt;if(b.retT<=0){b.retT=.2+Math.random()*.1;let best=null,bd=1e9;
   for(const e of ents())if(e.alive&&e.team!==b.team){const q=ep(e),dd=Math.hypot(q.x-p.x,q.z-p.z);
@@ -1413,7 +1441,7 @@ tap('bJump',()=>jump=true);tap('bReload',reload);tap('bSwap',()=>swap());tap('bS
 
 // menu
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b);[...$(id).querySelectorAll('button')].forEach(x=>x.classList.toggle('sel',x===b))});
-pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{mode=+b.dataset.m;showSites();needNew=true});pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
+pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{mode=+b.dataset.m;NET.want=mode==3?1:0;if(mode==3){mode=2;netInit()}showSites();needNew=true});pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
 let needNew=false;
 function pause(){if(state!=='play')return;state='pause';firing=false;mv.x=mv.y=0;$('menu').style.display='grid';$('ctl').style.display='none';document.querySelector('h1').textContent='Пауза';
  $('sub').textContent='Гра на паузі. Тут можна змінити налаштування.';$('go').textContent='Продовжити';$('newr').style.display='inline-block';needNew=false;shop();if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
@@ -1544,7 +1572,7 @@ function assist(dt,w){autoF=false;if(w.t=='knife')return;
   if(best&&los(V1.set(P.x,ey,P.z),V2.set(best.g.position.x,1.35,best.g.position.z))){const k=Math.min(1,dt*(scoped?2.5:4));P.yaw+=by*k;P.pitch+=bp*k}}
  if(SET.af){afT-=dt;if(afT<=0){afT=.08;cam.getWorldDirection(dir);cam.getWorldPosition(tmp);ray.set(tmp,dir);ray.far=70;const h=ray.intersectObjects([...walls,...enemyParts()])[0];afT_hit=!!(h&&h.object.userData.bot)}autoF=afT_hit}}
 let afT_hit=false;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;try{netTick(dt)}catch(e){console.error(e)}
  if(state==='play'||state==='end'){
   if(state==='play'&&freezeT>0){freezeT-=dt;const n=Math.ceil(freezeT);if(n!==lastN){lastN=n;if(n>0){say(n+'',900);snd(880,.08,.15)}else{say('Вперед!',900);snd(1320,.15,.2)}}}
   if(state==='play'&&!bomb&&freezeT<=0){roundT-=dt;if(roundT<=0)checkEnd()}
@@ -1557,7 +1585,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch));fireT-=dt;swingT=Math.max(0,swingT-dt);recoil=Math.max(0,recoil-dt*8);SPR.t+=dt;if(SPR.t>w.rate+.06&&(SPR.p||SPR.y)){const k=Math.min(1,dt*5.5),a=SPR.p*k*.8,c=SPR.y*k*.8;P.pitch-=a;P.yaw-=c;SPR.p-=SPR.p*k;SPR.y-=SPR.y*k;if(Math.abs(SPR.p)<1e-4){SPR.p=0;SPR.y=0}}
   if(reloadT>0){reloadT-=dt;if(reloadT<=0){const n=Math.min(w.mag-ammo[wi],reserve[wi]);ammo[wi]+=n;reserve[wi]-=n;snd(900,.06,.15)}}
   const spec=!P.alive&&bots.find(b=>b.alive&&b.team==0);
-  if(spec){const q=spec.g.position;cam.position.set(q.x,1.75,q.z);cam.rotation.set(-.05,spec.g.rotation.y,0,'YXZ');$('spec').style.display='block';$('spec').textContent='Спостереження: '+spec.name}
+  if(spec){const q=spec.g.position,ry=spec.g.rotation.y,hx=q.x,hz=q.z;let L=2.6;tmp.set(Math.sin(ry),.25,Math.cos(ry)).normalize();ray.set(V1.set(hx,1.8,hz),tmp);ray.far=L;const wh=ray.intersectObjects(walls)[0];if(wh)L=Math.max(.6,wh.distance-.3);cam.position.set(hx+tmp.x*L,1.8+tmp.y*L,hz+tmp.z*L);cam.rotation.set(-.16,ry,0,'YXZ');$('spec').style.display='block';$('spec').textContent='Спостереження: '+spec.name}
   else{P.crT=(keys.KeyC||keys.ControlLeft||crTouch)?1:0;P.cr+=(P.crT-P.cr)*Math.min(1,dt*10);cam.position.set(P.x,P.y+(P.alive?1.6-.55*P.cr:.4),P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ');if(shk>0){const a=shk*shk;cam.rotation.x+=(Math.random()-.5)*.03*a;cam.rotation.y+=(Math.random()-.5)*.03*a;cam.rotation.z=(Math.random()-.5)*.02*a}$('spec').style.display='none'}
   const tf=scoped?w.zoom:SET.fov;if(Math.abs(cam.fov-tf)>.1){cam.fov+=(tf-cam.fov)*Math.min(1,dt*14);cam.updateProjectionMatrix()}
   const sniperView=scoped&&w.t=='sniper'&&cam.fov<SET.fov-8;$('scope').style.display=sniperView?'block':'none';$('cross').style.display=sniperView?'none':'block';

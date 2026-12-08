@@ -1033,9 +1033,9 @@ function bake(pb){const g=new THREE.BufferGeometry();g.setAttribute('position',n
 function hb(p,w,h,d,x,y,z,arr){const m=new THREE.Mesh(GBI,HBM);m.scale.set(w,h,d);m.position.set(x,y,z);m.visible=false;p.add(m);arr.push(m);return m}
 const shade=(c,k)=>new THREE.Color(c).multiplyScalar(k).getHex();
 const BGM={};
-function botGun(par,side){const k=side?'ak':'m4';if(!GLM[k])return;const {g}=glGeo(k),bb=g.boundingBox,sc=.8/(bb.max.x-bb.min.x),o=new THREE.Mesh(g,BGM[k]||(BGM[k]=glMat(k)));o.scale.setScalar(sc);
+function botGun(par,side,gp){gp=gp||[.04,-.2,-.5];const k=side?'ak':'m4';if(!GLM[k])return;const {g}=glGeo(k),bb=g.boundingBox,sc=.8/(bb.max.x-bb.min.x),o=new THREE.Mesh(g,BGM[k]||(BGM[k]=glMat(k)));o.scale.setScalar(sc);
  const cx=(bb.min.x+bb.max.x)/2*sc,cy=(bb.min.y+bb.max.y)/2*sc,cz=(bb.min.z+bb.max.z)/2*sc;o.userData.bg=1;
- if(side){o.rotation.y=Math.PI/2;o.position.set(.04-cz,-.2-cy,-.5+cx)}else{o.rotation.y=-Math.PI/2;o.position.set(.04+cz,-.2-cy,-.5-cx)}par.add(o)}
+ const G=new THREE.Group();G.position.set(gp[0],gp[1],gp[2]);if(gp[3])G.rotation.y=gp[3];G.add(o);if(side){o.rotation.y=Math.PI/2;o.position.set(-cz,-cy,cx)}else{o.rotation.y=-Math.PI/2;o.position.set(cz,-cy,-cx)}o.userData.bg=1;par.add(G)}
 function buildModel(g,a){const hit=[],heads=[],SKC=a.skin||0xc98d5a,ac=k=>a.acc.includes(k),hv=ac('heavy'),GL=a.gl||0x1c1c1c,MK=a.mask||0x1a1a1a;
  _rgm=new Map([[a.boots,6],[a.hc,a.head=='shemagh'?5:1],[a.vest,a.vs=='none'?6:4],[a.pants,a.pp??1],[a.top,a.tp??1],[MK,7]]);
  const body=new THREE.Group();g.add(body);const legs=[],knees=[];
@@ -1113,7 +1113,7 @@ function buildModel(g,a){const hit=[],heads=[],SKC=a.skin||0xc98d5a,ac=k=>a.acc.
  if(a.patch)[-1,1].forEach(k=>{addG(pa,GB,a.patch,.37*k,-.08,-.02,.02,.08,.07);addG(pa,GB,shade(a.patch,.5),.375*k,-.08,-.02,.012,.04,.035)});
  arms.add(bake(pa));botGun(arms,a.side);hb(arms,.7,.22,.5,0,-.2,-.28,hit);
   if(a.glb){g.traverse(o=>{if(o.isMesh&&o.material!==HBM&&!o.userData.bg)o.visible=false});const A=agGLB(a.glb),par=[body,arms,legs[0],legs[1],knees[0],knees[1]];
-  A.geos.forEach((ge,i)=>{if(ge)par[i].add(new THREE.Mesh(ge,A.mats.length>1?A.mats:A.mats[0]))});botGun(arms,a.side)}
+  A.geos.forEach((ge,i)=>{if(ge)par[i].add(new THREE.Mesh(ge,A.mats.length>1?A.mats:A.mats[0]))});botGun(arms,a.side,[.015,-.235,-.68,.06])}
  const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
  _rgm=null;return{legs,knees,body,head,arms,hit,heads}}
 function poseM(m,cr,sw,bob){const th=1.1*cr,drop=.84-.84*Math.cos(th);m.body.position.y=-drop+(bob||0);

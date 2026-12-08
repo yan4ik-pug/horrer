@@ -611,7 +611,7 @@ function kit(add){const R_=Math.random,box=(x,y,z,w,h,d,m,ry=0)=>{const o=new TH
  barrel:(x,z,c)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.2,12),dm(c));b.position.set(x,.6,z);add(b);[.25,.95].forEach(y=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.06,12),dm(0x333333));r.position.set(x,y,z);add(r)});boxesC(x,z,.84,.84,1.2)},
  paint:(t,x,y,z,ry,col='rgba(170,30,20,.85)',sz=2.6)=>{const L=t.length>1,cv=document.createElement('canvas');cv.width=L?512:128;cv.height=128;const q=cv.getContext('2d');q.fillStyle=col;q.font=L?'bold 84px sans-serif':'bold 110px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,cv.width/2,70);
   const o=new THREE.Mesh(new THREE.PlaneGeometry(L?sz:sz,L?sz/4:sz),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));o.position.set(x,y,z);o.rotation.y=ry;add(o)},
- awn:(x,y,z,w,d,c,ry)=>{{const T_=topBehind(x,z,Math.sin(ry||0),Math.cos(ry||0));if(T_<y+.15){if(T_<2.4)return;y=T_-.35}}const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;const cv=document.createElement('canvas');cv.width=64;cv.height=8;const q=cv.getContext('2d');for(let i=0;i<8;i++){q.fillStyle=i%2?'#f2ece0':'#'+c.toString(16).padStart(6,'0');q.fillRect(i*8,0,8,8)}
+ awn:(x,y,z,w,d,c,ry)=>{{const T_=topBehind(x,z,Math.sin(ry||0),Math.cos(ry||0));if(T_<y+.15){if(T_<2.4)return;y=T_-.35}}const g=new THREE.Group();g.position.set(x+Math.sin(ry||0)*(d/2-.02),y,z+Math.cos(ry||0)*(d/2-.02));g.rotation.y=ry||0;const cv=document.createElement('canvas');cv.width=64;cv.height=8;const q=cv.getContext('2d');for(let i=0;i<8;i++){q.fillStyle=i%2?'#f2ece0':'#'+c.toString(16).padStart(6,'0');q.fillRect(i*8,0,8,8)}
   const tm=new THREE.CanvasTexture(cv);tm.repeat.set(w/2,1);tm.wrapS=THREE.RepeatWrapping;const mat=new THREE.MeshLambertMaterial({map:tm,side:THREE.DoubleSide}),tilt=new THREE.Group();tilt.rotation.x=-.42;g.add(tilt);
   const cl=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),mat);cl.position.z=-d/2;tilt.add(cl);const ez=-d*Math.cos(.42),ey=-d*Math.sin(.42);
   const va=new THREE.Mesh(new THREE.BoxGeometry(w,.28,.03),mat);va.position.set(0,ey-.14,ez);g.add(va);
@@ -1191,8 +1191,8 @@ function dress(b,ai){b.agI=ai;const old=new Set(b.parts);for(let i=botParts.leng
  Object.assign(b,{legs:r.legs,knees:r.knees,body:r.body,head:r.head,arms:r.arms,parts:r.hit,glb:r.glb});r.hit.forEach(m=>{m.userData.bot=b;m.userData.head=r.heads.includes(m);botParts.push(m)})}
 function pose(b,dt){b.crv+=(b.crT-b.crv)*Math.min(1,dt*7);b.fl=Math.max(0,b.fl-dt*5);poseM(b,b.crv,b.swing,0);b.body.rotation.x=-b.fl*.25;
  b.arms.rotation.x=b.rl>0?(-.35+Math.sin(b.rl*6)*.12)*(b.arms.parent&&b.glb?.3:1):0;b.head.rotation.y=b.rl>0?.3:0}
-const mySide=()=>AG[SK[equip[3]].ag].side,SIDEA=[[10,12,11,1,4,5],[8,13,2,9,3,6,7]];
-function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{const side=b.team?1-ms:ms,k=c[b.team]++,ai=SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(b.agI!==ai)dress(b,ai)})}
+const GLBA=[AG.findIndex(a=>a.glb=='swat'),AG.findIndex(a=>a.glb=='expl')].map(i=>i<0?undefined:i);const mySide=()=>AG[SK[equip[3]].ag].side,SIDEA=[[10,12,11,1,4,5],[8,13,2,9,3,6,7]];
+function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{const side=b.team?1-ms:ms,k=c[b.team]++,ai=GLBA[side]??SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(b.agI!==ai)dress(b,ai)})}
 for(let i=0;i<8;i++)makeBot(1);for(let i=0;i<4;i++)makeBot(0);applyTeams();
 const enemyParts=()=>botParts.filter(m=>{const b=m.userData.bot;return b.alive&&b.team==1});
 

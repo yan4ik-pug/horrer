@@ -1161,7 +1161,7 @@ function buildModel(g,a){const hit=[],heads=[],SKC=a.skin||0xc98d5a,ac=k=>a.acc.
  [[.12,-.22,-.43,1],[-.05,-.19,-.6,-1]].forEach(([x,y,z,k])=>{addG(pa,GB,a.fless?SKC:GL,x-.02*k,y+.02,z-.05,.07,.05,.05);addG(pa,GS,a.fless?SKC:GL,x+.04*k,y+.03,z-.02,.04,.07,.04)});
  if(a.patch)[-1,1].forEach(k=>{addG(pa,GB,a.patch,.37*k,-.08,-.02,.02,.08,.07);addG(pa,GB,shade(a.patch,.5),.375*k,-.08,-.02,.012,.04,.035)});
  arms.add(bake(pa));botGun(arms,a.side);hb(arms,.7,.22,.5,0,-.2,-.28,hit);
-  if(a.glb){g.traverse(o=>{if(o.isMesh&&o.material!==HBM&&!o.userData.bg)o.visible=false});const A=agGLB(a.glb),par=[body,arms,legs[0],legs[1],knees[0],knees[1]];
+  if(a.glb){g.traverse(o=>{if(o.isMesh&&o.material!==HBM)o.visible=false});const A=agGLB(a.glb),par=[body,arms,legs[0],legs[1],knees[0],knees[1]];
   A.geos.forEach((ge,i)=>{if(ge)par[i].add(new THREE.Mesh(ge,A.mats.length>1?A.mats:A.mats[0]))});botGun(arms,a.side,[.1,-.16,-.56,.16])}
  const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
  _rgm=null;return{legs,knees,body,head,arms,hit,heads,glb:!!a.glb}}

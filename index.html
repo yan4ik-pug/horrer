@@ -1115,14 +1115,14 @@ function buildModel(g,a){const hit=[],heads=[],SKC=a.skin||0xc98d5a,ac=k=>a.acc.
   if(a.glb){g.traverse(o=>{if(o.isMesh&&o.material!==HBM&&!o.userData.bg)o.visible=false});const A=agGLB(a.glb),par=[body,arms,legs[0],legs[1],knees[0],knees[1]];
   A.geos.forEach((ge,i)=>{if(ge)par[i].add(new THREE.Mesh(ge,A.mats.length>1?A.mats:A.mats[0]))});botGun(arms,a.side,[.015,-.235,-.68,.06])}
  const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
- _rgm=null;return{legs,knees,body,head,arms,hit,heads}}
+ _rgm=null;return{legs,knees,body,head,arms,hit,heads,glb:!!a.glb}}
 function poseM(m,cr,sw,bob){const th=1.1*cr,drop=.84-.84*Math.cos(th);m.body.position.y=-drop+(bob||0);
  [0,1].forEach(i=>{const L=th+(i?-sw:sw);m.legs[i].rotation.x=L;m.knees[i].rotation.x=-2*th-(L<th?(th-L)*1.3:0)})}
 function makeBot(team){const g=new THREE.Group();scene.add(g);bots.push({g,legs:[],knees:[],parts:[],team,name:'',hp:100,alive:true,tgt:null,target:null,retT:0,seeT:0,shotT:0,strafe:1,stT:0,ph:0,spot:0,fall:1,agI:-1,crv:0,crT:0,swing:0,fl:0,ammo:30,rl:0,crouchy:false})}
 function dress(b,ai){b.agI=ai;const old=new Set(b.parts);for(let i=botParts.length-1;i>=0;i--)if(old.has(botParts[i]))botParts.splice(i,1);b.g.clear();const r=buildModel(b.g,AG[ai]);
- Object.assign(b,{legs:r.legs,knees:r.knees,body:r.body,head:r.head,arms:r.arms,parts:r.hit});r.hit.forEach(m=>{m.userData.bot=b;m.userData.head=r.heads.includes(m);botParts.push(m)})}
+ Object.assign(b,{legs:r.legs,knees:r.knees,body:r.body,head:r.head,arms:r.arms,parts:r.hit,glb:r.glb});r.hit.forEach(m=>{m.userData.bot=b;m.userData.head=r.heads.includes(m);botParts.push(m)})}
 function pose(b,dt){b.crv+=(b.crT-b.crv)*Math.min(1,dt*7);b.fl=Math.max(0,b.fl-dt*5);poseM(b,b.crv,b.swing,0);b.body.rotation.x=-b.fl*.25;
- b.arms.rotation.x=b.rl>0?-.35+Math.sin(b.rl*6)*.12:0;b.head.rotation.y=b.rl>0?.3:0}
+ b.arms.rotation.x=b.rl>0?(-.35+Math.sin(b.rl*6)*.12)*(b.arms.parent&&b.glb?.3:1):0;b.head.rotation.y=b.rl>0?.3:0}
 const mySide=()=>AG[SK[equip[3]].ag].side,SIDEA=[[10,12,11,1,4,5],[8,13,2,9,3,6,7]];
 function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{const side=b.team?1-ms:ms,k=c[b.team]++,ai=SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(b.agI!==ai)dress(b,ai)})}
 for(let i=0;i<8;i++)makeBot(1);for(let i=0;i<4;i++)makeBot(0);applyTeams();
@@ -1443,7 +1443,7 @@ function preview(){const mp=$('menu').dataset.p;if((mp!='pInv'&&mp!='pPlay')||$(
  const ai=SK[equip[3]].ag;if(PV.cur!==ai){PV.g.clear();PV.m=buildModel(PV.g,AG[ai]);PV.cur=ai}
  const t=performance.now()/1000,cy=t%10,m=PV.m;PV.g.rotation.y=Math.sin(t*.45)*.7;let cr=0,ins=0,wv=0;
  if(cy>3&&cy<5.5)ins=Math.sin((cy-3)/2.5*Math.PI);if(cy>6.5&&cy<8.5)cr=Math.sin((cy-6.5)/2*Math.PI);
- poseM(m,cr,0,Math.sin(t*2.2)*.008);m.head.rotation.y=Math.sin(t*.8)*.35+ins*.5;m.head.rotation.x=ins*.25;m.arms.rotation.y=ins*.8;m.arms.rotation.z=-ins*.5;m.arms.rotation.x=-ins*.2;
+ poseM(m,cr,0,Math.sin(t*2.2)*.008);m.head.rotation.y=Math.sin(t*.8)*.35+ins*.5;m.head.rotation.x=ins*.25;if(m.glb){m.arms.rotation.set(0,0,0);m.body.rotation.y=ins*.55}else{m.arms.rotation.y=ins*.8;m.arms.rotation.z=-ins*.5;m.arms.rotation.x=-ins*.2}
  PV.r.render(PV.s,PV.c)}
 let last=performance.now(),hudT=0,radT=0,autoF=false,afT=0;
 const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};

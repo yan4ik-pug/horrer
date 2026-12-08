@@ -473,9 +473,11 @@ function zavod(add){const K=kit(add),{box,R_}=K,B=MAPS.find(m=>m.deco==zavod).bl
  // roofs over the two halls and the B tunnel
  box(-14,7.2,0,14.4,.3,26.4,0x5a6068);box(17,7.2,0,26.4,.3,26.4,0x5a6068);box(-34,7.2,0,12.4,.3,20.4,0x5a6068);
  K.ceiling(-24.5,0,7,20,4.2,0x6a6e74);for(let z=-9;z<=9;z+=3){box(-24.5,4,z,7,.25,.25,0x3a3e44)}K.lamp(-24.5,4,-4,1,0xffd8a0);K.lamp(-24.5,4,5,0);
- // pipes along hall walls
- [[-6.8,-13,13],[3.8,-13,13]].forEach(([x,z0,z1])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,z1-z0,8),dm(0x9a7a40));p.rotation.x=Math.PI/2;p.position.set(x,5.2,(z0+z1)/2);add(p);
-  const p2=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,z1-z0,8),dm(0x506a80));p2.rotation.x=Math.PI/2;p2.position.set(x,4.6,(z0+z1)/2);add(p2)});
+ // pipes along hall walls: flush, with brackets and elbows into the wall
+ [[-7,1],[4,-1]].forEach(([wx,sd])=>[[.2,5.4,0x9a7a40],[.15,4.8,0x506a80]].forEach(([r,y,c])=>{const x=wx+sd*(r+.08),L=24;
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,12),dm(c));p.rotation.x=Math.PI/2;p.position.set(x,y,0);add(p);
+  [-1,1].forEach(e=>{const el=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),dm(c));el.position.set(x,y,e*L/2);add(el);const st=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r+.1,12),dm(c));st.rotation.z=Math.PI/2;st.position.set(wx+sd*(r+.08)/2,y,e*L/2);add(st)});
+  for(let z=-10;z<=10;z+=5){box(wx+sd*.25,y,z,.5,.08,.14,0x3a3a3a);const fl=new THREE.Mesh(new THREE.CylinderGeometry(r+.04,r+.04,.08,12),dm(0x3a3a3a));fl.rotation.x=Math.PI/2;fl.position.set(x,y,z+2.5);add(fl)}}));
  {const p=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,40,8),dm(0x8a8e94));p.rotation.x=Math.PI/2;p.position.set(39.2,5,0);add(p)}
  // hazard stripes on site floors
  [[30,28],[-29,27]].forEach(([x,z])=>{for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.5,3),new THREE.MeshBasicMaterial({color:k%2?0x222222:0xe8b820}));s.rotation.x=-Math.PI/2;s.position.set(x-6.5+k*.5,.03,z-5);add(s)}});

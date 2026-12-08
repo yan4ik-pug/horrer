@@ -1368,7 +1368,8 @@ let NAV=null;function navPath(a,g){if(!NAV||NAV.n!==spots.length){const m=new Ma
 
 // ---- online (room capability): players share presence; each client owns its own hp ----
 const NET={nr:null,code:'',joining:0,want:0,room:null,me:null,R:new Map(),hits:[],hs:0,sh:0,team:0,seen:{},init:0,t:0,kb:null,wasAlive:true,warned:0};
-async function netInit(){if(NET.init)return;NET.init=1;try{const u=window.claude&&window.claude.use;if(!u)return;const r=await window.claude.use('room');if(!r)return;NET.room=r;r.onPeers(()=>{},()=>{NET.room=null})}catch(e){NET.room=null}}
+async function netInit(){if(NET.busy||NET.room)return;NET.busy=1;if(!NET.t0)NET.t0=performance.now();try{const c=window.claude;if(c&&typeof c.use=='function'){const r=await c.use('room');if(r){NET.room=r;r.onPeers(()=>{},e=>{NET.room=null;NET.err=e&&e.code;NET.nr=null;NET.code=''})}}}catch(e){NET.err=String(e&&e.message||e)}NET.busy=0;NET.init=1;if(!NET.room)setTimeout(netInit,4000)}
+setTimeout(()=>netInit(),300);
 function respawnNet(){const PS=MAPS[mapI].ps||{x:0,z:-34};P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.vy=0;P.yaw=Math.PI;netSpawn()}
 function netSpawn(){if(!NET.want)return;if(NET.team==1){const ES=MAPS[mapI].es||{x:0,z:34};P.x=ES.x+(Math.random()-.5)*6;P.z=ES.z;P.yaw=0}}
 function netHit(e,dmg,head,how){NET.hits.push({t:e.peer,d:Math.round(dmg),h:head?1:0,s:++NET.hs,w:how||null});if(NET.hits.length>8)NET.hits.shift()}
@@ -1378,7 +1379,7 @@ function netCodeNow(){const v=String(($('netCode')||{}).value||'').replace(/[^0-
 function netRoomSync(){const r=NET.room;if(!r||NET.joining)return;const want=NET.want&&(state==='play'||state==='end')?'g-'+netCodeNow():'';if(want===NET.code)return;NET.joining=1;
  (async()=>{try{if(NET.nr){const o=NET.nr;NET.nr=null;await o.leave().catch(()=>{})}for(const [,b] of NET.R)netDrop(b);NET.seen={};if(want){NET.nr=await r.join(want)}NET.code=want}catch(e){NET.code=want;NET.nr=null;say('Не вдалося зайти в кімнату',2500)}NET.joining=0})()}
 function netTick(dt){if(NET.room)netRoomSync();const r=NET.nr;const st=$('netst');if(st)st.style.display=NET.want&&(state==='play'||state==='end')?'block':'none';
- if(NET.want&&st&&(state==='play'||state==='end')){if(!NET.room)st.textContent=NET.init?'Онлайн недоступний: зайди в гру за запрошенням на claude.ai':'Підключення…';else if(!r)st.textContent='Заходжу в кімнату '+netCodeNow()+'…';else{const n=r.peers().filter(p=>p.presence&&p.presence.g===1).length;st.textContent='Кімната '+netCodeNow()+' · гравців: '+Math.max(1,n)}}if(!r)return;
+ if(NET.want&&st&&(state==='play'||state==='end')){if(!NET.room)st.textContent=performance.now()-(NET.t0||0)<25000?'Підключення до онлайну…':'Онлайн недоступний'+(window.claude?'':' (відкрий гру на claude.ai)')+(NET.err?' ['+String(NET.err).slice(0,40)+']':'')+' · пробую ще';else if(!r)st.textContent='Заходжу в кімнату '+netCodeNow()+'…';else{const n=r.peers().filter(p=>p.presence&&p.presence.g===1).length;st.textContent='Кімната '+netCodeNow()+' · гравців: '+Math.max(1,n)}}if(!r)return;
  const all=r.peers(),mine=all.find(p=>p.sameTab);if(mine)NET.me=mine.peer;const ing=NET.want&&(state==='play'||state==='end');
  NET.t-=dt;if(NET.t<=0){NET.t=1/15;r.presence({g:ing?1:0,m:mapI,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),yw:+P.yaw.toFixed(3),cr:+(P.cr||0).toFixed(2),al:P.alive?1:0,sh:NET.sh,w:W[wi].t,hits:NET.hits,k:P.k||0,d:P.d||0,kb:NET.kb,n:NET.name||(NET.name='Гравець '+String(NET.me||'').slice(-3).toUpperCase())}).catch(()=>{})}
  const ps0=ing?all.filter(p=>!p.sameTab&&p.kind=='viewer'&&p.presence&&p.presence.g===1):[];

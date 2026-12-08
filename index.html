@@ -325,8 +325,10 @@ const M={
 const g=new THREE.Mesh(new THREE.PlaneGeometry(100,100),M.ground);g.rotation.x=-Math.PI/2;scene.add(g);
 
 const boxes=[],walls=[];
+function wuv(gm,x,y,z,rx,ry){const p=gm.attributes.position,u=gm.attributes.uv;for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k,X=p.getX(i)+x,Y=p.getY(i)+y,Z=p.getZ(i)+z;let a,b;if(f<2){a=f?Z:-Z;b=Y}else if(f<4){a=X;b=f==2?-Z:Z}else{a=f==4?X:-X;b=Y}u.setXY(i,a/2/rx,b/2/ry)}u.needsUpdate=true}
+function mcol(mat){if(mat.userData.av)return mat.userData.av;let c=new THREE.Color(0xc9a46c);try{const im=mat.map.image,d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=64){r+=d[i];g+=d[i+1];b+=d[i+2];n++}c=new THREE.Color(r/n/255,g/n/255,b/n/255).multiply(mat.color)}catch(e){}return mat.userData.av=c}
 function addBox(x,z,w,d,h,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,h/2,z);
- if(mat.map){const mm=mat.clone();mm.map=mat.map.clone();mm.map.needsUpdate=true;mm.map.repeat.set(Math.max(1,Math.round(Math.max(w,d)/2)),Math.max(1,Math.round(h/2)));m.material=mm}
+ if(mat.map&&mat!==M.crate&&!mat.userData.fit){wuv(m.geometry,x,h/2,z,mat.map.repeat.x,mat.map.repeat.y)}else if(mat.map){const mm=mat.clone();mm.map=mat.map.clone();mm.map.needsUpdate=true;mm.map.repeat.set(Math.max(1,Math.round(Math.max(w,d)/2)),Math.max(1,Math.round(h/2)));m.material=mm}
  scene.add(m);walls.push(m);boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,top:h})}
 M.snow=new THREE.MeshLambertMaterial({map:tex('#e9eef2','110,130,160',0,24)});
 M.wood=new THREE.MeshLambertMaterial({map:tex('#7a5530','40,20,0',1)});
@@ -337,7 +339,7 @@ M.cwall=new THREE.MeshLambertMaterial({map:tex('#6d6f72','30,30,30',1)});
 M.metal=new THREE.MeshLambertMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#8a929a';x.fillRect(0,0,64,64);for(let i=0;i<64;i+=8){x.fillStyle='rgba(255,255,255,.18)';x.fillRect(i,0,3,64);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(i+4,0,3,64)}for(let i=0;i<200;i++){x.fillStyle=`rgba(120,70,30,${Math.random()*.15})`;x.fillRect(Math.random()*64,Math.random()*64,2,3)}x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,60,64,4);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})()});
 function ctex(col){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,64,64);x.fillStyle='rgba(0,0,0,.22)';for(let i=0;i<64;i+=8)x.fillRect(i,0,3,64);
  x.fillStyle='rgba(255,255,255,.1)';x.fillRect(0,0,64,4);for(let i=0;i<300;i++){x.fillStyle=`rgba(90,50,20,${Math.random()*.18})`;x.fillRect(Math.random()*64,Math.random()*64,2,2)}
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return new THREE.MeshLambertMaterial({map:t})}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;const cm=new THREE.MeshLambertMaterial({map:t});cm.userData.fit=1;return cm}
 M.blue=new THREE.MeshLambertMaterial({map:tex('#5f8cb8','20,30,60',0)});
 M.sand2=new THREE.MeshLambertMaterial({map:tex('#e0c493','90,60,30',1)});
 M.pave=new THREE.MeshLambertMaterial({map:tex('#c8a877','70,50,25',1,40)});
@@ -758,8 +760,9 @@ function letter(t){const c=document.createElement('canvas');c.width=c.height=128
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthTest:false}));sp.scale.set(1.6,1.6,1);return sp}
 function buildMap(i){mapI=i;const m=MAPS[i];walls.forEach(w=>scene.remove(w));walls.length=0;boxes.length=0;mapObjs.forEach(o=>scene.remove(o));mapObjs.length=0;
  scene.background.setHex(m.sky);scene.fog.color.setHex(m.sky);hemi.color.setHex(m.hemi[0]);hemi.groundColor.setHex(m.hemi[1]);g.material=M[m.ground];
- [[0,-S,2*S+1,1,6],[0,S,2*S+1,1,m.lowN?1:6],[-S,0,1,2*S,6],[S,0,1,2*S,6]].forEach(b=>addBox(...b,M[m.edge]));if(m.lowN)boxesC(0,S,2*S+1,1,9);
- (m.walls||[]).forEach(b=>addBox(...b,M.wall));(m.cont||[]).forEach(b=>addBox(b[0],b[1],b[2],b[3],b[4],ctex(b[5])));(m.blocks||[]).forEach(b=>addBox(b[0],b[1],b[2],b[3],b[4],M[b[5]]));m.crates.forEach(b=>addBox(...b,M.crate));snow.visible=!!m.snow;if(m.deco)m.deco(o=>{scene.add(o);mapObjs.push(o)});
+ [[0,-S,2*S+1,1,6],[0,S,2*S+1,1,m.lowN?1:6],[-S,0,1,2*S,6],[S,0,1,2*S,6]].forEach(b=>{addBox(...b,M[m.edge]);if(b[4]>=2.4){const c=mcol(M[m.edge]),[x,z,w,d,h]=b;[[h+.12,.24,.3,c.clone().multiplyScalar(.85)],[.22,.44,.1,c.clone().multiplyScalar(.5)]].forEach(([y,hh,e,cc])=>{const t=new THREE.Mesh(new THREE.BoxGeometry(w+e,hh,d+e),new THREE.MeshLambertMaterial({color:cc}));t.position.set(x,y,z);scene.add(t);mapObjs.push(t)})}});if(m.lowN)boxesC(0,S,2*S+1,1,9);
+ (m.walls||[]).forEach(b=>addBox(...b,M.wall));(m.cont||[]).forEach(b=>addBox(b[0],b[1],b[2],b[3],b[4],ctex(b[5])));(m.blocks||[]).forEach(b=>addBox(b[0],b[1],b[2],b[3],b[4],M[b[5]]));m.crates.forEach(b=>addBox(...b,M.crate));snow.visible=!!m.snow;if(m.deco)m.deco(o=>{scene.add(o);mapObjs.push(o)});{const tp=[];mapObjs.forEach(o=>o.isMesh&&tp.push(o.position));const mk=(x,z,w,d,h,mt)=>{const c=mcol(mt);[[h+.12,.24,.3,c.clone().multiplyScalar(.85)],[.22,.44,.1,c.clone().multiplyScalar(.5)]].forEach(([y,hh,e,cc])=>{const t=new THREE.Mesh(new THREE.BoxGeometry(w+e,hh,d+e),new THREE.MeshLambertMaterial({color:cc}));t.position.set(x,y,z);scene.add(t);mapObjs.push(t)})};
+ (m.blocks||[]).forEach(([x,z,w,d,h,k])=>{const mt=M[k];if(h<2.4||!mt||!mt.map||['wood','metal','glow','cwall'].includes(k))return;if(tp.some(p=>Math.abs(p.x-x)<.3&&Math.abs(p.z-z)<.3&&Math.abs(p.y-h-.12)<.2))return;mk(x,z,w,d,h,mt)})}
  spots.length=0;for(let x=-36;x<=36;x+=4)for(let z=-36;z<=36;z+=4){let ok=true;for(const b of boxes)if(x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)ok=false;if(ok)spots.push({x,z})}
  sites=[{n:'A',...m.A},{n:'B',...m.B}];
  sites.forEach(st=>{const r=new THREE.Mesh(new THREE.RingGeometry(3.7,4,40),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.7,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.set(st.x,.04,st.z);

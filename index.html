@@ -586,6 +586,13 @@ function port(add){const box=(x,y,z,w,h,d,m,ry=0)=>{const o=new THREE.Mesh(new T
  const num=(t,x,y,z,ry)=>{const cv=document.createElement('canvas');let q=cv.getContext('2d');q.font='bold 52px sans-serif';const cw=Math.max(128,Math.ceil(q.measureText(t).width/32)*32+32);cv.width=cw;cv.height=64;q=cv.getContext('2d');q.fillStyle='#e8e8e8';q.font='bold 52px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,cw/2,34);
   const o=new THREE.Mesh(new THREE.PlaneGeometry(.8*cw/64,.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));o.position.set(x,y,z);o.rotation.y=ry;add(o)};
  num('03',-35,2.2,-2.95,0);num('ОФІС',24.5,3.8,.53,0);num('СКЛАД',-12,5.5,-2.53,Math.PI);num('АНГАР',-23.47,5.8,-3,Math.PI/2)}
+let DOGI=0;const DOGT=[];function dogTex(i){i%=4;if(DOGT[i])return DOGT[i];const c=document.createElement('canvas');c.width=256;c.height=144;const q=c.getContext('2d'),bg=['#6fb0e0','#f2c6d6','#b6e0a8','#f4d890'][i];q.fillStyle=bg;q.fillRect(0,0,256,144);
+ const E=(x,y,rx,ry,col,r=0)=>{q.fillStyle=col;q.beginPath();q.ellipse(x,y,rx,ry,r,0,7);q.fill()};const peke=i%2==1,cx=128,cy=80;
+ if(peke){for(let k=0;k<26;k++){const a=k/26*6.28;E(cx+Math.cos(a)*58,cy+Math.sin(a)*48,20,18,k%2?'#c8742c':'#d98a3c')}E(cx,cy,58,50,'#e09a48');E(cx-58,cy+18,22,40,'#b8652a',.3);E(cx+58,cy+18,22,40,'#b8652a',-.3);E(cx,cy+12,30,22,'#3a2418');E(cx,cy+4,10,7,'#111')}
+ else{E(cx-50,cy-30,20,26,'#2a2018',-.6);E(cx+50,cy-30,20,26,'#2a2018',.6);E(cx,cy,56,50,'#dcb27c');E(cx,cy+16,34,26,'#2a2018');E(cx,cy+6,12,8,'#111');q.strokeStyle='#a07848';q.lineWidth=3;[-14,0,14].forEach(d=>{q.beginPath();q.arc(cx+d,cy-34,10,3.6,5.8);q.stroke()});E(cx,cy+34,9,7,'#e86a7a')}
+ [-1,1].forEach(sd=>{E(cx+sd*24,cy-10,13,13,'#111');E(cx+sd*24+4,cy-14,4,4,'#fff')});
+ q.fillStyle='rgba(0,0,0,.55)';q.fillRect(0,124,256,20);q.fillStyle='#fff';q.font='bold 14px sans-serif';q.textAlign='center';q.fillText(peke?'ПЕКІНЕС':'МОПС',128,139);
+ const t=new THREE.CanvasTexture(c);DOGT[i]=t;return t}
 function kit(add){const R_=Math.random,box=(x,y,z,w,h,d,m,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof m=='number'?dm(m):m);o.position.set(x,y,z);o.rotation.y=ry;add(o);return o};
  return{R_,box,
  sky:(c0,c1,c2,c3,sun)=>{const cv=document.createElement('canvas');cv.width=8;cv.height=256;const q=cv.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);gr.addColorStop(0,c0);gr.addColorStop(.44,c1);gr.addColorStop(.5,c2);gr.addColorStop(1,c3);q.fillStyle=gr;q.fillRect(0,0,8,256);
@@ -604,13 +611,23 @@ function kit(add){const R_=Math.random,box=(x,y,z,w,h,d,m,ry=0)=>{const o=new TH
  barrel:(x,z,c)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.2,12),dm(c));b.position.set(x,.6,z);add(b);[.25,.95].forEach(y=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.06,12),dm(0x333333));r.position.set(x,y,z);add(r)});boxesC(x,z,.84,.84,1.2)},
  paint:(t,x,y,z,ry,col='rgba(170,30,20,.85)',sz=2.6)=>{const L=t.length>1,cv=document.createElement('canvas');cv.width=L?512:128;cv.height=128;const q=cv.getContext('2d');q.fillStyle=col;q.font=L?'bold 84px sans-serif':'bold 110px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,cv.width/2,70);
   const o=new THREE.Mesh(new THREE.PlaneGeometry(L?sz:sz,L?sz/4:sz),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));o.position.set(x,y,z);o.rotation.y=ry;add(o)},
- awn:(x,y,z,w,d,c,ry)=>{{const T_=topBehind(x,z,Math.sin(ry||0),Math.cos(ry||0));if(T_<y+.15){if(T_<2.4)return;y=T_-.35}}const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;const cl=new THREE.Mesh(new THREE.BoxGeometry(w,.06,d),dm(c));cl.rotation.x=-.3;g.add(cl);add(g)},
+ awn:(x,y,z,w,d,c,ry)=>{{const T_=topBehind(x,z,Math.sin(ry||0),Math.cos(ry||0));if(T_<y+.15){if(T_<2.4)return;y=T_-.35}}const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;const cv=document.createElement('canvas');cv.width=64;cv.height=8;const q=cv.getContext('2d');for(let i=0;i<8;i++){q.fillStyle=i%2?'#f2ece0':'#'+c.toString(16).padStart(6,'0');q.fillRect(i*8,0,8,8)}
+  const tm=new THREE.CanvasTexture(cv);tm.repeat.set(w/2,1);tm.wrapS=THREE.RepeatWrapping;const mat=new THREE.MeshLambertMaterial({map:tm,side:THREE.DoubleSide}),tilt=new THREE.Group();tilt.rotation.x=-.42;g.add(tilt);
+  const cl=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),mat);cl.position.z=-d/2;tilt.add(cl);const ez=-d*Math.cos(.42),ey=-d*Math.sin(.42);
+  const va=new THREE.Mesh(new THREE.BoxGeometry(w,.28,.03),mat);va.position.set(0,ey-.14,ez);g.add(va);
+  {const mb=new THREE.Mesh(new THREE.BoxGeometry(w+.1,.1,.08),dm(0x5a4030));mb.position.z=-.04;g.add(mb)}[-w/2+.08,w/2-.08].forEach(sx=>{const a=new THREE.Vector3(sx,-.9,0),b=new THREE.Vector3(sx,ey,ez),dd=b.clone().sub(a),r=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,dd.length(),6),dm(0x3a3a3a));r.position.copy(a).addScaledVector(dd,.5);r.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dd.normalize());g.add(r)});add(g)},
  win:(x,y,z,ry,c=0x1e1a16)=>{{const T_=topBehind(x,z,-Math.sin(ry||0),-Math.cos(ry||0));if(T_<y+.8){if(T_<2.6)return;y=T_-.95}}box(x,y,z,1,1.4,.12,c,ry);box(x+Math.sin(ry)*.08,y-.78,z+Math.cos(ry)*.08,1.3,.12,.3,0xd8c098,ry)},
  lamp:(x,y,z,pl,col=0xfff4d8)=>{const l=new THREE.Mesh(new THREE.BoxGeometry(1.2,.12,.4),new THREE.MeshBasicMaterial({color:col}));l.position.set(x,y,z);add(l);if(pl){const p=new THREE.PointLight(0xfff0d0,.6,12,1.5);p.position.set(x,y-.3,z);add(p)}},
- pole:(x,z,h=7)=>{box(x,h/2,z,.2,h,.2,0x5a4030);box(x,h-.4,z,.2,.1,1.6,0x3a2a1a)},
+ pole:(x,z,h=5.5)=>{const sx=x>0?-1:x<0?1:0,sz=sx?0:(z>0?-1:1);const c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,h,8),dm(0x3a3a3a));c.position.set(x,h/2,z);add(c);const bs=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.4,8),dm(0x2a2a2a));bs.position.set(x,.2,z);add(bs);
+  box(x+sx*.5,h-.05,z+sz*.5,sx?1.1:.08,.08,sz?1.1:.08,0x3a3a3a);const hd=new THREE.Mesh(new THREE.CylinderGeometry(.12,.28,.22,10),dm(0x2a2a2a));hd.position.set(x+sx*1,h-.16,z+sz*1);add(hd);const bl=new THREE.Mesh(new THREE.CircleGeometry(.24,10),new THREE.MeshBasicMaterial({color:0xfff2c8}));bl.rotation.x=Math.PI/2;bl.position.set(x+sx*1,h-.28,z+sz*1);add(bl)},
  ceiling:(x,z,w,d,y,c)=>{box(x,y,z,w,.25,d,c)},
- desk:(x,z)=>{box(x,1.15,z+.3,.9,.55,.06,0x111111);box(x,1.16,z+.27,.8,.45,.01,0x3a7ab8);box(x,.48,z-1,.6,.08,.6,0x222222);box(x,.8,z-1.28,.6,.6,.08,0x2a2a2a)},
- plant:(x,z)=>{box(x,.35,z,.6,.7,.6,0x8a6a4a);for(let k=0;k<6;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.12,.9,4),dm(0x3a8a3a));f.position.set(x,1,z);f.rotation.set((R_()-.5)*1.2,R_()*6,(R_()-.5)*1.2);add(f)}}}}
+ desk:(x,z)=>{box(x,1.15,z+.3,.9,.55,.06,0x111111);box(x,.9,z+.36,.08,.12,.08,0x111111);box(x,.86,z+.36,.3,.02,.18,0x111111);
+  {const sc=new THREE.Mesh(new THREE.PlaneGeometry(.8,.45),new THREE.MeshBasicMaterial({map:dogTex(DOGI++)}));sc.position.set(x,1.16,z+.265);sc.rotation.y=Math.PI;add(sc)}
+  box(x,.865,z-.02,.5,.025,.16,0x1c1c1c);for(let r=0;r<4;r++)box(x,.88,z-.07+r*.035,.46,.008,.025,0x3a3a3a);
+  {const ms=new THREE.Mesh(new THREE.SphereGeometry(.045,10,6),dm(0x1c1c1c));ms.scale.set(.8,.4,1.2);ms.position.set(x-.38,.87,z-.02);add(ms);box(x-.38,.852,z-.02,.2,.004,.18,0x2a3a5a)}box(x,.48,z-1,.6,.08,.6,0x222222);box(x,.8,z-1.28,.6,.6,.08,0x2a2a2a)},
+ plant:(x,z)=>{const pt=new THREE.Mesh(new THREE.CylinderGeometry(.3,.22,.7,12),dm(0x9a6a44));pt.position.set(x,.35,z);add(pt);const rm=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,6,16),dm(0x8a5a38));rm.rotation.x=Math.PI/2;rm.position.set(x,.7,z);add(rm);
+  const so=new THREE.Mesh(new THREE.CircleGeometry(.28,12),dm(0x3a2a1a));so.rotation.x=-Math.PI/2;so.position.set(x,.68,z);add(so);
+  const lg=new THREE.ConeGeometry(.07,.8,4);lg.translate(0,.4,0);const N=9;for(let k=0;k<N;k++){const f=new THREE.Mesh(lg,dm(k%2?0x3a8a3a:0x2f7a32));f.position.set(x,.68,z);f.rotation.order='YXZ';f.rotation.set(.25+(k%3)*.2,k*Math.PI*2/N+R_()*.3,0);f.scale.set(1,.8+R_()*.5,.35);add(f)}}}}
 function dust(add){const K=kit(add),{box,R_}=K,B=MAPS.find(m=>m.deco==dust).blocks;
  K.sky('#2f78c8','#9cc6ec','#f0dcb4','#d8b888',[60,90,-40]);K.trims(B,0xc9a46c,0xa88a60);
  // B doors, A doors with arches

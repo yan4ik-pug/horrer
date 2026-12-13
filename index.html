@@ -322,6 +322,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 #menu #wshop .case.mk{border-bottom:3px solid var(--r)!important}
 #menu #wshop .case.mk button{background:rgba(240,160,48,.14);color:#ffc069;border-color:rgba(240,160,48,.45)}
 .redeem{display:flex;gap:8px}.redeem input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid rgba(255,197,49,.5);background:rgba(0,0,0,.35);color:#fff;font:600 16px Rubik,monospace;padding:0 12px;letter-spacing:1px}.redeem button{min-height:44px;border:0;border-radius:10px;background:#ffc531;color:#1a1200;font:700 15px Rubik,sans-serif;padding:0 14px}
+.don .gcard .cart{width:150px;height:100px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -1616,7 +1617,7 @@ function shop(){$('wallet').textContent='$'+money;{const gt=$('goldTop');if(gt)g
    const c2=card((sk.w<2?W[sk.g].n+' | ':'')+sk.n,RAR[sk.r].n+(n>1?' · у тебе '+n:''),cv,'Продати $'+sellPrice(sk),false,false,()=>{const k=inv.lastIndexOf(id);if(k>=0){inv.splice(k,1);if(isEq(sk)&&!inv.includes(id))unEq(sk);money+=sellPrice(sk);save();buildGun();shop()}});c2.dataset.c='mkt';c2.style.setProperty('--r',RAR[sk.r].c);c2.classList.add('mk');ws.append(c2)});
   if(!seen.size){const e=document.createElement('div');e.className='empty';e.dataset.c='mkt';e.textContent='Немає скінів на продаж. Відкрий кейс!';ws.append(e)}
   ws.dataset.c=ws.dataset.c||'gun'}
- donShop();$('cases').innerHTML='';CASES.forEach(cs=>{let bx;if(cs.art)bx=caseArt(cs);else{bx=document.createElement('div');bx.className='box';bx.style.background=cs.col}
+ donShop();$('cases').innerHTML='';CASES.forEach(cs=>{if(DON.some(d=>d[0]==cs.n))return;let bx;if(cs.art)bx=caseArt(cs);else{bx=document.createElement('div');bx.className='box';bx.style.background=cs.col}
   const fi=CASES.indexOf(cs),fr=freeC[fi]>0,c=card(cs.n,cs.agents?'Агенти й скіни':cs.pool.length+' скінів'+(cs.pool.some(i=>SK[i].w==2)?', є ножі':''),null,fr?'Безкоштовно':'Відкрити $'+cs.p,(money<cs.p&&!fr)||rolling,fr,()=>openCase(cs));c.prepend(bx);$('cases').append(c)});
  $('inv').innerHTML='';
  DEF.forEach((id,w)=>{if(w<2)return;const e=itemEl(SK[id],equip[w]==id?'eq':'');e.onclick=()=>openInsp(SK[id],()=>equip[w]==id,()=>{equip[w]=id;save();buildGun();applyTeams();shop()});$('inv').append(e)});

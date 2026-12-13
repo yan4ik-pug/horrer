@@ -1650,7 +1650,7 @@ function openInsp(sk,isOn,act){const el=$('insp');if(!IV.r){try{IV.r=new THREE.W
 function inspTick(){const t=(performance.now()-IV.t0)/1000;IV.g.rotation.y=Math.PI*.18+Math.sin(t*.4)*.35+IV.yaw;if(IV.knife){IV.knife.rotation.x=Math.sin(t*.7)*.25}IV.r.render(IV.s,IV.c)}
 let rolling=false;
 // донат: ігрова валюта «Золото» + підтримка автора
-const DONATE_URL='';const DON=[['Золотий кейс',30],['Потужний',40],['Перчатковий',60],['Ніжовий',80]];
+const DONATE_URL='https://send.monobank.ua/jar/waZzEZFxq';const DON=[['Золотий кейс',30],['Потужний',40],['Перчатковий',60],['Ніжовий',80]];
 function addGold(n){gold+=n;const e=$('goldv');if(e)e.textContent=gold;const t=$('goldTop');if(t)t.textContent='🪙 '+gold}
 function donShop(){const d=$('don');if(!d)return;d.innerHTML='';const h=document.createElement('div');h.className='donh';h.innerHTML='<b>🪙 Донат</b><span>Золото: <i id="goldv"></i></span><div class="sm">Золото дається за перемоги (+3), поразки (+1), кожне вбивство (+1) і щоденну нагороду (+10, на 7-й день +40)</div>';d.append(h);$('goldv').textContent=gold;
  const row=document.createElement('div');row.className='cases';d.append(row);

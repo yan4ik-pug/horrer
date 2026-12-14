@@ -325,6 +325,9 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 .don .gcard .cart{width:150px;height:100px;object-fit:contain}
 #menu .it{border-bottom:5px solid var(--r)!important;background:linear-gradient(180deg,rgba(16,23,32,.6) 35%,color-mix(in srgb,var(--r) 38%,rgba(16,23,32,.6)))!important}
 #menu .won{border-color:var(--r)!important;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--r) 30%,transparent),rgba(0,0,0,.4))!important}
+#menu #go{display:none!important}
+#menu .go2{display:block;width:100%;max-width:520px;margin:0 0 14px;min-height:58px;border:0;border-radius:8px;font:22px 'Russo One',sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#f5a332,#d8650e);box-shadow:0 6px 18px rgba(230,110,20,.35),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer}
+#menu .go2:active{transform:translateY(2px)}
 </style>
 </head>
 <body>
@@ -363,8 +366,8 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
   <div class="pane" id="pInv"><p class="sub">Натисни на скін або агента, щоб екіпірувати. Агент визначає твою сторону: Спецназ або Бойовики.</p><div class="inv" id="inv"></div></div>
   <div class="pane" id="pSet"><div class="sets" id="sets"></div><p class="sub" style="font-size:12px;opacity:.7;margin-top:10px">3D-моделі: «AK-47» — lokeig (sketchfab.com/lokeig), CC BY-NC 4.0; «Steyr AUG A3» — Dmitriev Evgeny (sketchfab.com/mobzver3d), CC BY 4.0; «M4A4 Carbine Rifle» — Michael Harris (sketchfab.com/dmotion), CC BY 4.0; «Remington 870 Shotgun» — Milin Andrei (sketchfab.com/milinam2002), CC BY 4.0; «P90» — Arjun Perayil (sketchfab.com/inzanebeast), CC BY 4.0; «TPM SMG» — TORI106 (sketchfab.com/TORI106), CC BY 4.0; «Shotgun- Benelli M90 (XM1014)» — Nayo Skumfuk (sketchfab.com/NayoSkumfuk), CC BY 4.0; «G17 Gen 5 Handgun» — 8sianDude (sketchfab.com/haoliu95), CC BY 4.0; «Pistol | USP_S_TACTICAL» — lizhou ding (sketchfab.com/vancchino), CC BY 4.0; «Desert Eagle» — ELIZION (sketchfab.com/ELIZION), CC BY 4.0; агент «Штурмовик»: «Okraina Police / SWAT» — mansk (sketchfab.com/Mansk048), CC BY 4.0; агент «Розвідник»: «Explorer #61» — DipC (sketchfab.com/DipC); ножі: «Low Poly Knife Collection» — BUttERflY_Bee (sketchfab.com/BUttERflY_Bee), CC BY 4.0; «AWP» — forestie (sketchfab.com/forestie), CC BY 4.0; «Kukri Knife» — FJH, CC BY 4.0; «M67 Fragmentation Grenade» — Vextin, CC BY 4.0; «M18 Smoke Grenade» — Eric Wallbank, CC BY 4.0; «Flashbang grenade» — Nikolay Kudrin, CC BY 4.0; «L4D2 Molotov Remake» — Yogensia, CC BY-NC-SA 4.0; «Simple C4/Explosive» — trashbinkr (Sketchfab Standard).</p>
    <div class="act" style="max-width:440px;margin:12px auto 0"><button id="editBtn">Розставити кнопки</button><button class="alt" id="resetLay">Кнопки за замовчуванням</button></div></div>
-  <div class="pane sel" id="pHome"><div class="nhead">Новини</div><div class="news" id="news"></div></div>
-  <div class="pane" id="pPlay">
+  <div class="pane sel" id="pHome"><button class="go2">▶ Грати</button><div class="nhead">Новини</div><div class="news" id="news"></div></div>
+  <div class="pane" id="pPlay"><button class="go2">▶ Грати</button>
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
   <div class="diff" id="modeSel"><span>Режим</span><button data-m="0" class="sel">Знищення</button><button data-m="1">Заряд</button><button data-m="2">Розминка</button><button data-m="3">Онлайн</button></div>
   <div class="diff maps" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button><button data-m="4">Руїни</button><button data-m="5">Фортеця</button><button data-m="6">Завод</button></div>
@@ -1810,6 +1813,7 @@ function openCase(cs,free){if(rolling)return;const fi=CASES.indexOf(cs);if(!free
   a.children[1].onclick=()=>{const k=inv.lastIndexOf(win.id);if(k>=0){inv.splice(k,1);if(isEq(win)&&inv.filter(x=>x==win.id).length==0)unEq(win);money+=sellPrice(win);save();buildGun();d.remove();shop()}};
   d.append(b,s,a);w.append(d);shop()},5200)}
 $('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('stabs').children].forEach(x=>x.classList.toggle('sel',x===b));$('wshop').dataset.c=b.dataset.c});
+document.querySelectorAll('.go2').forEach(b=>b.addEventListener('click',()=>$('go').click()));new MutationObserver(()=>document.querySelectorAll('.go2').forEach(b=>b.textContent='▶ '+$('go').textContent)).observe($('go'),{childList:true,characterData:true,subtree:true});
 const PTIT={pHome:'Головна',pPlay:'Грати',pInv:'Інвентар',pShop:'Магазин',pCases:'Кейси',pSet:'Налаштування'};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('menu').dataset.p=b.dataset.p;$('ptitle').textContent=PTIT[b.dataset.p]||'';[...$('tabs').children].forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('sel',p.id==b.dataset.p));shop()});
 // settings

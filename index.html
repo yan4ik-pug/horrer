@@ -1563,7 +1563,7 @@ function boom(p,BR=7,BD=110,own=P){boomSnd(p);spray(p,18,0xffb040,9,.06,.4,4);sp
 function checkEnd(){if(state!=='play'||mode==2)return;const en=bots.filter(b=>b.alive&&b.team==1).length,my=(P.alive?1:0)+bots.filter(b=>b.alive&&b.team==0).length;
  if(en==0&&!(defR&&bomb))endRound(true,'Перемога! Всіх ворогів знищено');else if(my==0&&(!bomb||defR))endRound(false,'Твою команду знищено');else if(roundT<=0&&!bomb)endRound(defR,mode==1?(defR?'Час вийшов: вороги не заклали заряд':'Час вийшов, заряд не закладено'):'Час вийшов')}
 // режими гри
-let gm=1,dmK=0,arI=0;const GMN=['Бій насмерть','Звичайний 5х5','2х2','Змагальний','Гонка озброєнь'],MTW=[0,13,13,13,0],DMT=30,ARL=[0,6,8,9,2,10,3,13,4,11,7,12,1,5];
+let gm=1,dmK=0,arI=0;const GMN=['Бій насмерть','Звичайний 5х5','2х2','Змагальний','Гонка озброєнь'],MTW=[0,13,13,13,0],DMT=30,ARL=[0,6,8,9,2,10,3,13,4,7,12,1,5];
 function applyGM(g){gm=g;mode=g==0||g==4?2:1;NET.want=0;$('netRow').style.display='none';botCount=g==2?2:g==0||g==4?7:5;allyCount=g==2?1:g==0||g==4?0:4;$('bcnt').style.display=$('acnt').style.display='none';score=[0,0];showSites();needNew=true}
 function needNewMatch(){if(mode==2){dmK=0;arI=0;if(gm==4)arGun();else{prim=0;sec=1;slot=0;setW()}}}
 let lsT=[0,0],buyZ=null,buyOpen=false;

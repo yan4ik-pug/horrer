@@ -369,7 +369,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
   <div class="pane sel" id="pHome"><div class="nhead">Новини</div><div class="news" id="news"></div></div>
   <div class="pane" id="pPlay"><button class="go2">Грати</button>
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
-  <div class="diff" id="modeSel"><span>Режим</span><button data-m="0" class="sel">Знищення</button><button data-m="1">Заряд</button><button data-m="2">Розминка</button><button data-m="3">Онлайн</button></div>
+  <div class="diff" id="modeSel"><span>Режим</span><button data-g="1" class="sel">Звичайний 5х5</button><button data-g="3">Змагальний</button><button data-g="2">2х2</button><button data-g="0">Бій насмерть</button><button data-g="4">Гонка озброєнь</button></div>
   <div class="diff maps" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button><button data-m="4">Руїни</button><button data-m="5">Фортеця</button><button data-m="6">Завод</button></div>
   
   <div class="diff" id="netRow" style="display:none"><span>Код кімнати</span><input id="netCode" inputmode="numeric" maxlength="6" style="width:110px;font:700 20px 'Russo One',sans-serif;letter-spacing:3px;text-align:center;background:#11151a;color:#fff;border:1px solid #f0a030;border-radius:6px;padding:8px"><span id="netInfo" style="font-size:12px;opacity:.8;margin-left:8px">Скажи другу цей код — він вводить такий самий. Карта береться в того, хто зайшов першим.</span></div>
@@ -1457,7 +1457,7 @@ function resetRound(){applyTeams();smokeZ.length=0;clearFires();smokes.forEach(o
  const d=DIFF[difficulty];let e=0,a=0;
  bots.forEach(b=>{if(b.remote)return;const on=!NET.want&&(b.team?e++<botCount:a++<allyCount);b.on=on;b.hp=b.team?d.hp:100;b.alive=on;b.fall=1;b.crv=b.crT=0;b.ammo=30;b.rl=0;b.g.visible=on;b.g.rotation.set(0,b.team&&!ES?0:b.team?Math.atan2(-ES.x,-ES.z)+Math.PI:Math.PI,0);
   const k=b.team?e-1:a-1;if(b.team&&ES)b.g.position.set(ES.x-6+(k%4)*3.5,0,ES.z+(k>>2)*2.5+Math.random());else b.g.position.set(b.team?-14+k*4:PS.x+(k%2?1:-1)*(2+Math.floor(k/2)*2.5),0,b.team?33+Math.random()*3:PS.z-1+Math.random());b.tgt=null;b.target=null;b.seeT=0;b.shotT=1+Math.random();b.spot=0;b.site=sites[k%2];const rn=score[0]+score[1];b.armor=rn>0&&Math.random()<.75;b.helm=b.armor&&Math.random()<.55;b.carrier=false;b.plT=0;b.path=null})
- defR=mode==1&&(score[0]+score[1])%2==1;defusing=false;P.defT=0;if(mode==1)setTimeout(()=>say(defR?'ЗАХИСТ: не дай ворогам закласти заряд':'АТАКА: заклади заряд на точці A або B',2600),400)}
+ defR=mode==1&&(score[0]+score[1])>=MTW[gm]-1;if(mode==1&&score[0]+score[1]==MTW[gm]-1)setTimeout(()=>say('Зміна сторін!',2200),2800);defusing=false;P.defT=0;if(mode==1)setTimeout(()=>say(defR?'ЗАХИСТ: не дай ворогам закласти заряд':'АТАКА: заклади заряд на точці A або B',2600),400)}
 function say(t,ms=1600){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,ms)}
 function feedK(k,kn,wn,v,vn,head,mine){const d=document.createElement('div'),c=e=>e&&(e.isP||e.team==0)?'ally':'foe',a=document.createElement('span');a.className=c(k);a.textContent=kn;const w=document.createElement('span');w.className='wp';w.textContent=wn||'☠';const b=document.createElement('span');b.className=c(v);b.textContent=vn;d.append(a,w,b);if(head){const h=document.createElement('span');h.className='hs';h.textContent='◎';d.append(h)}if(mine)d.style.outline='1px solid #ffd166';$('feed').prepend(d);while($('feed').children.length>5)$('feed').lastChild.remove();setTimeout(()=>d.remove(),5000)}
 function showSB(on){const e=$('sb');if(!on){e.style.display='none';return}const row=x=>{const t=document.createElement('tr');if(x.isP)t.className='me';if(!x.alive)t.className+=' dead';[x.isP?'Ти':x.name,x.k||0,x.d||0,x.isP?'$'+money:(x.armor?(x.helm?'шолом':'броня'):'')].forEach(v=>{const td=document.createElement('td');td.textContent=v;t.append(td)});return t};
@@ -1482,7 +1482,7 @@ function respawn(v){if(state!=='play'||mode!=2||v.remote)return;
 function kill(v,k,head,how){const kn=k?k.name:'Заряд',vn=v.isP?'Ти':v.name;v.d=(v.d||0)+1;if(k&&k!==v&&k.team!==v.team)k.k=(k.k||0)+1;
  const wn=how=='ножем'?'Ніж':how=='гранатою'?'Граната':how=='вогнем'?'Вогонь':how=='вибух заряду'?'Вибух':k&&k.isP?W[wi].n:k?(k.team==(mySide()?0:1)?'Гвинтівка':'Автомат'):'';
  feedK(k,kn,wn,v,vn,head,k&&k.isP||v.isP);
- if(k&&k.isP&&v.team==1){kills++;roundKills++;money+=mode==2?100:how=='ножем'?1500:300;addXP(mode==2?25:100+(head?50:0)+(how=='ножем'?100:0));killSnd(head);$('cross').classList.add('kill');setTimeout(()=>$('cross').classList.remove('kill'),380);
+ if(k&&k.isP&&v.team==1){if(gm==0){dmK++;if(dmK>=DMT)setTimeout(()=>matchOver(true,'Ти перший набрав '+DMT+' вбивств'),300)}if(gm==4){arI++;if(arI>=ARL.length)setTimeout(()=>matchOver(true,'Гонку озброєнь виграно ножем!'),300);else{setTimeout(()=>{if(state==='play'){arGun();say('Рівень '+(arI+1)+': '+W[ARL[arI]].n,1400)}},250)}}kills++;roundKills++;money+=mode==2?100:how=='ножем'?1500:300;addXP(mode==2?25:100+(head?50:0)+(how=='ножем'?100:0));killSnd(head);$('cross').classList.add('kill');setTimeout(()=>$('cross').classList.remove('kill'),380);
   const nw=performance.now();multi=nw-lastKT<4500?multi+1:1;lastKT=nw;const SN=['','','ПОДВІЙНЕ ВБИВСТВО','ПОТРІЙНЕ ВБИВСТВО','НЕСТРИМНИЙ','ЛЕГЕНДА'];
   const ace=mode!=2&&bots.filter(b=>b.on&&b.team==1).length>=3&&roundKills>=bots.filter(b=>b.on&&b.team==1).length;
   if(ace){streak('ЕЙС!','всі вороги — твої');voice('Ейс!')}else if(multi>=2){streak(SN[Math.min(5,multi)],'+'+multi+' підряд');voice(SN[Math.min(5,multi)].toLowerCase())}
@@ -1557,13 +1557,21 @@ function boom(p,BR=7,BD=110,own=P){boomSnd(p);spray(p,18,0xffb040,9,.06,.4,4);sp
 
 function checkEnd(){if(state!=='play'||mode==2)return;const en=bots.filter(b=>b.alive&&b.team==1).length,my=(P.alive?1:0)+bots.filter(b=>b.alive&&b.team==0).length;
  if(en==0&&!(defR&&bomb))endRound(true,'Перемога! Всіх ворогів знищено');else if(my==0&&(!bomb||defR))endRound(false,'Твою команду знищено');else if(roundT<=0&&!bomb)endRound(defR,mode==1?(defR?'Час вийшов: вороги не заклали заряд':'Час вийшов, заряд не закладено'):'Час вийшов')}
+// режими гри
+let gm=1,dmK=0,arI=0;const GMN=['Бій насмерть','Звичайний 5х5','2х2','Змагальний','Гонка озброєнь'],MTW=[0,8,9,13,0],DMT=30,ARL=[0,6,8,9,2,10,3,13,4,11,7,12,1,5];
+function applyGM(g){gm=g;mode=g==0||g==4?2:1;NET.want=0;$('netRow').style.display='none';botCount=g==2?2:g==0||g==4?7:5;allyCount=g==2?1:g==0||g==4?0:4;$('bcnt').style.display=$('acnt').style.display='none';score=[0,0];showSites();needNew=true}
+function needNewMatch(){if(mode==2){dmK=0;arI=0;if(gm==4)arGun();else{prim=0;sec=1;slot=0;setW()}}}
+function arGun(){prim=sec=ARL[arI];slot=0;refill();setW()}
+function matchOver(win,t){if(state!=='play')return;state='end';firing=false;scoped=false;addGold(win?8:2);addXP(win?800:200);voice(win?'Перемога!':'Поразка');
+ setTimeout(()=>{$('menu').style.display='grid';$('ctl').style.display='none';$('spec').style.display='none';document.querySelector('h1').textContent=win?'Матч виграно!':'Матч програно';$('sub').textContent=t+'. Золото +'+(win?8:2)+'.';$('go').textContent='Новий матч';needNew=true;shop();if(document.exitPointerLock)document.exitPointerLock()},1300);say(t,2200)}
 function endRound(win,t){if(state!=='play')return;state='end';$('bombp').style.display='none';$('bPlant').style.display='none';score[win?0:1]++;money+=win?3250:1400;addGold(win?3:1);addXP(win?300:100);voice(win?'Перемога!':'Поразка');firing=false;scoped=false;
+ const mt=MTW[gm];if(mt&&Math.max(score[0],score[1])>=mt){const w=score[0]>score[1],sc=score[0]+' : '+score[1];score=[0,0];money=800;state='play';matchOver(w,(w?'Ти виграв матч ':'Суперник виграв матч ')+sc);return}
  setTimeout(()=>{$('menu').style.display='grid';$('ctl').style.display='none';$('spec').style.display='none';document.querySelector('h1').textContent=win?'Раунд ваш':'Раунд програно';
   $('sub').textContent=t+`. Рахунок ${score[0]} : ${score[1]}. Гроші $${money}. Досвід +${roundXP}. Зазирни в магазин перед наступним раундом.`;$('go').textContent='Наступний раунд';shop();if(document.exitPointerLock)document.exitPointerLock()},1300);say(t,2000)}
 
 function upd(){$('hp').textContent=Math.max(0,Math.ceil(P.hp));$('hpbar').firstChild.style.width=Math.max(0,P.hp)+'%';$('arm').textContent=P.armor>0?'· броня '+Math.ceil(P.armor):'';
  const w=W[wi];$('ammo').textContent=w.t=='knife'?'—':ammo[wi]+' / '+reserve[wi];if(reloadT<=0)$('wname').textContent=w.n+' · '+SK[skinFor(wi)].n;$('nades').textContent=`Гранати: ${nades} · дим ${smk} · сліп ${fls} · вог ${mol}`;if(nCount(ntype)<=0){const t=[0,1,2,3].find(t=>nCount(t)>0);if(t!=null)ntype=t}$('bNadeT').textContent='↻';$('bNade').textContent=nCount(ntype)>0?['ГРАН','ДИМ','СЛІП','ВОГОНЬ'][ntype]:'—';
- $('score').innerHTML=`<b>Ви ${score[0]}</b> : <i>${score[1]} Вороги</i>`;const s=Math.max(0,Math.ceil(roundT));$('timer').textContent=mode==2?'Розминка':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ $('score').innerHTML=`<b>Ви ${score[0]}</b> : <i>${score[1]} Вороги</i>`;const s=Math.max(0,Math.ceil(roundT));$('timer').textContent=gm==0?dmK+' / '+DMT:gm==4?'Рівень '+(arI+1)+'/'+ARL.length:Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  const al=bots.filter(b=>b.alive&&b.team==0).length;$('alive').textContent='Ворогів: '+bots.filter(b=>b.alive&&b.team==1).length+(allyCount?' · Союзників: '+al:'');$('money').textContent=`$${money} · вбивств ${kills}`}
 
 // charge mode
@@ -1693,7 +1701,7 @@ tap('bJump',()=>jump=true);tap('bReload',reload);tap('bSwap',()=>swap());tap('bS
 
 // menu
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b);[...$(id).querySelectorAll('button')].forEach(x=>x.classList.toggle('sel',x===b))});
-pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{mode=+b.dataset.m;NET.want=mode==3?1:0;$('netRow').style.display=NET.want?'flex':'none';if(mode==3){mode=2;netInit();const c=$('netCode');if(!c.value)c.value=String(1000+Math.random()*9000|0)}showSites();needNew=true});pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
+pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{applyGM(+b.dataset.g)});setTimeout(()=>applyGM(1),0);pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
 let needNew=false;
 function pause(){if(state!=='play')return;state='pause';firing=false;mv.x=mv.y=0;$('menu').style.display='grid';$('ctl').style.display='none';document.querySelector('h1').textContent='Пауза';
  $('sub').textContent='Гра на паузі. Тут можна змінити налаштування.';$('go').textContent='Продовжити';$('newr').style.display='inline-block';needNew=false;shop();if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
@@ -1707,7 +1715,7 @@ $('go').addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||windo
  if(state==='pause'&&!needNew){if(touch)$('ctl').style.display='block';else R.domElement.requestPointerLock?.();$('menu').style.display='none';state='play';applyLayout();return}
  if(touch){try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}catch(e){}$('ctl').style.display='block'}
  else R.domElement.requestPointerLock?.();
- $('menu').style.display='none';resetRound();roundXP=0;roundKills=0;state='play';applyLayout();say(mode==1?'Заклади заряд на точці A або B!':mode==2?'Розминка: вороги відроджуються':'Раунд почався! Ворогів: '+botCount,2400);voice(mode==1?'Заклади заряд':mode==2?'Розминка':'Вперед!');upd()});
+ $('menu').style.display='none';resetRound();roundXP=0;roundKills=0;state='play';applyLayout();if(needNewMatch()){}say(gm==0?'Бій насмерть: набери '+DMT+' вбивств':gm==4?'Гонка озброєнь: кожне вбивство — нова зброя':GMN[gm]+': до '+MTW[gm]+' перемог',2400);voice('Вперед!');upd()});
 
 // shop UI
 function card(name,desc,cv,btn,dis,own,fn){const d=document.createElement('div');d.className='case'+(own?' own':'');if(cv)d.append(cv);d.insertAdjacentHTML('beforeend','<b></b><small></small><button></button>');

@@ -138,7 +138,7 @@ h1{font:clamp(40px,9vw,64px)/1.02 'Russo One',sans-serif;margin:0 0 6px;color:va
 .anh{font:600 13px Rubik,sans-serif;color:#f0a030;margin:8px 0 3px}.anr{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;-webkit-overflow-scrolling:touch}.anr button{flex:0 0 auto;padding:7px 11px;border-radius:16px;background:#1a2028;border:1px solid #39424e;color:#dde;font:500 13px Rubik,sans-serif}.anr button.sel{border-color:#f0a030;color:#ffcf80;background:#2a2216}
 #bCrouch{width:56px;height:56px;right:calc(max(14px,env(safe-area-inset-right)) + 92px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 210px);font-size:12px}
 #bPause{width:44px;height:44px;right:max(14px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 92px);font-size:14px}
-#editbar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:none;gap:8px;align-items:center;background:rgba(14,16,10,.9);padding:8px 10px;border-radius:12px;border:2px solid var(--sand);white-space:nowrap}
+#editbar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:none;gap:8px;align-items:center;background:rgba(14,16,10,.9);padding:8px 10px;border-radius:12px;border:2px solid var(--sand);white-space:nowrap}
 #editbar span{font-size:14px;padding:0 6px}
 #editbar button,#newr{font:600 15px Rubik,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:#1b0f05}
 #editbar button.alt{background:rgba(244,234,216,.15);color:var(--ink)}
@@ -1849,7 +1849,7 @@ function updPlan(){if(!TPLAN||TPLAN.go||mode!=1)return;const as=bots.filter(b=>b
  if((tot&&at>=Math.ceil(tot*.6))||TPLAN.t0-roundT>34||(pl&&inSite(P.x,P.z))){TPLAN.go=true;if(TPLAN.team==0)say('Союзники: йдемо на '+atk.n+'!',1600)}}
 function heard(x,z,team,r){for(const b of bots)if(b.on&&b.alive&&b.team!==team&&!(b.target&&b.target.alive)&&Math.hypot(b.g.position.x-x,b.g.position.z-z)<r){b.lastSeen={x,z,tm:0,snd:1}}}
 function findCover(b,from){const p=b.g.position;let best=null,bd=1e9;for(const q of spots){const d=dst(q,p);if(d>12||d<2)continue;if(los(V1.set(q.x,1.5,q.z),V2.set(from.x,1.5,from.z)))continue;const s=d+Math.random()*2;if(s<bd){bd=s;best=q}}return best}
-const BWS={rifle:{r:.3,a:1,f:65},rifle2:{r:.32,a:1,f:65},smg:{r:.22,a:.95,f:38},pistol:{r:.42,a:.95,f:42},deagle:{r:.75,a:1,f:55},shotgun:{r:.95,a:1.15,f:22},sniper:{r:1.7,a:1.25,f:220}};
+const BWS={rifle:{r:.3,a:1,f:52},rifle2:{r:.32,a:1,f:52},smg:{r:.22,a:.95,f:32},pistol:{r:.42,a:.95,f:34},deagle:{r:.75,a:1,f:45},shotgun:{r:.95,a:1.15,f:22},sniper:{r:1.7,a:1.1,f:95}};
 const NADEN=['Граната!','Дим!','Сліпуча!','Вогонь!'];
 function arcOK(x,z,vx,vy,vz,T){for(let k=1;k<=10;k++){const tt=T*k/10,px=x+vx*tt,pz=z+vz*tt,py=1.6+vy*tt-8*tt*tt;if(py<.15)return k>=7;if(inBox(px,pz,py))return false}return true}
 function botThrow(b,type,x,z,ty=.3){const p=b.g.position,dx=x-p.x,dz=z-p.z,dd=Math.hypot(dx,dz)||1,sx=p.x+dx/dd*.5,sz=p.z+dz/dd*.5;
@@ -1885,8 +1885,8 @@ function botAI(b,dt){if(!b.alive||b.remote||b.emo)return;const d=BOTSK,p=b.g.pos
   else{b.retr=null;b.stT=(b.stT||0)-dt;if(b.stT<=0){b.mvP=!b.mvP;b.stT=b.mvP?.25+Math.random()*.3:.45+Math.random()*.6;b.strafe=Math.random()<.5?-1:1}
    if(b.mvP&&dist<26){mx=Math.cos(a)*b.strafe;mz=-Math.sin(a)*b.strafe;sp=2.2}
    b.crT=((!b.mvP||dist>=26)&&dist>12&&b.crouchy)?1:0}
-  if(b.rl>0)b.rl-=dt;else if(b.seeT>(ally?.45:d.react)&&!(b.thT>.3)){b.shotT-=dt;const bw=W[bW(b)],bs=BWS[bw.t]||BWS.rifle;if(b.ammo==null)b.ammo=bw.mag;if(b.shotT<=0){if(--b.ammo<=0){b.ammo=bw.mag;b.rl=bw.rl+.3}b.shotT=bs.r*(ally?1.08:1)*(.75+Math.random()*.5);gunSnd(bw.t,p,ally?.45:.7);
-   const still=sp<.5?1:.45,chance=(ally?.52:d.acc)*bs.a*(bw.t=='sniper'?(sp<.5?1:.3):still)*Math.max(.12,1-dist/bs.f)*(t.isP&&P.y>.1?.8:1)*(t.isP?1-.3*P.cr:1-.3*t.crv)*Math.min(1,.55+b.seeT*.4),end=new THREE.Vector3(q.x,(t.isP?q.y-.55*P.cr:-.45*t.crv)+1.4,q.z);
+  if(b.rl>0)b.rl-=dt;else if(b.seeT>(ally?.45:d.react*(1+dist/35)+(W[bW(b)].t=='sniper'?.5:0))&&!(b.thT>.3)){b.shotT-=dt;const bw=W[bW(b)],bs=BWS[bw.t]||BWS.rifle;if(b.ammo==null)b.ammo=bw.mag;if(b.shotT<=0){if(--b.ammo<=0){b.ammo=bw.mag;b.rl=bw.rl+.3}b.shotT=bs.r*(ally?1.08:1)*(.75+Math.random()*.5);gunSnd(bw.t,p,ally?.45:.7);
+   const still=sp<.5?1:.45,chance=(ally?.52:d.acc)*bs.a*(bw.t=='sniper'?(sp<.5?1:.3):still)*Math.max(.06,1-dist/bs.f)*(t.isP&&dist>30?Math.max(.35,1-(dist-30)/45):1)*(t.isP&&P.y>.1?.8:1)*(t.isP?1-.3*P.cr:1-.3*t.crv)*Math.min(1,.55+b.seeT*.4),end=new THREE.Vector3(q.x,(t.isP?q.y-.55*P.cr:-.45*t.crv)+1.4,q.z);
    if(Math.random()<chance)hurt(t,bw.t=='sniper'?95+Math.random()*30:bw.t=='shotgun'?Math.max(8,110*(1-dist/20))*(.5+Math.random()*.5):bw.dmg*(.3+Math.random()*.35),b,Math.random()<(bw.t=='sniper'?.05:.12));else end.add(new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*2,(Math.random()-.5)*3));
    tracer(new THREE.Vector3(p.x,1.3,p.z),end,ally?0x9fd8ff:0xffd27a)}}}
  else{if(b.rl>0)b.rl-=dt;b.crT=b.rl>0?1:0;b.retr=null;const pl=ownPlan(b);let goal=null,spd=2.6,hold=false;
@@ -2068,15 +2068,15 @@ const BTN=['bFire','bFire2','bJump','bReload','bSwap','bScope','bNade','bNadeT',
 function applyLayout(){if(SET.layV!==2){SET.lay={};SET.layV=2}const c=$('ctl'),pd=c.style.display;c.style.visibility='hidden';c.style.display='block';const lay=SET.lay||{};
  $('stickZone').style.left=SET.lh?'auto':'';$('stickZone').style.right=SET.lh?'0':'';
  BTN.forEach(id=>{const e=$(id),dd=e.style.display;['left','top','right','bottom','marginLeft'].forEach(p=>e.style[p]='');e.style.display='grid';const r=e.getBoundingClientRect();
-  let cx=(r.left+r.right)/2/innerWidth,cy=(r.top+r.bottom)/2/innerHeight;if(SET.lh)cx=1-cx;if(lay[id]&&!(lay[id][1]<.5&&(lay[id][0]<.24||lay[id][0]>.76)&&id!='bPause')&&lay[id][1]>.12&&lay[id][1]<.97&&lay[id][0]>.02&&lay[id][0]<.98){cx=lay[id][0];cy=lay[id][1]}
+  let cx=(r.left+r.right)/2/innerWidth,cy=(r.top+r.bottom)/2/innerHeight;if(SET.lh)cx=1-cx;if(lay[id]&&lay[id][1]>.02&&lay[id][1]<.98&&lay[id][0]>.02&&lay[id][0]<.98){cx=lay[id][0];cy=lay[id][1]}
   e.style.right='auto';e.style.bottom='auto';e.style.marginLeft='0';e.style.left=`calc(${cx*100}% - ${e.offsetWidth/2}px)`;e.style.top=`calc(${cy*100}% - ${e.offsetHeight/2}px)`;e.style.display=dd});
  c.style.display=pd;c.style.visibility=''}
 addEventListener('resize',()=>setTimeout(applyLayout,120));
 let dragId=null;
-BTN.forEach(id=>$(id).addEventListener('pointerdown',e=>{if(editing){dragId=id;e.preventDefault()}}));
+BTN.forEach(id=>$(id).addEventListener('pointerdown',e=>{if(editing){dragId=id;$('editbar').style.opacity=.15;$('editbar').style.pointerEvents='none';e.preventDefault()}}));
 document.addEventListener('pointermove',e=>{if(!editing||!dragId)return;const el=$(dragId);el.style.left=(e.clientX-el.offsetWidth/2)+'px';el.style.top=(e.clientY-el.offsetHeight/2)+'px';
  SET.lay=SET.lay||{};SET.lay[dragId]=[e.clientX/innerWidth,e.clientY/innerHeight]});
-document.addEventListener('pointerup',()=>dragId=null);
+document.addEventListener('pointerup',()=>{dragId=null;$('editbar').style.opacity='';$('editbar').style.pointerEvents=''});document.addEventListener('pointercancel',()=>{dragId=null;$('editbar').style.opacity='';$('editbar').style.pointerEvents=''});
 $('editBtn').onclick=()=>{editing=true;$('menu').style.display='none';$('ctl').style.display='block';$('ctl').classList.add('editing');$('editbar').style.display='flex';applyLayout();BTN.forEach(id=>$(id).style.display='grid')};
 $('editDone').onclick=()=>{editing=false;$('ctl').classList.remove('editing');$('editbar').style.display='none';$('ctl').style.display='none';$('bPlant').style.display='none';$('menu').style.display='grid';save()};
 $('editReset').onclick=()=>{SET.lay={};applyLayout();BTN.forEach(id=>$(id).style.display='grid');save()};

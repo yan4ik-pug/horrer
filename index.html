@@ -294,6 +294,21 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 #menu .news .nw small{display:block;color:#8fa3ba;font-size:11px;letter-spacing:1px}
 #menu .news .nw b{display:block;font:17px 'Russo One',sans-serif;color:#fff;margin:2px 0 4px}
 #menu .news .nw p{margin:0;font-size:13px;color:#c9d4e0;line-height:1.35}
+#menu #modeSel button.cupt{color:#ffd56a}#menu #modeSel button.cupt.sel{color:#ffe08a;border-bottom-color:#ffc531}
+#menu.cupm #mapSel{display:none!important}
+#cupBox{max-width:760px}#cupBox:empty{display:none}
+#cupBox .chd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}#cupBox .chd b{font:20px 'Russo One',sans-serif;color:#ffd56a;letter-spacing:1px}#cupBox .chd span{color:#9fb0c2;font-size:13px}
+#cupBox .cmsg{background:rgba(255,197,49,.12);border:1px solid rgba(255,197,49,.45);color:#ffe7a6;border-radius:6px;padding:9px 12px;margin:0 0 10px;font-size:14px}
+#cupBox .cchamp{font:16px 'Russo One',sans-serif;color:#fff;margin:0 0 8px}
+#cupBox .csub{font:12px Rubik,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#9fb0c2;margin:12px 0 6px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:4px}
+.cfl{display:inline-block;width:22px;height:15px;border-radius:2px;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
+#cupBox .cpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#cupBox .cpick button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:6px;background:rgba(16,23,32,.6);border:1px solid rgba(255,255,255,.12);color:#fff;cursor:pointer}#cupBox .cpick button .cfl{width:34px;height:22px;margin:0}#cupBox .cpick button b{font:13px 'Russo One',sans-serif}#cupBox .cpick button small{font-size:11px;color:#9fb0c2}#cupBox .cpick button.sel{border-color:#ffc531;background:rgba(255,197,49,.14)}
+#cupBox .cnext{border-radius:8px;background:center/cover;padding:12px 14px;border:1px solid rgba(255,255,255,.14);margin:4px 0}#cupBox .cnext small{color:#c9d4e0;font-size:12px;letter-spacing:1px;text-transform:uppercase}#cupBox .cvs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;font:18px 'Russo One',sans-serif;color:#fff}#cupBox .cvs i{font-style:normal;color:#ffc531;font-size:14px}
+#cupBox .cgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}#cupBox table{width:100%;border-collapse:collapse;background:rgba(16,23,32,.55);border-radius:6px;overflow:hidden;font-size:13px;color:#dbe4ee}#cupBox th{font:12px 'Russo One',sans-serif;color:#9fb0c2;padding:4px 6px;text-align:center}#cupBox th:first-child{text-align:left;color:#ffd56a}#cupBox td{padding:3px 6px;text-align:center;border-top:1px solid rgba(255,255,255,.06)}#cupBox td:first-child{text-align:left;white-space:nowrap}#cupBox tr.q td:first-child{box-shadow:inset 3px 0 #5fd37a}#cupBox tr.me{background:rgba(255,197,49,.14);color:#fff}
+#cupBox .cbr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#cupBox .cbr>div{flex:1 0 120px;display:flex;flex-direction:column;justify-content:space-around;gap:6px}#cupBox .cbr small{color:#9fb0c2;font-size:11px;text-transform:uppercase;letter-spacing:1px}#cupBox .cbr p{margin:0;background:rgba(16,23,32,.6);border:1px solid rgba(255,255,255,.1);border-radius:5px;overflow:hidden}#cupBox .cbr span{display:flex;align-items:center;padding:3px 6px;font-size:13px;color:#b6c3d2}#cupBox .cbr span em{margin-left:auto;font-style:normal}#cupBox .cbr span.w{color:#fff;font-weight:600}#cupBox .cbr span.me{background:rgba(255,197,49,.14)}
+#cupBox .cres{display:flex;flex-wrap:wrap;gap:6px}#cupBox .cres span{font-size:13px;padding:4px 8px;border-radius:4px;background:rgba(16,23,32,.6);border-left:3px solid #5fd37a;color:#e3ebf3}#cupBox .cres span.l{border-left-color:#e2564a}
+#cupBox .cquit{margin:12px 0 0;background:none;border:1px solid rgba(255,255,255,.2);color:#9fb0c2;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer}
+#menu .news .nw.cupn{cursor:pointer;border-color:rgba(255,197,49,.55);background:linear-gradient(90deg,rgba(60,44,8,.7),rgba(16,23,32,.6))}#menu .news .nw.cupn small{color:#ffd56a}
 #menu .nhead{font:13px Rubik,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#9fb0c2;margin:4px 0 8px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:6px}
 #insp{position:fixed;inset:0;z-index:40;display:none;background:radial-gradient(55% 65% at 50% 55%,rgba(70,86,110,.92),rgba(12,16,22,.99));touch-action:none}
 #insp.on{display:block}
@@ -372,7 +387,8 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
   <div class="pane sel" id="pHome"><div class="nhead">Новини</div><div class="news" id="news"></div></div>
   <div class="pane" id="pPlay"><button class="go2">Грати</button>
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
-  <div class="diff" id="modeSel"><span>Режим</span><button data-g="1" class="sel">Звичайний 5х5</button><button data-g="3">Змагальний</button><button data-g="2">2х2</button><button data-g="0">Бій насмерть</button><button data-g="4">Гонка озброєнь</button></div>
+  <div class="diff" id="modeSel"><span>Режим</span><button data-g="5" class="cupt">🏆 Кубок світу 2026</button><button data-g="1" class="sel">Звичайний 5х5</button><button data-g="3">Змагальний</button><button data-g="2">2х2</button><button data-g="0">Бій насмерть</button><button data-g="4">Гонка озброєнь</button></div>
+  <div id="cupBox"></div>
   <div class="diff maps" id="mapSel"><span>Мапа</span><button data-m="0" class="sel">Пустеля</button><button data-m="1">Порт</button><button data-m="2">База</button><button data-m="3">Оаза</button><button data-m="4">Руїни</button><button data-m="5">Фортеця</button><button data-m="6">Завод</button></div>
   
   <div class="diff" id="netRow" style="display:none"><span>Код кімнати</span><input id="netCode" inputmode="numeric" maxlength="6" style="width:110px;font:700 20px 'Russo One',sans-serif;letter-spacing:3px;text-align:center;background:#11151a;color:#fff;border:1px solid #f0a030;border-radius:6px;padding:8px"><span id="netInfo" style="font-size:12px;opacity:.8;margin-left:8px">Скажи другу цей код — він вводить такий самий. Карта береться в того, хто зайшов першим.</span></div>
@@ -1627,7 +1643,7 @@ function dress(b,ai){b.agI=ai;const old=new Set(b.parts);for(let i=botParts.leng
  Object.assign(b,{legs:r.legs,knees:r.knees,body:r.body,head:r.head,arms:r.arms,parts:r.hit,glb:r.glb});r.hit.forEach(m=>{m.userData.bot=b;m.userData.head=r.heads.includes(m);botParts.push(m)})}
 function pose(b,dt){if(b.emo){b.emo.T+=dt;const r=emoApply(b,b.emo.i,b.emo.T);if(r)b.g.rotation.y+=r*dt;return}emoReset(b);b.crv+=(b.crT-b.crv)*Math.min(1,dt*7);b.fl=Math.max(0,b.fl-dt*5);poseM(b,b.crv,b.swing,0);b.body.rotation.x=-b.fl*.25;moveAnim(b,dt)}
 const GLBA=[AG.findIndex(a=>a.glb=='swat'),AG.findIndex(a=>a.glb=='expl')].map(i=>i<0?undefined:i);const mySide=()=>AG[SK[equip[3]].ag].side,SIDEA=[[10,12,11,1,4,5],[8,13,2,9,3,6,7]];
-function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{if(b.remote)return;const side=b.team?1-ms:ms,k=c[b.team]++,ai=GLBA[side]??SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(b.agI!==ai)dress(b,ai)})}
+function applyTeams(){const ms=mySide(),c=[0,0];bots.forEach(b=>{if(b.remote)return;const side=b.team?1-ms:ms,k=c[b.team]++,ai=GLBA[side]??SIDEA[side][k%SIDEA[side].length];b.name=BN[side][k%8];if(CUPON&&CUP&&!CUP.done){const op=cupOpp();if(op!=null)b.name=cRos(b.team?op:CUP.t)[b.team?k%5:(k%4)+1]}if(b.agI!==ai)dress(b,ai)})}
 for(let i=0;i<8;i++)makeBot(1);for(let i=0;i<4;i++)makeBot(0);applyTeams();
 const enemyParts=()=>botParts.filter(m=>{const b=m.userData.bot;return b.alive&&b.team==1});
 
@@ -1751,8 +1767,8 @@ function boom(p,BR=7,BD=110,own=P){boomSnd(p);spray(p,18,0xffb040,9,.06,.4,4);sp
 function checkEnd(){if(state!=='play'||mode==2)return;const en=bots.filter(b=>b.alive&&b.team==1).length,my=(P.alive?1:0)+bots.filter(b=>b.alive&&b.team==0).length;
  if(en==0&&!(defR&&bomb))endRound(true,'Перемога! Всіх ворогів знищено');else if(my==0&&(!bomb||defR))endRound(false,'Твою команду знищено');else if(roundT<=0&&!bomb)endRound(defR,mode==1?(defR?'Час вийшов: вороги не заклали заряд':'Час вийшов, заряд не закладено'):'Час вийшов')}
 // режими гри
-let gm=1,dmK=0,arI=0;const GMN=['Бій насмерть','Звичайний 5х5','2х2','Змагальний','Гонка озброєнь'],MTW=[0,13,13,13,0],DMT=30,ARL=[0,6,8,9,2,10,3,13,4,7,12,1,5];
-function applyGM(g){gm=g;mode=g==0||g==4?2:1;NET.want=0;$('netRow').style.display='none';botCount=g==2?2:g==0||g==4?7:5;allyCount=g==2?1:g==0||g==4?0:4;$('bcnt').style.display=$('acnt').style.display='none';score=[0,0];showSites();needNew=true}
+let gm=1,dmK=0,arI=0;const GMN=['Бій насмерть','Звичайний 5х5','2х2','Змагальний','Гонка озброєнь','Кубок світу 2026'],MTW=[0,13,13,13,0,7],DMT=30,ARL=[0,6,8,9,2,10,3,13,4,7,12,1,5];
+function applyGM(g){gm=g;mode=g==0||g==4?2:1;NET.want=0;$('netRow').style.display='none';botCount=g==2?2:g==0||g==4?7:5;allyCount=g==2?1:g==0||g==4?0:4;$('bcnt').style.display=$('acnt').style.display='none';score=[0,0];showSites();needNew=true;CUPON=g==5?1:0;difficulty=g==5?3:1;$('menu').classList.toggle('cupm',g==5);if(g!=5&&state!=='pause'&&/турнір|матч/i.test($('go').textContent)&&$('go').textContent!=='Новий матч')$('go').textContent='Грати';cupUI()}
 function needNewMatch(){if(mode==2){dmK=0;arI=0;if(gm==4)arGun();else{prim=0;sec=1;slot=0;setW()}}}
 let lsT=[0,0],buyZ=null,buyOpen=false;
 const bW=b=>b.w??(mode==2?0:1);
@@ -1784,21 +1800,21 @@ function vicStart(win){const tm=win?0:1,cl=(x,z)=>{let d=9;for(const b of boxes)
  const ord=[0,1,-1,2,-2];L.forEach((o,i)=>{const k=ord[i]*1.55,x=c.x+rx*k-fx*Math.abs(ord[i])*.5,z=c.z+rz*k-fz*Math.abs(ord[i])*.5;o.g.position.set(x,0,z);o.g.rotation.y=a+Math.PI;const e={i:(Math.random()*EMOS.length)|0,T:-i*.15};if(o.b)o.b.emo=e;else o.e=e});
  VIC.on=true;VIC.T=0;document.body.classList.add('vic');VIC.c=c;VIC.a=a;VIC.L=L;VIC.win=win;gun.visible=false;$('ctl').style.display='none';
  let v=$('vicO');if(!v){v=document.createElement('div');v.id='vicO';document.body.append(v);v.addEventListener('click',()=>{if(VIC.on){clearTimeout(VIC.tm);VIC.done&&VIC.done()}})}
- v.className=win?'w':'l';v.innerHTML='<b>'+(win?'ПЕРЕМОГА':'ПОРАЗКА')+'</b><i>'+score[0]+' : '+score[1]+'</i><small>торкнись, щоб продовжити</small>';v.style.display='flex';
+ v.className=win?'w':'l';v.innerHTML='<b>'+(win?'ПЕРЕМОГА':'ПОРАЗКА')+'</b><i>'+(VIC.sc||score[0]+' : '+score[1])+'</i><small>торкнись, щоб продовжити</small>';v.style.display='flex';
  if(win){VIC.cf=setInterval(()=>{if(!VIC.on)return;const p=new THREE.Vector3(c.x+(Math.random()-.5)*8,6+Math.random()*2,c.z+(Math.random()-.5)*8);[0xff6a1a,0xffd23a,0x5fb0ff,0x7fdc6a,0xff4a8a].forEach(col=>spray(p,3,col,2.2,.09,2.6,2.2))},180)}}
 function vicCam(dt){VIC.T+=dt;const c=VIC.c,t=VIC.T,a=VIC.a+Math.sin(t*.35)*.9,r=7.5-Math.min(2.5,t*.6),h=1.3+.9*Math.max(0,1-t*.4);
  cam.position.set(c.x+Math.sin(a)*r,h+1,c.z+Math.cos(a)*r);cam.lookAt(c.x,1.2,c.z);
  VIC.L.forEach(o=>{if(o.me){o.e.T+=dt;const q=emoApply(o.m,o.e.i,Math.max(0,o.e.T));if(q)o.g.rotation.y+=q*dt}})}
 function vicStop(){VIC.on=false;document.body.classList.remove('vic');clearInterval(VIC.cf);const v=$('vicO');if(v)v.style.display='none';if(EMO.g&&!EMO.on)EMO.g.visible=false}
 function matchOver(win,t){if(state!=='play')return;state='end';firing=false;scoped=false;addGold(win?8:2);addXP(win?800:200);voice(win?'Перемога!':'Поразка');try{vicStart(win)}catch(e){console.error(e)}
- VIC.done=()=>{vicStop();$('menu').style.display='grid';$('ctl').style.display='none';$('spec').style.display='none';document.querySelector('h1').textContent=win?'Матч виграно!':'Матч програно';$('sub').textContent=t+'. Золото +'+(win?8:2)+'.';$('go').textContent='Новий матч';needNew=true;shop();if(document.exitPointerLock)document.exitPointerLock()};VIC.tm=setTimeout(VIC.done,VIC.on?7500:1300);say(t,2200)}
+ VIC.done=()=>{vicStop();$('menu').style.display='grid';$('ctl').style.display='none';$('spec').style.display='none';document.querySelector('h1').textContent=win?'Матч виграно!':'Матч програно';$('sub').textContent=t+'. Золото +'+(win?8:2)+'.';$('go').textContent='Новий матч';needNew=true;shop();if(gm==5){$('sub').textContent=t+'. '+CUPMSG;cupUI()}if(document.exitPointerLock)document.exitPointerLock()};VIC.tm=setTimeout(VIC.done,VIC.on?7500:1300);say(t,2200)}
 function endRound(win,t){if(state!=='play')return;state='end';try{bots.forEach(b=>{if(b.on&&b.alive&&b.body&&b.team==(win?0:1)&&Math.random()<.75)b.emo={i:Math.random()*EMOS.length|0,T:-Math.random()*.6}})}catch(e){}$('bombp').style.display='none';$('bPlant').style.display='none';score[win?0:1]++;const wt=win?0:1;lsT[wt]=0;lsT[1-wt]++;money=Math.min(16000,money+(win?3250:1400+500*Math.min(4,lsT[0]-1)));bots.forEach(b=>{if(b.on)b.money=Math.min(16000,(b.money||0)+(b.team==wt?3250:1400+500*Math.min(4,lsT[b.team]-1)))});addGold(win?3:1);addXP(win?300:100);voice(win?'Перемога!':'Поразка');firing=false;scoped=false;
- const mt=MTW[gm];if(mt&&Math.max(score[0],score[1])>=mt){const w=score[0]>score[1],sc=score[0]+' : '+score[1];score=[0,0];money=800;state='play';matchOver(w,(w?'Ти виграв матч ':'Суперник виграв матч ')+sc);return}
+ const mt=MTW[gm];if(mt&&Math.max(score[0],score[1])>=mt){const w=score[0]>score[1],sc=score[0]+' : '+score[1];VIC.sc=sc;if(gm==5){const op=cupOpp();if(op!=null)VIC.sc=CTM[CUP.t][1]+'  '+sc+'  '+CTM[op][1];try{cupAfter(w,score.slice())}catch(e){console.error(e)}if(op!=null){score=[0,0];money=800;state='play';matchOver(w,CTM[CUP.t][0]+' '+sc+' '+CTM[op][0]);return}}score=[0,0];money=800;state='play';matchOver(w,(w?'Ти виграв матч ':'Суперник виграв матч ')+sc);return}
  setTimeout(nextRound,4500);say(t+' · '+score[0]+' : '+score[1],3800)}
 
 function upd(){$('hp').textContent=Math.max(0,Math.ceil(P.hp));$('hpbar').firstChild.style.width=Math.max(0,P.hp)+'%';$('arm').textContent=P.armor>0?'· броня '+Math.ceil(P.armor):'';
  const w=W[wi];$('ammo').textContent=w.t=='knife'?'—':ammo[wi]+' / '+reserve[wi];if(reloadT<=0)$('wname').textContent=w.n+' · '+SK[skinFor(wi)].n;$('nades').textContent=`Гранати: ${nades} · дим ${smk} · сліп ${fls} · вог ${mol}`;if(nCount(ntype)<=0){const t=[0,1,2,3].find(t=>nCount(t)>0);if(t!=null)ntype=t}$('bNadeT').textContent='↻';$('bNade').textContent=nCount(ntype)>0?['ГРАН','ДИМ','СЛІП','ВОГОНЬ'][ntype]:'—';
- $('score').innerHTML=`<b>Ви ${score[0]}</b> : <i>${score[1]} Вороги</i>`;const s=Math.max(0,Math.ceil(roundT));$('timer').textContent=gm==0?dmK+' / '+DMT:gm==4?'Рівень '+(arI+1)+'/'+ARL.length:Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ {const op=gm==5&&CUP&&!CUP.done?cupOpp():null;$('score').innerHTML=op!=null?`<b>${CTM[CUP.t][1]} ${score[0]}</b> : <i>${score[1]} ${CTM[op][1]}</i>`:`<b>Ви ${score[0]}</b> : <i>${score[1]} Вороги</i>`}const s=Math.max(0,Math.ceil(roundT));$('timer').textContent=gm==0?dmK+' / '+DMT:gm==4?'Рівень '+(arI+1)+'/'+ARL.length:Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  const al=bots.filter(b=>b.alive&&b.team==0).length;$('alive').textContent='Ворогів: '+bots.filter(b=>b.alive&&b.team==1).length+(allyCount?' · Союзників: '+al:'');$('money').textContent=`$${money} · вбивств ${kills}`}
 
 // charge mode
@@ -1934,7 +1950,7 @@ function botUtil(b,t){const p=b.g.position,has=k=>b.ut.includes(k),pl=TPLAN,att=
   if(has(3)&&botThrow(b,3,L.x,L.z))return;if(has(0)&&botThrow(b,0,L.x,L.z))return;if(has(2)&&!L.snd&&botThrow(b,2,L.x,L.z,2.4))return}}}
 function botKit(b){const r=Math.random,u=[];if(mode==2){if(r()<.6)u.push(0);if(r()<.3)u.push(2);return u}
  const att=TPLAN&&b.team==TPLAN.team;if(att){u.push(r()<.7?1:3,2);if(r()<.5)u.push(2);if(r()<.5)u.push(0);if(r()<.4)u.push(3)}else{u.push(r()<.55?3:0,2);if(r()<.4)u.push(1);if(r()<.4)u.push(0)}return u}
-function botAI(b,dt){if(!b.alive||b.remote||b.emo)return;const d=BOTSK,p=b.g.position,ally=b.team==0;b.spot-=dt;if(TPLAN&&performance.now()-(TPLAN.lu||0)>300){TPLAN.lu=performance.now();updPlan()}
+function botAI(b,dt){if(!b.alive||b.remote||b.emo)return;const d=difficulty==3&&DIFF[3]?DIFF[3]:BOTSK,p=b.g.position,ally=b.team==0;b.spot-=dt;if(TPLAN&&performance.now()-(TPLAN.lu||0)>300){TPLAN.lu=performance.now();updPlan()}
  if(b.rot&&b.rot.t>0)b.rot.t-=dt;if(b.rot&&b.rot.t<=0&&b.site!==b.rot.st){b.site=b.rot.st;b.hold=holdSpot(b,b.rot.st,[])}
  if(b.blind>0){b.blind-=dt;b.target=null;b.seeT=0;b.crT=1;b.ph+=dt*2;return}
  b.retT-=dt;if(b.retT<=0){b.retT=.18+Math.random()*.1;let best=null,bd=1e9;
@@ -1990,6 +2006,65 @@ document.addEventListener('touchend',tend);document.addEventListener('touchcance
 const tap=(id,f)=>$(id).addEventListener('touchstart',e=>{e.preventDefault();if(!editing)f()},{passive:false});let editing=false;
 tap('bJump',()=>jump=true);tap('bReload',reload);tap('bSwap',()=>swap());tap('bScope',toggleScope);tap('bNade',throwNade);tap('bNadeT',cycleNade);tap('bPlant',startPlant);tap('bPause',pause);tap('bInsp',inspStart);tap('bEmo',emoStart);try{animsUI()}catch(e){};let crTouch=false;tap('bCrouch',()=>{crTouch=!crTouch;$('bCrouch').classList.toggle('on',crTouch)});
 
+// Кубок світу CS2 2026
+var CUPON=0,CUP=null,CUPT=0,CUPSEL=0,CUPMSG='';
+const CTM=[['Україна','UKR',86,'linear-gradient(#0057b7 50%,#ffd700 50%)'],['Данія','DEN',88,'linear-gradient(90deg,transparent 30%,#fff 30% 42%,transparent 42%),linear-gradient(transparent 42%,#fff 42% 58%,transparent 58%),#c8102e'],
+ ['Франція','FRA',87,'linear-gradient(90deg,#0055a4 33%,#fff 33% 66%,#ef4135 66%)'],['Швеція','SWE',84,'linear-gradient(90deg,transparent 30%,#fecc00 30% 42%,transparent 42%),linear-gradient(transparent 40%,#fecc00 40% 60%,transparent 60%),#006aa7'],
+ ['Бразилія','BRA',83,'radial-gradient(circle,#002776 22%,transparent 24%),radial-gradient(ellipse 46% 40%,#ffdf00 70%,transparent 72%),#009c3b'],['Фінляндія','FIN',81,'linear-gradient(90deg,transparent 30%,#002f6c 30% 42%,transparent 42%),linear-gradient(transparent 40%,#002f6c 40% 60%,transparent 60%),#fff'],
+ ['Польща','POL',80,'linear-gradient(#fff 50%,#dc143c 50%)'],['США','USA',79,'linear-gradient(#3c3b6e,#3c3b6e) 0 0/42% 54% no-repeat,repeating-linear-gradient(#b22234 0 15.4%,#fff 15.4% 30.8%)'],
+ ['Німеччина','GER',78,'linear-gradient(#000 33%,#dd0000 33% 66%,#ffce00 66%)'],['Монголія','MNG',77,'linear-gradient(90deg,#c4272f 33%,#015197 33% 66%,#c4272f 66%)'],
+ ['Латвія','LAT',76,'linear-gradient(#9e3039 40%,#fff 40% 60%,#9e3039 60%)'],['Канада','CAN',75,'linear-gradient(90deg,#d52b1e 25%,#fff 25% 75%,#d52b1e 75%)'],
+ ['Естонія','EST',74,'linear-gradient(#0072ce 33%,#000 33% 66%,#fff 66%)'],['Казахстан','KAZ',74,'radial-gradient(circle,#ffec2d 20%,transparent 22%),#00afca'],
+ ['Іспанія','ESP',73,'linear-gradient(#aa151b 25%,#f1bf00 25% 75%,#aa151b 75%)'],['Австралія','AUS',72,'linear-gradient(#012169,#012169) 0 0/45% 50% no-repeat,radial-gradient(circle at 72% 60%,#fff 6%,transparent 7%),#00247d']];
+const CNK=['kryha','vortex','bl1tz','sh4dow','m0ss','f1nn','krait','nova','hexa','ozon','dr1ft','spl4sh','tundra','wisp','grizz','vex','kodiak','jolt','pyro','zenit','frost','razr','echo','omen','lynx','sable','glitch','cinder','mako','quill','bolt','hawk','duke','fang','ember','raven','kite','storm','axel','nyx','flux','orbit','talon','brick','gust','juno','rook','zippo','sn1pe','brz','yuki','tank','m1lo','stepa','pulse','arc','dusk','krest','vibe','lava','sokil','ghostt','rift','neon','tempo','kapa','mantis','ivo','b0rsch','ryse','luka','sh0ck','haze','chill','drake','opal','torq','wolfie','skif','polar'];
+const CSTN=['Група · тур 1','Група · тур 2','Група · тур 3','Чвертьфінал','Півфінал','Фінал'],CPRZ=[[5,'груповий етап'],[12,'чвертьфінал'],[22,'півфінал'],[35,'фінал (2 місце)'],[60,'чемпіон світу']];
+const cRos=t=>{const r=[];let s=t*7+3;while(r.length<5){s=(s*31+17)%CNK.length;const n=CNK[s];if(!r.includes(n))r.push(n)}return r};
+const cFl=t=>'<i class="cfl" style="background:'+CTM[t][3]+'"></i>';
+function cupLoad(){try{const d=JSON.parse(localStorage.getItem('shtCup')||'null');if(d){CUP=d.c||null;CUPT=d.t||0;CUPSEL=d.s||0}}catch(e){}}
+function cupSave(){try{localStorage.setItem('shtCup',JSON.stringify({c:CUP,t:CUPT,s:CUPSEL}))}catch(e){}}
+function cupNew(t){const o=CTM.map((_,i)=>i).filter(i=>i!==t).sort((a,b)=>CTM[b][2]-CTM[a][2]),pots=[o.slice(0,4),o.slice(4,8),o.slice(8,12),o.slice(12)].map(p=>p.sort(()=>Math.random()-.5));
+ const g=[[t],[],[],[]];pots[0].forEach((x,i)=>g[i].push(x));[1,2].forEach(k=>{const p=pots[k];g[0].push(p.pop());p.forEach((x,i)=>g[i+1].push(x))});pots[3].forEach((x,i)=>{if(i<3)g[i+1].push(x)});
+ const mp=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);CUP={t,g,m:[],st:0,ko:null,mp:mp.slice(0,6),out:-1,done:false,rw:0};cupSave()}
+const CPAIR=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
+function cSim(a,b){const pa=1/(1+Math.pow(10,(CTM[b][2]-CTM[a][2])/14)),w=Math.random()<pa,l=Math.min(6,Math.floor(Math.random()*7*(.45+.55*Math.random())));return w?[7,l]:[l,7]}
+function cStage(){if(!CUP)return null;const s=CUP.st;if(CUP.done||s>5)return null;if(s<3){const g=CUP.g[0],p=CPAIR[s][0];return{a:g[p[0]],b:g[p[1]]}}const k=CUP.ko[s-3].find(x=>x.includes(CUP.t));return k?{a:CUP.t,b:k[0]==CUP.t?k[1]:k[0]}:null}
+function cupOpp(){const s=cStage();return s?(s.a==CUP.t?s.b:s.a):null}
+function cTable(gi){const g=CUP.g[gi],T=g.map(t=>({t,w:0,l:0,rd:0,rw:0}));CUP.m.filter(m=>m.s<3&&g.includes(m.a)).forEach(m=>{const A=T.find(x=>x.t==m.a),B=T.find(x=>x.t==m.b);A.rw+=m.sa;B.rw+=m.sb;A.rd+=m.sa-m.sb;B.rd+=m.sb-m.sa;if(m.sa>m.sb){A.w++;B.l++}else{B.w++;A.l++}});
+ return T.sort((x,y)=>y.w-x.w||y.rd-x.rd||y.rw-x.rw||CTM[y.t][2]-CTM[x.t][2])}
+function cupAfter(win,sc){if(!CUP||CUP.done)return;const s=CUP.st,me=CUP.t,op=cupOpp();if(op==null)return;CUP.m.push({s,a:me,b:op,sa:sc[0],sb:sc[1],me:1});
+ const add=(a,b)=>{const r=cSim(a,b);CUP.m.push({s,a,b,sa:r[0],sb:r[1]});return r[0]>r[1]?a:b};let msg='';
+ if(s<3){CUP.g.forEach((g,gi)=>CPAIR[s].forEach((p,k)=>{if(gi==0&&k==0)return;add(g[p[0]],g[p[1]])}));
+  if(s==2){const T=CUP.g.map((_,i)=>cTable(i).map(x=>x.t)),pl=T[0].indexOf(me);CUP.ko=[[[T[0][0],T[1][1]],[T[1][0],T[0][1]],[T[2][0],T[3][1]],[T[3][0],T[2][1]]]];
+   if(pl>1){CUP.out=0;msg='Збірна посіла '+(pl+1)+' місце в групі A і вибула.'}else msg='Вихід у плей-оф з '+(pl+1)+' місця групи A!'}else msg=win?'Перемога в групі!':'Поразка в групі. Ще є шанс вийти з групи.'}
+ else{const ko=CUP.ko[s-3],nx=[];ko.forEach(p=>{const mm=p.includes(me);const w=mm?(win?me:op):add(p[0],p[1]);nx.push(w)});
+  if(!win&&CUP.out<0){CUP.out=s-2;msg=s==5?'Поразка у фіналі. Срібло!':'Збірна вибула: '+CSTN[s].toLowerCase()+'.'}
+  if(s<5){const pr=[];for(let i=0;i<nx.length;i+=2)pr.push([nx[i],nx[i+1]]);CUP.ko.push(pr);if(win)msg=CSTN[s]+' виграно! Далі: '+CSTN[s+1].toLowerCase()+'.'}
+  else{CUP.champ=nx[0];if(win){CUP.out=4;msg='ЧЕМПІОНИ СВІТУ 2026!'}}}
+ CUP.st=s+1;
+ if(CUP.out>=0&&!CUP.done){while(CUP.st<=5)cSimStage();CUP.done=true;const [g,nm]=CPRZ[CUP.out];CUP.rw=g;addGold(g);addXP(500+CUP.out*600);if(CUP.out==4){CUPT++;const li=CASES.length-1;freeC[li]=(freeC[li]||0)+1;msg+=' Нагорода: 🏆, +'+g+' 🪙 і безкоштовний '+CASES[li].n+'.'}else msg+=' Результат: '+nm+'. Нагорода +'+g+' 🪙.';save()}
+ CUPMSG=msg;cupSave()}
+function cSimStage(){const s=CUP.st;if(s<3){CUP.g.forEach(g=>CPAIR[s].forEach(p=>{const r=cSim(g[p[0]],g[p[1]]);CUP.m.push({s,a:g[p[0]],b:g[p[1]],sa:r[0],sb:r[1]})}));
+  if(s==2){const T=CUP.g.map((_,i)=>cTable(i).map(x=>x.t));CUP.ko=[[[T[0][0],T[1][1]],[T[1][0],T[0][1]],[T[2][0],T[3][1]],[T[3][0],T[2][1]]]]}}
+ else{const nx=CUP.ko[s-3].map(p=>{const r=cSim(p[0],p[1]);CUP.m.push({s,a:p[0],b:p[1],sa:r[0],sb:r[1]});return r[0]>r[1]?p[0]:p[1]});if(s<5){const pr=[];for(let i=0;i<nx.length;i+=2)pr.push([nx[i],nx[i+1]]);CUP.ko.push(pr)}else CUP.champ=nx[0]}
+ CUP.st=s+1}
+function cupPrep(){if(!CUP||CUP.done){cupNew(CUPSEL);CUPMSG=''}const op=cupOpp();if(op==null)return false;const mi=CUP.mp[CUP.st]??0;if(mapI!==mi){buildMap(mi);const b=document.querySelector('#mapSel [data-m="'+mi+'"]');if(b)[...$('mapSel').children].forEach(x=>x.classList&&x.classList.toggle('sel',x===b))}
+ DIFF[3]={acc:.5+Math.max(0,CTM[op][2]-70)/18*.14+(CUP.st>=3?.02:0),react:.42,rate:.3,hp:100};difficulty=3;return true}
+function cupGo(){return !CUP?'Почати турнір':CUP.done?'Новий турнір':'Грати матч'}
+function cupUI(){const el=$('cupBox');if(!el)return;if(gm!==5){el.innerHTML='';return}
+ const MN=[...$('mapSel').querySelectorAll('button')].map(b=>b.textContent);let h='<div class="chd"><b>🏆 Кубок світу CS2 2026</b><span>'+(CUPT?'Титулів: '+CUPT:'16 збірних · група · плей-оф')+'</span></div>';
+ if(CUPMSG)h+='<div class="cmsg">'+CUPMSG+'</div>';
+ if(!CUP||CUP.done){if(CUP&&CUP.done&&CUP.champ!=null)h+='<div class="cchamp">Чемпіон: '+cFl(CUP.champ)+' '+CTM[CUP.champ][0]+'</div>';
+  h+='<div class="csub">Обери збірну</div><div class="cpick">'+CTM.map((t,i)=>'<button data-t="'+i+'"'+(i==CUPSEL?' class="sel"':'')+'>'+cFl(i)+'<b>'+t[1]+'</b><small>'+t[0]+'</small></button>').join('')+'</div>'}
+ if(CUP){const op=cupOpp();if(op!=null&&!CUP.done){const mi=CUP.mp[CUP.st]??0;h+='<div class="cnext" style="background-image:linear-gradient(90deg,rgba(8,12,18,.92),rgba(8,12,18,.55)),url(maps/'+mi+'.jpg)"><small>'+CSTN[CUP.st]+' · мапа '+MN[mi]+' · до 7 перемог</small><div class="cvs"><span>'+cFl(CUP.t)+CTM[CUP.t][0]+'</span><i>VS</i><span>'+cFl(op)+CTM[op][0]+'</span></div></div>'}
+  h+='<div class="csub">Групи</div><div class="cgr">'+CUP.g.map((g,gi)=>'<table><tr><th>'+'ABCD'[gi]+'</th><th>В</th><th>П</th><th>±</th></tr>'+cTable(gi).map((r,k)=>'<tr class="'+(r.t==CUP.t?'me ':'')+(k<2&&CUP.st>=3?'q':'')+'"><td>'+cFl(r.t)+CTM[r.t][1]+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+(r.rd>0?'+':'')+r.rd+'</td></tr>').join('')+'</table>').join('')+'</div>';
+  if(CUP.ko){h+='<div class="csub">Плей-оф</div><div class="cbr">'+CUP.ko.map((rd,ri)=>'<div><small>'+CSTN[ri+3]+'</small>'+rd.map(p=>{const m=CUP.m.find(x=>x.s==ri+3&&((x.a==p[0]&&x.b==p[1])||(x.a==p[1]&&x.b==p[0])));const sc=t=>m?(m.a==t?m.sa:m.sb):'';return '<p>'+p.map(t=>'<span class="'+(t==CUP.t?'me ':'')+(m&&sc(t)==7?'w':'')+'">'+cFl(t)+CTM[t][1]+'<em>'+sc(t)+'</em></span>').join('')+'</p>'}).join('')+'</div>').join('')+(CUP.champ!=null?'<div><small>Чемпіон</small><p><span class="w">'+cFl(CUP.champ)+CTM[CUP.champ][1]+' 🏆</span></p></div>':'')+'</div>'}
+  const my=CUP.m.filter(m=>m.me);if(my.length)h+='<div class="csub">Матчі збірної</div><div class="cres">'+my.map(m=>'<span class="'+(m.sa>m.sb?'w':'l')+'">'+CSTN[m.s].replace('Група · ','')+': '+CTM[m.b][1]+' '+m.sa+':'+m.sb+'</span>').join('')+'</div>';
+  if(!CUP.done)h+='<button class="cquit" id="cupQuit">Покинути турнір</button>'}
+ el.innerHTML=h;el.querySelectorAll('.cpick button').forEach(b=>b.onclick=()=>{CUPSEL=+b.dataset.t;CUP=null;CUPMSG='';cupSave();cupUI()});
+ const q=$('cupQuit');if(q)q.onclick=()=>{if(!confirm('Покинути турнір? Прогрес буде втрачено.'))return;CUP=null;CUPMSG='';cupSave();needNew=true;cupUI()};
+ if(state!=='pause'||needNew)$('go').textContent=cupGo()}
+cupLoad();
+
 // menu
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b);[...$(id).querySelectorAll('button')].forEach(x=>x.classList.toggle('sel',x===b))});
 pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{applyGM(+b.dataset.g)});setTimeout(()=>applyGM(1),0);pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
@@ -2006,7 +2081,8 @@ $('go').addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||windo
  if(state==='pause'&&!needNew){if(touch)$('ctl').style.display='block';else R.domElement.requestPointerLock?.();$('menu').style.display='none';state='play';applyLayout();return}
  if(touch){try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}catch(e){}$('ctl').style.display='block'}
  else R.domElement.requestPointerLock?.();
- $('menu').style.display='none';startMatch();resetRound();roundXP=0;roundKills=0;state='play';applyLayout();say(gm==0?'Бій насмерть: набери '+DMT+' вбивств':gm==4?'Гонка озброєнь: кожне вбивство — нова зброя':GMN[gm]+': до '+MTW[gm]+' перемог',2400);voice('Вперед!');upd()});
+ if(gm==5&&!cupPrep()){cupUI();return}
+ $('menu').style.display='none';startMatch();resetRound();roundXP=0;roundKills=0;state='play';applyLayout();say(gm==5&&CUP?CSTN[CUP.st]+': '+CTM[CUP.t][0]+' проти '+CTM[cupOpp()][0]+' · до 7 перемог':gm==0?'Бій насмерть: набери '+DMT+' вбивств':gm==4?'Гонка озброєнь: кожне вбивство — нова зброя':GMN[gm]+': до '+MTW[gm]+' перемог',2400);voice('Вперед!');upd()});
 
 // shop UI
 function card(name,desc,cv,btn,dis,own,fn){const d=document.createElement('div');d.className='case'+(own?' own':'');if(cv)d.append(cv);d.insertAdjacentHTML('beforeend','<b></b><small></small><button></button>');
@@ -2040,10 +2116,10 @@ function shop(){$('wallet').textContent='$'+money;{const gt=$('goldTop');if(gt)g
  if(!inv.length){const d=document.createElement('div');d.className='empty';d.textContent='Скінів ще немає. Відкрий кейс!';$('inv').append(d)}}
 
 // news + inspect
-{const N=[['3','Оновлення карт','Нове світло на всіх картах','Тіні, відбите світло й небо запечені в Blender. Пісок підсвічує стіни, кути темніші, сонце сяє над обрієм.'],
+{const N=[['6','Кубок світу CS2 2026','Кубок світу 2026 стартував','16 збірних, 4 групи, плей-оф і фінал. Обери країну, вийди з групи й підніми трофей. Чемпіон отримує 60 🪙 і Живий кейс.'],['3','Оновлення карт','Нове світло на всіх картах','Тіні, відбите світло й небо запечені в Blender. Пісок підсвічує стіни, кути темніші, сонце сяє над обрієм.'],
  ['5','Донат','Золото і золоті кейси','Заробляй 🪙 за перемоги, вбивства і щоденну нагороду. Відкривай Золотий, Потужний, Перчатковий і Ніжовий кейси.'],
  ['1','Огляд скінів','Розглянь скін у руках агента','Натисни на будь-який скін в інвентарі: агент покаже зброю, а ти зможеш крутити модель пальцем.']];
- const nw=$('news');N.forEach(([im,sm,b,p])=>{const d=document.createElement('div');d.className='nw';d.innerHTML='<i></i><div><small></small><b></b><p></p></div>';d.querySelector('i').style.backgroundImage='url(maps/'+im+'.jpg)';d.querySelector('small').textContent=sm.toUpperCase();d.querySelector('b').textContent=b;d.querySelector('p').textContent=p;nw.append(d)})}
+ const nw=$('news');N.forEach(([im,sm,b,p])=>{const d=document.createElement('div');d.className='nw';d.innerHTML='<i></i><div><small></small><b></b><p></p></div>';d.querySelector('i').style.backgroundImage='url(maps/'+im+'.jpg)';d.querySelector('small').textContent=sm.toUpperCase();d.querySelector('b').textContent=b;d.querySelector('p').textContent=p;if(/Кубок/.test(sm)){d.classList.add('cupn');d.onclick=()=>{document.querySelector('#tabs [data-p=pPlay]').click();document.querySelector('#modeSel [data-g="5"]').click()}}nw.append(d)})}
 $('mapSel').addEventListener('click',()=>setTimeout(()=>{const ms=document.querySelector('#mapSel .sel');if(ms)$('mbg').style.backgroundImage='url(maps/'+ms.dataset.m+'.jpg)'},0));
 const IV={r:null,s:new THREE.Scene(),c:new THREE.PerspectiveCamera(26,1,.1,30),g:new THREE.Group(),on:false,yaw:0,drag:null,t0:0};
 IV.s.add(new THREE.HemisphereLight(0xe4ecff,0x4a5262,1.2));{const a=new THREE.DirectionalLight(0xfff0dc,.95);a.position.set(2,3,-3);IV.s.add(a);const b=new THREE.DirectionalLight(0x8ab4ff,.65);b.position.set(-3,2,3);IV.s.add(b)}IV.s.add(IV.g);

@@ -1780,7 +1780,7 @@ function startMatch(){if(mode==1){score=[0,0];halfReset();[P,...bots].forEach(x=
 function canBuy(){return mode==1&&state==='play'&&P.alive&&buyZ&&(freezeT>0||roundT>RT-15)&&Math.hypot(P.x-buyZ.x,P.z-buyZ.z)<14}
 function openBuy(on){if(on&&!canBuy())return;buyOpen=on;const o=$('buyO');if(on){$('buyW').append($('wshop'));const sel=o.querySelector('.stabs .sel');$('wshop').dataset.c=sel?sel.dataset.c:'gun';shop();o.style.display='flex';firing=false;mv.x=mv.y=0;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
  else{o.style.display='none';$('pShop').append($('wshop'));$('wshop').dataset.c='mkt';if(!touch&&state==='play')R.domElement.requestPointerLock?.()}}
-function buyTick(){const c=canBuy(),b=$('bBuy');if(!b)return;b.style.display=c&&!buyOpen&&!scoped?'block':'none';if(c){const t=Math.max(0,Math.ceil(freezeT>0?freezeT+15:roundT-(RT-15)));if(b._t!==t){b._t=t;b.innerHTML='$<br><small style="font-size:10px;font-weight:500">'+t+'</small>'};$('buyT').textContent='$'+money+' · '+t+' с'}if(buyOpen&&!c)openBuy(false)}
+function buyTick(){const c=canBuy(),b=$('bBuy');if(!b)return;b.style.display=c&&!buyOpen&&!scoped&&state==='play'?'block':'none';if(c){const t=Math.max(0,Math.ceil(freezeT>0?freezeT+15:roundT-(RT-15)));if(b._t!==t){b._t=t;b.innerHTML='$<br><small style="font-size:10px;font-weight:500">'+t+'</small>'};$('buyT').textContent='$'+money+' · '+t+' с'}if(buyOpen&&!c)openBuy(false)}
 function botBuy(){if(mode!=1)return;const rn=score[0]+score[1],pistolR=rn==0||rn==MTW[gm]-1,last=Math.max(score[0],score[1])==MTW[gm]-1,RIF=[[0,2700],[8,2900],[9,3000],[6,3100]],SMG=[[2,1250],[10,2350],[3,1800],[13,2600]],PR=[300,300,200,400];
  [0,1].forEach(tm=>{const tb=bots.filter(b=>b.on&&b.team==tm);if(!tb.length)return;const avg=tb.reduce((a,b)=>a+(b.money||0),0)/tb.length,full=!pistolR&&(avg>=3700||last&&avg>=2200),eco=!full&&!pistolR&&avg<2300&&!last,att=TPLAN&&tm==TPLAN.team;let snip=tb.some(b=>b.w==4||b.w==11);
   tb.forEach(b=>{let m=b.money||0;const buy=c=>m>=c?(m-=c,true):false,hasP=b.w!=null&&![1,7,12].includes(b.w);
@@ -2070,7 +2070,7 @@ cupLoad();
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b);[...$(id).querySelectorAll('button')].forEach(x=>x.classList.toggle('sel',x===b))});
 pick('diff',b=>difficulty=+b.dataset.d);pick('mapSel',b=>{buildMap(+b.dataset.m);needNew=true});pick('modeSel',b=>{applyGM(+b.dataset.g)});setTimeout(()=>applyGM(1),0);pick('bcnt',b=>{botCount=+b.dataset.n;needNew=true});pick('acnt',b=>{allyCount=+b.dataset.n;needNew=true});
 let needNew=false;
-function pause(){if(state!=='play')return;state='pause';firing=false;mv.x=mv.y=0;$('menu').style.display='grid';$('ctl').style.display='none';document.querySelector('h1').textContent='Пауза';
+function pause(){if(state!=='play')return;state='pause';firing=false;mv.x=mv.y=0;$('menu').style.display='grid';$('bBuy').style.display='none';$('ctl').style.display='none';document.querySelector('h1').textContent='Пауза';
  $('sub').textContent='Гра на паузі. Тут можна змінити налаштування.';$('go').textContent='Продовжити';$('newr').style.display='inline-block';needNew=false;shop();if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&state==='play'&&!touch&&!buyOpen)pause()});
 addEventListener('keydown',e=>{if(e.code=='KeyP')pause();if(e.code=='KeyB'&&state==='play')openBuy(!buyOpen);if(e.code=='Escape'&&buyOpen)openBuy(false)});

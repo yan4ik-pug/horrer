@@ -2271,7 +2271,7 @@ function assist(dt,w){autoF=false;if(w.t=='knife')return;
   if(best&&los(V1.set(P.x,ey,P.z),V2.set(best.g.position.x,1.35,best.g.position.z))){const k=Math.min(1,dt*(scoped?2.5:4));P.yaw+=by*k;P.pitch+=bp*k}}
  if(SET.af){afT-=dt;if(afT<=0){afT=.08;cam.getWorldDirection(dir);cam.getWorldPosition(tmp);ray.set(tmp,dir);ray.far=70;const h=ray.intersectObjects([...walls,...enemyParts()])[0];afT_hit=!!(h&&h.object.userData.bot)}autoF=afT_hit}}
 let afT_hit=false;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;PSTM.value=(now/1000)%600;try{netTick(dt)}catch(e){console.error(e)}dynRes(dt);
+const MENUE=$('menu');function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;PSTM.value=(now/1000)%600;try{netTick(dt)}catch(e){console.error(e)}dynRes(dt);
  if(state==='play'||state==='end'){
   if(state==='play'&&freezeT>0){freezeT-=dt;const n=Math.ceil(freezeT);if(n!==lastN){lastN=n;if(n>0){say(n+'',900);snd(880,.08,.15)}else{say('Вперед!',900);snd(1320,.15,.2)}}}
   if(state==='play'&&!bomb&&freezeT<=0){roundT-=dt;if(roundT<=0)checkEnd()}
@@ -2303,7 +2303,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  updFx(dt);
  for(let i=puffs.length-1;i>=0;i--){const o=puffs[i];o.t-=dt;o.m.scale.multiplyScalar(1+dt*4);if(o.t<=0){scene.remove(o.m);o.m.geometry.dispose();puffs.splice(i,1)}}
  for(let i=booms.length-1;i>=0;i--){const o=booms[i];o.t-=dt;o.m.scale.setScalar(1+(.45-o.t)*o.k);o.m.material.opacity=Math.max(0,o.t*2);if(o.t<=0){scene.remove(o.m);booms.splice(i,1)}}
- R.autoClear=true;skyD.position.copy(cam.position);const pp=ppTarget();R.setRenderTarget(pp);R.render(scene,cam);if(gun.visible&&!VIC.on&&(state==='play'||state==='end')){gunHold.position.copy(cam.position);gunHold.quaternion.copy(cam.quaternion);R.autoClear=false;R.clearDepth();R.render(gunScene,cam)}if(pp){R.setRenderTarget(null);R.autoClear=true;PPU.t.value=pp.texture;PPU.hp.value=Math.max(0,1-P.hp/60)*(P.alive&&state==='play'?1:0);R.render(PPS,PPC)}preview()}
+ if(MENUE.style.display!=='none'&&!VIC.on){preview();return} R.autoClear=true;skyD.position.copy(cam.position);const pp=ppTarget();R.setRenderTarget(pp);R.render(scene,cam);if(gun.visible&&!VIC.on&&(state==='play'||state==='end')){gunHold.position.copy(cam.position);gunHold.quaternion.copy(cam.quaternion);R.autoClear=false;R.clearDepth();R.render(gunScene,cam)}if(pp){R.setRenderTarget(null);R.autoClear=true;PPU.t.value=pp.texture;PPU.hp.value=Math.max(0,1-P.hp/60)*(P.alive&&state==='play'?1:0);R.render(PPS,PPC)}preview()}
 if(giftShow)setTimeout(()=>{save();const g=document.createElement('div');g.id='giftPop';g.innerHTML='<div><small>Подарунок новому гравцю</small><b>Мисливець</b><span>Міфічний скін на основну зброю. Він твій назавжди!</span></div>';const sk=SK[HUNT];g.firstChild.insertBefore(thumb(sk,'rifle'),g.firstChild.children[1]);
  const b=document.createElement('button');b.textContent='Екіпірувати';b.onclick=()=>{eqSet(SK[HUNT]);save();shop();g.remove();if(typeof preview=='function')preview()};const c=document.createElement('button');c.textContent='Пізніше';c.className='sec';c.onclick=()=>g.remove();g.firstChild.append(b,c);document.body.append(g)},900);
 resetRound();requestAnimationFrame(loop);

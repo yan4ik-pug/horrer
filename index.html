@@ -1705,7 +1705,7 @@ function respawn(v){if(state!=='play'||mode!=2||v.remote)return;
 function kill(v,k,head,how){if(mode==1&&v===bombC&&!bomb)dropBomb(v);const kn=k?k.name:'Заряд',vn=v.isP?'Ти':v.name;v.d=(v.d||0)+1;if(k&&k!==v&&k.team!==v.team)k.k=(k.k||0)+1;
  const wn=how=='ножем'?'Ніж':how=='гранатою'?'Граната':how=='вогнем'?'Вогонь':how=='вибух заряду'?'Вибух':k&&k.isP?W[wi].n:k?W[bW(k)].n:'';
  feedK(k,kn,wn,v,vn,head,k&&k.isP||v.isP);
- if(k&&k.isP&&v.team==1){if(gm==0){dmK++;if(dmK>=DMT)setTimeout(()=>matchOver(true,'Ти перший набрав '+DMT+' вбивств'),300)}if(gm==4){arI++;if(arI>=ARL.length)setTimeout(()=>matchOver(true,'Гонку озброєнь виграно ножем!'),300);else{setTimeout(()=>{if(state==='play'){arGun();say('Рівень '+(arI+1)+': '+W[ARL[arI]].n,1400)}},250)}}kills++;roundKills++;money+=mode==2?100:how=='ножем'?1500:300;addXP(mode==2?25:100+(head?50:0)+(how=='ножем'?100:0));killSnd(head);$('cross').classList.add('kill');setTimeout(()=>$('cross').classList.remove('kill'),380);
+ if(k&&k.isP&&v.team==1){if(gm==0&&dmK<DMT){dmK++;if(dmK==DMT)setTimeout(()=>matchOver(true,'Ти перший набрав '+DMT+' вбивств'),300)}if(gm==4&&arI<ARL.length){arI++;if(arI==ARL.length)setTimeout(()=>matchOver(true,'Гонку озброєнь виграно ножем!'),300);else{setTimeout(()=>{if(state==='play'&&arI<ARL.length){arGun();say('Рівень '+(arI+1)+': '+W[ARL[arI]].n,1400)}},250)}}kills++;roundKills++;money+=mode==2?100:how=='ножем'?1500:300;addXP(mode==2?25:100+(head?50:0)+(how=='ножем'?100:0));killSnd(head);$('cross').classList.add('kill');setTimeout(()=>$('cross').classList.remove('kill'),380);
   const nw=performance.now();multi=nw-lastKT<4500?multi+1:1;lastKT=nw;const SN=['','','ПОДВІЙНЕ ВБИВСТВО','ПОТРІЙНЕ ВБИВСТВО','НЕСТРИМНИЙ','ЛЕГЕНДА'];
   const ace=mode!=2&&bots.filter(b=>b.on&&b.team==1).length>=3&&roundKills>=bots.filter(b=>b.on&&b.team==1).length;
   if(ace){streak('ЕЙС!','всі вороги — твої');voice('Ейс!')}else if(multi>=2){streak(SN[Math.min(5,multi)],'+'+multi+' підряд');voice(SN[Math.min(5,multi)].toLowerCase())}
@@ -1805,7 +1805,7 @@ function botBuy(){if(mode!=1)return;const rn=score[0]+score[1],pistolR=rn==0||rn
     if(!(b.armor&&b.helm)){if(buy(b.armor?350:1000))b.armor=b.helm=true;else if(!b.armor&&buy(650))b.armor=true}}
    const u=[],want=att?[1,2,3,2,0]:[3,2,0,1,2];if(!eco)for(const k of want){if(u.length>=(pistolR?1:4))break;if(m-PR[k]>=(full?0:150)&&buy(PR[k]))u.push(k)}
    b.ut=u;b.money=m})})}
-function arGun(){prim=sec=ARL[arI];slot=0;refill();setW()}
+function arGun(){prim=sec=ARL[Math.min(arI,ARL.length-1)];slot=0;refill();setW()}
 const VIC={on:false,T:0};
 function vicStart(win){const tm=win?0:1,cl=(x,z)=>{let d=9;for(const b of boxes){if(b.top<.4)continue;const dx=Math.max(b.x0-x,0,x-b.x1),dz=Math.max(b.z0-z,0,z-b.z1);d=Math.min(d,Math.hypot(dx,dz))}return d};
  const ref=SPW?(tm==0?(defR?SPW.ct:SPW.t):(defR?SPW.t:SPW.ct)):{x:0,z:0};let c=null,bs=-1e9;for(const q of spots){const s=Math.min(cl(q.x,q.z),7)*3-dst(q,ref)*.15;if(s>bs){bs=s;c=q}}if(!c)c={x:0,z:0};
@@ -1831,7 +1831,7 @@ function endRound(win,t){if(state!=='play')return;state='end';try{bots.forEach(b
 const UC={};function UT(id,v){v=String(v);if(UC[id]!==v){UC[id]=v;$(id).textContent=v}}function UH(id,v){if(UC['h'+id]!==v){UC['h'+id]=v;$(id).innerHTML=v}}
 function upd(){UT('hp',Math.max(0,Math.ceil(P.hp)));{const v=Math.max(0,P.hp)+'%';if(UC.hpw!==v){UC.hpw=v;$('hpbar').firstChild.style.width=v}}UT('arm',P.armor>0?'· броня '+Math.ceil(P.armor):'');
  const w=W[wi];UT('ammo',w.t=='knife'?'—':ammo[wi]+' / '+reserve[wi]);if(reloadT<=0)UT('wname',w.n+' · '+SK[skinFor(wi)].n);UT('nades',`Гранати: ${nades} · дим ${smk} · сліп ${fls} · вог ${mol}`);if(nCount(ntype)<=0){const t=[0,1,2,3].find(t=>nCount(t)>0);if(t!=null)ntype=t}UT('bNadeT','↻');UT('bNade',nCount(ntype)>0?['ГРАН','ДИМ','СЛІП','ВОГОНЬ'][ntype]:'—');
- document.body.classList.toggle('pdead',(state==='play'||state==='end')&&!P.alive);document.body.classList.toggle('ffa',gm==0||gm==4);{const op=gm==5&&CUP&&!CUP.done?cupOpp():null;UH('score',op!=null?`<b>${CTM[CUP.t][1]} ${score[0]}</b> : <i>${score[1]} ${CTM[op][1]}</i>`:`<b>Ви ${score[0]}</b> : <i>${score[1]} Вороги</i>`)}const s=Math.max(0,Math.ceil(roundT));UT('timer',gm==0?dmK+' / '+DMT:gm==4?'Рівень '+(arI+1)+'/'+ARL.length:Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
+ document.body.classList.toggle('pdead',(state==='play'||state==='end')&&!P.alive);document.body.classList.toggle('ffa',gm==0||gm==4);{const op=gm==5&&CUP&&!CUP.done?cupOpp():null;UH('score',op!=null?`<b>${CTM[CUP.t][1]} ${score[0]}</b> : <i>${score[1]} ${CTM[op][1]}</i>`:`<b>Ви ${score[0]}</b> : <i>${score[1]} Вороги</i>`)}const s=Math.max(0,Math.ceil(roundT));UT('timer',gm==0?dmK+' / '+DMT:gm==4?'Рівень '+Math.min(arI+1,ARL.length)+'/'+ARL.length:Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
  const al=bots.filter(b=>b.alive&&b.team==0).length;UT('alive','Ворогів: '+bots.filter(b=>b.alive&&b.team==1).length+(allyCount?' · Союзників: '+al:''));UT('money',`$${money} · вбивств ${kills}`)}
 
 // charge mode

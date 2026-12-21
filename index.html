@@ -1401,6 +1401,15 @@ const tor=(r,t,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,1
  if(kt==7){kblade([[0,-.014],[.13,-.014],[.175,.0],[.13,.015],[0,.015]],mt);box(.026,.036,.13,bk,0,-.003,.07);cyl(.012,.03,ml,0,0,.005).rotation.set(0,0,Math.PI/2);return[0,-.01,.08]}
  if(kt==8){kblade([[0,-.011],[.2,-.009],[.27,.012],[.22,.012],[0,.012]],mt,.007);const h=box(.024,.03,.15,ml,0,-.012,.075);h.rotation.x=-.25;box(.03,.02,.02,ml,0,0,.004);return[0,-.025,.09]}
  box(.035,.045,.12,bk,0,-.02,.07);box(.07,.02,.02,ml,0,0,0);box(.01,.05,.2,mt,0,.005,-.11);box(.01,.03,.06,mt,0,.015,-.23,-.25);return[0,-.02,.07]}
+function mergeLocal(root,keep){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),grp=new Map(),V=new THREE.Vector3(),NM=new THREE.Matrix3(),M=new THREE.Matrix4();
+ root.traverse(c=>{if(c===root||!c.isMesh||c.isInstancedMesh||c.isSkinnedMesh||keep.has(c)||Array.isArray(c.material)||!c.material||!c.visible)return;const A=c.geometry.attributes;if(!A.position||A.uv2||c.geometry.morphAttributes.position)return;
+  const k=c.material.uuid+'|'+(A.normal?1:0)+(A.uv?1:0)+(A.color?1:0);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(c)});
+ grp.forEach(L=>{if(L.length<2)return;let nv=0,ni=0;L.forEach(c=>{const g=c.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+  const g0=L[0].geometry.attributes,P=new Float32Array(nv*3),N=g0.normal?new Float32Array(nv*3):null,U=g0.uv?new Float32Array(nv*2):null,C=g0.color?new Float32Array(nv*3):null,I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let o=0,oi=0;
+  L.forEach(c=>{const g=c.geometry,A=g.attributes,n=A.position.count;M.multiplyMatrices(inv,c.matrixWorld);NM.getNormalMatrix(M);for(let i=0;i<n;i++){V.fromBufferAttribute(A.position,i).applyMatrix4(M);P[(o+i)*3]=V.x;P[(o+i)*3+1]=V.y;P[(o+i)*3+2]=V.z;if(N){V.fromBufferAttribute(A.normal,i).applyMatrix3(NM).normalize();N[(o+i)*3]=V.x;N[(o+i)*3+1]=V.y;N[(o+i)*3+2]=V.z}if(U){U[(o+i)*2]=A.uv.getX(i);U[(o+i)*2+1]=A.uv.getY(i)}if(C){C[(o+i)*3]=A.color.getX(i);C[(o+i)*3+1]=A.color.getY(i);C[(o+i)*3+2]=A.color.getZ(i)}}
+   const det=M.determinant()<0;if(g.index){const ix=g.index.array;for(let j=0;j<ix.length;j+=3){I[oi+j]=ix[j]+o;I[oi+j+1]=ix[det?j+2:j+1]+o;I[oi+j+2]=ix[det?j+1:j+2]+o}oi+=ix.length}else{for(let j=0;j<n;j+=3){I[oi+j]=o+j;I[oi+j+1]=o+(det?j+2:j+1);I[oi+j+2]=o+(det?j+1:j+2)}oi+=n}o+=n;c.parent.remove(c)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));if(N)g.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)g.setAttribute('uv',new THREE.BufferAttribute(U,2));if(C)g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,L[0].material);m.frustumCulled=false;m.userData.merged=1;root.add(m)})}
 function buildGun(){gun.clear();const w=W[wi],t=w.m||w.t,mt=skinMat(skinFor(wi)),wd=new THREE.MeshLambertMaterial({color:0x6b4423}),bk=new THREE.MeshLambertMaterial({color:0x1a1a1a}),ml=new THREE.MeshLambertMaterial({color:0x3a3d40});let fz=-.5,rh=[0,-.1,.1],lh=null;
  const gl=new THREE.MeshLambertMaterial({color:0x111111}),gs=new THREE.MeshBasicMaterial({color:0x2a4a6a}),rd=new THREE.MeshBasicMaterial({color:0xff3020});
  const ring=(r,l,m,u,v)=>cyl(r,l,m,0,v,-u),scope=(u,v,L)=>{ring(.03,L,gl,u,v);ring(.043,.07,gl,u+L/2,v);ring(.04,.06,gl,u-L/2+.02,v);const g1=cyl(.034,.004,gs,0,v,-(u+L/2+.036));ex([[u-.08,v-.075],[u-.05,v-.075],[u-.05,v-.02],[u-.08,v-.02]],.03,bk);ex([[u+.06,v-.075],[u+.09,v-.075],[u+.09,v-.02],[u+.06,v-.02]],.03,bk);box(.02,.03,.02,bk,0,v+.04,-u);box(.02,.02,.03,bk,.035,v,-u)};
@@ -1446,7 +1455,7 @@ function buildGun(){gun.clear();const w=W[wi],t=w.m||w.t,mt=skinMat(skinFor(wi))
   gun.children.forEach(o=>{o.position.multiplyScalar(1.22);o.scale.multiplyScalar(1.22)});fz=-.2;rh=[0,-.12,.07];lh=[-.055,-.14,.06]}
  else{rh=knifeModel(SK[equip[2]].kt||0,mt,bk,ml);fz=0}
  arms(rh,lh);gun.scale.setScalar(w.t=='knife'?.95:.72);
- flash=new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:0xffd27a}));flash.position.set(0,.02,fz);flash.visible=false;gun.add(flash)}
+ try{mergeLocal(gun,new Set())}catch(e){}flash=new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:0xffd27a}));flash.position.set(0,.02,fz);flash.visible=false;gun.add(flash)}
 function setW(){wi=[prim,sec,5][slot];reloadT=0;if(slot==2&&[1,2,7,8].includes(SK[equip[2]].kt))kflip=.7;scoped=false;$('bScope').classList.remove('on');buildGun();fireT=.25}
 setW();
 

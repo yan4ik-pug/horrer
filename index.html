@@ -276,7 +276,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 #menu[data-p=pHome] #agStage,#menu[data-p=pInv] #agStage{display:block}
 #menu[data-p=pPlay] #agStage{display:none}
 #menu[data-p=pPlay]:after,#menu[data-p=pHome]:after{left:var(--rail)}
-#menu[data-p=pHome] .card{bottom:76px}
+#menu[data-p=pHome] .card{bottom:0;padding-bottom:20px}
 #menu #mapSel,#menu #modeSel{background:none;border:0;border-radius:0;padding:0}
 #menu #mapSel span,#menu #modeSel span{display:none}#menu[data-p=pPlay] #sub{display:none}
 #menu #modeSel{gap:0;border-bottom:1px solid rgba(255,255,255,.16);margin:0 0 14px;flex-wrap:nowrap;overflow-x:auto}
@@ -339,7 +339,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 #menu #wshop .case.mk{border-bottom:3px solid var(--r)!important}
 #menu #wshop .case.mk button{background:rgba(240,160,48,.14);color:#ffc069;border-color:rgba(240,160,48,.45)}
 .redeem{display:flex;gap:8px}.redeem input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid rgba(255,197,49,.5);background:rgba(0,0,0,.35);color:#fff;font:600 16px Rubik,monospace;padding:0 12px;letter-spacing:1px}.redeem button{min-height:44px;border:0;border-radius:10px;background:#ffc531;color:#1a1200;font:700 15px Rubik,sans-serif;padding:0 14px}
-.don .gcard .cart{width:150px;height:100px;object-fit:contain}
+.don .gcard .cart{width:100%;max-width:150px;height:auto;aspect-ratio:3/2;object-fit:contain}.don .cases{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.don .gcard button{white-space:nowrap;font-size:14px;padding:0 4px}
 #menu .it{border-bottom:5px solid var(--r)!important;background:linear-gradient(180deg,rgba(16,23,32,.6) 35%,color-mix(in srgb,var(--r) 38%,rgba(16,23,32,.6)))!important}
 #menu .won{border-color:var(--r)!important;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--r) 30%,transparent),rgba(0,0,0,.4))!important}
 #menu #go{display:none!important}
@@ -358,6 +358,25 @@ body.ffa #score{display:none!important}
 input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 body.lh #bBuy{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 204px)}@media (max-width:660px){body.lh #bBuy{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 176px)}}
 @media (max-width:699px){#menu .tabs{position:fixed!important;left:0;top:0;bottom:0;flex:none!important;flex-direction:column!important;justify-content:flex-start!important;flex-wrap:nowrap!important;overflow-y:auto!important;overflow-x:hidden!important}#menu .tabs button{display:flex!important;align-items:center;justify-content:center}#menu .tabs button::before{display:block}#topbar .ptitle{font-size:18px;letter-spacing:1px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}#topbar .tright{flex:none}#menu[data-p=pPlay] .card{top:50px!important}#topbar .tright{margin-left:auto}}
+
+.pc{display:none}@media (pointer:fine){.pc{display:inline}}
+#pInv:not([data-v=skins])>.sub,#pInv:not([data-v=skins])>.inv,#pInv[data-v=skins]>#anims,#pInv:not([data-v=insp]) .ai,#pInv:not([data-v=emo]) .ae{display:none!important}
+#menu #itabs{margin:-6px 0 10px}#menu #itabs button{min-height:42px;padding:0 13px}
+#menu .sets .diff{flex-wrap:nowrap}#menu .sets .diff button{padding:0 7px;font-size:12px;flex:1 1 auto}
+#menu .cred{margin:18px 0 0;font-size:12px;opacity:.7}#menu .cred summary{cursor:pointer;padding:8px 0}#menu .cred p{margin:4px 0}
+@media (max-width:430px){.don .gcard button{font-size:12px}.don .gcard small{font-size:11.5px;white-space:nowrap}#topbar .ptitle{font-size:15px!important;letter-spacing:.4px!important}#topbar .goldp,#menu .wallet{font-size:14px;padding:5px 8px}#topbar{gap:8px}#topbar .tright{gap:6px}}
+@media (max-height:430px){
+ #menu .card{padding-top:8px}
+ #menu .news .nw{flex-direction:column;min-height:0}#menu .news .nw i{flex:0 0 62px}
+ #menu .days div{font-size:10px;padding:5px 0;text-align:center}
+ #menu .go2{min-height:44px;margin:0 0 6px;font-size:18px;max-width:none}
+ #menu #modeSel{margin:0 0 9px}#menu #modeSel button{min-height:36px;font-size:14px;padding:0 13px}
+ #menu .diff.maps{grid-template-columns:repeat(4,1fr);gap:8px}#menu .diff.maps button{aspect-ratio:auto;height:56px;padding:0 0 5px!important;font-size:13px!important}
+ .don .gcard .cart{max-width:112px;aspect-ratio:16/10}
+ #giftPop>div{display:grid;grid-template-columns:200px auto auto;column-gap:14px;align-items:center;justify-items:start;text-align:left;max-width:min(540px,94vw);padding:14px 18px}
+ #giftPop canvas{grid-row:1/5;grid-column:1;margin:0;width:200px!important;height:100px!important}
+ #giftPop small,#giftPop b,#giftPop span{grid-column:2/4}#giftPop span{margin:2px 0 8px}#giftPop button{margin:0;min-height:44px;width:100%}
+}
 </style>
 </head>
 <body>
@@ -391,12 +410,11 @@ body.lh #bBuy{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 204px)
   <h1>Штурм: Пустеля</h1>
   <div class="rank" id="rank"></div>
   <div class="daily" id="daily" style="display:none"></div>
-  <div class="pane" id="pShop"><div class="stabs" id="stabs" style="display:none"><button data-c="gun" class="sel">Зброя</button><button data-c="pist">Пістолети</button><button data-c="gear">Спорядження</button><button data-c="mkt">Ринок</button></div><p class="sub">Продавай зайві скіни. Зброю купуй у грі на початку раунду: кнопка $ угорі зліва або клавіша B.</p><div class="cases" id="wshop" data-c="mkt"></div></div>
+  <div class="pane" id="pShop"><div class="stabs" id="stabs" style="display:none"><button data-c="gun" class="sel">Зброя</button><button data-c="pist">Пістолети</button><button data-c="gear">Спорядження</button><button data-c="mkt">Ринок</button></div><p class="sub">Продавай зайві скіни. Зброю купуй у грі на початку раунду: кнопка $ угорі зліва<span class="pc"> або клавіша B</span>.</p><div class="cases" id="wshop" data-c="mkt"></div></div>
   <div class="pane" id="pCases"><div class="don" id="don"></div><div class="cases" id="cases"></div>
    <div id="roll"><div class="strip"><div id="track"></div></div><div id="won"></div></div></div>
-  <div class="pane" id="pInv"><div id="anims"></div><p class="sub">Натисни на скін або агента, щоб екіпірувати. Агент визначає твою сторону: Спецназ або Бойовики.</p><div class="inv" id="inv"></div></div>
-  <div class="pane" id="pSet"><div class="sets" id="sets"></div><p class="sub" style="font-size:12px;opacity:.7;margin-top:10px">3D-моделі: «AK-47» — lokeig (sketchfab.com/lokeig), CC BY-NC 4.0; «Steyr AUG A3» — Dmitriev Evgeny (sketchfab.com/mobzver3d), CC BY 4.0; «M4A4 Carbine Rifle» — Michael Harris (sketchfab.com/dmotion), CC BY 4.0; «Remington 870 Shotgun» — Milin Andrei (sketchfab.com/milinam2002), CC BY 4.0; «P90» — Arjun Perayil (sketchfab.com/inzanebeast), CC BY 4.0; «TPM SMG» — TORI106 (sketchfab.com/TORI106), CC BY 4.0; «Shotgun- Benelli M90 (XM1014)» — Nayo Skumfuk (sketchfab.com/NayoSkumfuk), CC BY 4.0; «G17 Gen 5 Handgun» — 8sianDude (sketchfab.com/haoliu95), CC BY 4.0; «Pistol | USP_S_TACTICAL» — lizhou ding (sketchfab.com/vancchino), CC BY 4.0; «Desert Eagle» — ELIZION (sketchfab.com/ELIZION), CC BY 4.0; агент «Штурмовик»: «Okraina Police / SWAT» — mansk (sketchfab.com/Mansk048), CC BY 4.0; агент «Розвідник»: «Explorer #61» — DipC (sketchfab.com/DipC); ножі: «Low Poly Knife Collection» — BUttERflY_Bee (sketchfab.com/BUttERflY_Bee), CC BY 4.0; «AWP» — forestie (sketchfab.com/forestie), CC BY 4.0; «Kukri Knife» — FJH, CC BY 4.0; «M67 Fragmentation Grenade» — Vextin, CC BY 4.0; «M18 Smoke Grenade» — Eric Wallbank, CC BY 4.0; «Flashbang grenade» — Nikolay Kudrin, CC BY 4.0; «L4D2 Molotov Remake» — Yogensia, CC BY-NC-SA 4.0; «Simple C4/Explosive» — trashbinkr (Sketchfab Standard).</p>
-   <div class="act" style="max-width:440px;margin:12px auto 0"><button id="editBtn">Розставити кнопки</button><button class="alt" id="resetLay">Кнопки за замовчуванням</button></div></div>
+  <div class="pane" id="pInv" data-v="skins"><div class="stabs" id="itabs"><button data-v="skins" class="sel">Скіни</button><button data-v="insp">Огляд</button><button data-v="emo">Емоції</button></div><div id="anims"></div><p class="sub">Натисни на скін або агента, щоб екіпірувати. Агент визначає твою сторону: Спецназ або Бойовики.</p><div class="inv" id="inv"></div></div>
+  <div class="pane" id="pSet"><div class="sets" id="sets"></div><div class="act" style="max-width:440px;margin:12px auto 0"><button id="editBtn">Розставити кнопки</button><button class="alt" id="resetLay">Кнопки за замовчуванням</button></div><details class="cred"><summary>Автори 3D-моделей</summary><p>3D-моделі: «AK-47» — lokeig (sketchfab.com/lokeig), CC BY-NC 4.0; «Steyr AUG A3» — Dmitriev Evgeny (sketchfab.com/mobzver3d), CC BY 4.0; «M4A4 Carbine Rifle» — Michael Harris (sketchfab.com/dmotion), CC BY 4.0; «Remington 870 Shotgun» — Milin Andrei (sketchfab.com/milinam2002), CC BY 4.0; «P90» — Arjun Perayil (sketchfab.com/inzanebeast), CC BY 4.0; «TPM SMG» — TORI106 (sketchfab.com/TORI106), CC BY 4.0; «Shotgun- Benelli M90 (XM1014)» — Nayo Skumfuk (sketchfab.com/NayoSkumfuk), CC BY 4.0; «G17 Gen 5 Handgun» — 8sianDude (sketchfab.com/haoliu95), CC BY 4.0; «Pistol | USP_S_TACTICAL» — lizhou ding (sketchfab.com/vancchino), CC BY 4.0; «Desert Eagle» — ELIZION (sketchfab.com/ELIZION), CC BY 4.0; агент «Штурмовик»: «Okraina Police / SWAT» — mansk (sketchfab.com/Mansk048), CC BY 4.0; агент «Розвідник»: «Explorer #61» — DipC (sketchfab.com/DipC); ножі: «Low Poly Knife Collection» — BUttERflY_Bee (sketchfab.com/BUttERflY_Bee), CC BY 4.0; «AWP» — forestie (sketchfab.com/forestie), CC BY 4.0; «Kukri Knife» — FJH, CC BY 4.0; «M67 Fragmentation Grenade» — Vextin, CC BY 4.0; «M18 Smoke Grenade» — Eric Wallbank, CC BY 4.0; «Flashbang grenade» — Nikolay Kudrin, CC BY 4.0; «L4D2 Molotov Remake» — Yogensia, CC BY-NC-SA 4.0; «Simple C4/Explosive» — trashbinkr (Sketchfab Standard).</p></details></div>
   <div class="pane sel" id="pHome"><div class="nhead">Новини</div><div class="news" id="news"></div></div>
   <div class="pane" id="pPlay"><button class="go2">Грати</button>
   <p class="sub" id="sub">Тактичний шутер проти ботів. Заробляй гроші, купуй зброю, відкривай кейси, збирай скіни й ножі.</p>
@@ -410,7 +428,7 @@ body.lh #bBuy{left:auto;right:calc(max(14px,env(safe-area-inset-right)) + 204px)
   <div class="diff" id="diff" style="display:none"><span>Складність</span><button data-d="0">Легко</button><button data-d="1" class="sel">Нормально</button><button data-d="2">Важко</button></div>
   <button id="go">Грати</button><button id="newr" style="display:none">Новий раунд</button>
   <div id="rot">Поверни телефон горизонтально — так зручніше</div>
-  <div class="help">Телефон: ліва частина — рух, права — огляд. ⇄ — основна зброя, пістолет, ніж. ГРАН — граната. ◎ — приціл. ПРИС — присісти (точніша стрільба). У режимі «Заряд» стань на точку A або B і натисни ЗАРЯД.<br>ПК: WASD, миша, ЛКМ — вогонь, ПКМ — приціл, 1/2/3 або Q — зброя, G — граната, C — присісти, E — закласти заряд, R, пробіл.</div>
+  <div class="help">Телефон: ліва частина — рух, права — огляд. ⇄ — основна зброя, пістолет, ніж. ГРАН — граната. ◎ — приціл. ПРИС — присісти (точніша стрільба). У режимі «Заряд» стань на точку A або B і натисни ЗАРЯД.<span class="pc"><br>ПК: WASD, миша, ЛКМ — вогонь, ПКМ — приціл, 1/2/3 або Q — зброя, G — граната, C — присісти, E — закласти заряд, R, пробіл.</span></div>
 </div></div></div>
 <div id="editbar"><span>Перетягни кнопки, куди зручно</span><button id="editDone">Готово</button><button class="alt" id="editReset">Скинути</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1795,8 +1813,8 @@ function moveAnim(b,dt){const p=b.g.position,id=Math.max(dt,1e-3),vx=(p.x-(b._px
 // 25 анімованих скінів
 
 
-function animsUI(){const el=$('anims');if(!el)return;const row=(h,L,cur,cb)=>`<div class="anh">${h}</div><div class="anr">`+L.map((a,i)=>`<button data-k="${cb}" data-i="${i}" class="${i==cur?'sel':''}">${a[0]}</button>`).join('')+'</div>';
- el.innerHTML=row('Огляд зброї (F / кнопка ОГЛ у грі)',INSP,SET.insp||0,'i')+row('Емоція (T / кнопка ЕМО у грі)',EMOS,SET.emo||0,'e');
+function animsUI(){const el=$('anims');if(!el)return;const row=(h,L,cur,cb)=>`<div class="anh a${cb}">${h}</div><div class="anr a${cb}">`+L.map((a,i)=>`<button data-k="${cb}" data-i="${i}" class="${i==cur?'sel':''}">${a[0]}</button>`).join('')+'</div>';
+ el.innerHTML=row('У грі: '+(touch?'кнопка ОГЛ':'клавіша F'),INSP,SET.insp||0,'i')+row('У грі: '+(touch?'кнопка ЕМО':'клавіша T'),EMOS,SET.emo||0,'e');
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.k=='i')SET.insp=i;else{SET.emo=i;PV.emo={i,t0:performance.now()}}save();animsUI()})}
 
 function poseM(m,cr,sw,bob){const th=(m.glb?.78:1.1)*cr,drop=.84-.84*Math.cos(th);m.body.position.y=-drop+(bob||0);
@@ -2358,6 +2376,7 @@ function openCase(cs,free){if(rolling)return;const fi=CASES.indexOf(cs);if(!free
   d.append(b,s,a);w.append(d);shop()},5200)}
 $('buyX').onclick=()=>openBuy(false);{const w=$('buyW');let sy0=null,st0=0,vy=0,ly0=0,lt=0,mo=0;w.addEventListener('touchstart',e=>{const t=e.touches[0];sy0=ly0=t.clientY;st0=w.scrollTop;vy=0;lt=performance.now();mo=0},{passive:true});w.addEventListener('touchmove',e=>{if(sy0===null)return;const t=e.touches[0],n=performance.now();w.scrollTop=st0-(t.clientY-sy0);vy=(ly0-t.clientY)/Math.max(1,n-lt);ly0=t.clientY;lt=n;if(Math.abs(t.clientY-sy0)>6)mo=1;e.preventDefault()},{passive:false});w.addEventListener('touchend',()=>{sy0=null;let v=vy*16;const f=()=>{if(Math.abs(v)<.5)return;w.scrollTop+=v;v*=.93;requestAnimationFrame(f)};f()});w.addEventListener('click',e=>{if(mo){e.stopPropagation();e.preventDefault();mo=0}},true)}$('bBuy').addEventListener('click',()=>openBuy(true));$('bBuy').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();openBuy(true)},{passive:false});
 document.querySelector('#buyO .stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('sel',x===b));$('wshop').dataset.c=b.dataset.c});
+$('itabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('itabs').children].forEach(x=>x.classList.toggle('sel',x===b));$('pInv').dataset.v=b.dataset.v;document.querySelector('#menu .card').scrollTop=0});
 $('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$('stabs').children].forEach(x=>x.classList.toggle('sel',x===b));$('wshop').dataset.c=b.dataset.c});
 document.querySelectorAll('.go2').forEach(b=>b.addEventListener('click',()=>$('go').click()));new MutationObserver(()=>document.querySelectorAll('.go2').forEach(b=>b.textContent=$('go').textContent)).observe($('go'),{childList:true,characterData:true,subtree:true});
 const PTIT={pHome:'Головна',pPlay:'Грати',pInv:'Інвентар',pShop:'Магазин',pCases:'Кейси',pSet:'Налаштування'};
@@ -2400,7 +2419,7 @@ const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function checkDaily(){const now=new Date(),today=dkey(now),el=$('daily');if(daily.last===today){el.style.display='none';return}
  const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),day=daily.last===dkey(y)?daily.streak%7+1:1;
  el.style.display='block';el.innerHTML='<b>Щоденна нагорода</b><div class="sm">Заходь щодня. На 7-й день — безкоштовний Золотий кейс</div><div class="days"></div><button>Забрати</button>';
- DAILY.forEach((r,i)=>{const c=document.createElement('div');c.className=i+1<day?'done':i+1==day?'now':'';c.textContent=(innerWidth<760?'Д':'День ')+(i+1)+'\n';c.style.whiteSpace='pre-line';c.append(r=='case'?'Кейс':'$'+r);el.querySelector('.days').append(c)});
+ DAILY.forEach((r,i)=>{const c=document.createElement('div');c.className=i+1<day?'done':i+1==day?'now':'';c.textContent=(innerWidth<760?'Д':'День ')+(i+1)+'\n';c.style.whiteSpace='pre-line';c.append(r=='case'?'Кейс':innerWidth<760&&r>=1000?'$'+(r/1000+'').replace('.',',')+'к':'$'+r);el.querySelector('.days').append(c)});
  el.querySelector('button').onclick=()=>{const r=DAILY[day-1];daily={last:today,streak:day};
   if(r=='case'){addGold(40);save();el.style.display='none';$('tabs').querySelector('[data-p=pCases]').click();openCase(CASES[2],true)}
   else{money+=r;addGold(10);save();el.style.display='none';say('+$'+r+' і +10 золота');shop()}}}

@@ -170,7 +170,7 @@ def bake(M,L=LOOK0,q=11.,gs=81,log=print,fast=0,D=None):
     far=walld(M,P,kd[ch]==0);J=par(_mask,len(P),lambda a,b,i:(P[a:b],N[a:b],kd[ch[a:b]],tp[ch[a:b]],ft[ch[a:b]],dm[ch[a:b]],ha[ch[a:b]],ao[a:b],far[a:b]));log('blend',round(time.time()-t0,1))
     im=np.zeros((2048*2048,3));im[:,2]=1;im[A]=np.stack([sun,J[0],J[1]],1);good=np.zeros(2048*2048,bool);good[A]=ok;im=spread(im.reshape(2048,2048,3),good.reshape(2048,2048),M,1)
     P2,A2,ok2,ch2,_=texels(M,2);N2=np.array([x['N'] for x in c])[ch2];I2=np.where(ok2)[0];log('half texels',len(I2));E,bad=par(_gi,len(I2),lambda a,b,i:(P2[I2[a:b]]+N2[I2[a:b]]*.02,N2[I2[a:b]],gs,3,i),20000);E+=par(_lam,len(I2),lambda a,b,i:(P2[I2[a:b]],N2[I2[a:b]]));log('bounce',round(time.time()-t0,1))
-    gi=np.zeros((1024*1024,3));g2=np.zeros(1024*1024,bool);k=bad<.35;gi[A2[I2[k]]]=E[k];g2[A2[I2[k]]]=True;gi=spread(smooth(gi.reshape(1024,1024,3),g2.reshape(1024,1024),M),g2.reshape(1024,1024),M,2)
+    E=lift(E,L);gi=np.zeros((1024*1024,3));g2=np.zeros(1024*1024,bool);k=bad<.35;gi[A2[I2[k]]]=E[k];g2[A2[I2[k]]]=True;gi=spread(smooth(gi.reshape(1024,1024,3),g2.reshape(1024,1024),M),g2.reshape(1024,1024),M,2)
     # corners with their own light
     V=D['V'];own=np.where(D['C']<0)[0];cen=V[D['F']].mean(1);cs=np.zeros_like(V);cn=np.zeros(len(V))
     for j in range(3): np.add.at(cs,D['F'][:,j],cen);np.add.at(cn,D['F'][:,j],1)
@@ -178,13 +178,15 @@ def bake(M,L=LOOK0,q=11.,gs=81,log=print,fast=0,D=None):
     # equal corners are counted once
     key=np.round(np.concatenate([pv[own]*50,NN[own]*8],1)).astype(np.int64);_,f,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();o=own[f];log('corners',len(own),'->',len(o))
     e,bad=par(_gi,len(o),lambda a,b,i:(pv[o[a:b]],NN[o[a:b]],25 if fast else 36,3,i+5000),20000);e+=par(_lam,len(o),lambda a,b,i:(pv[o[a:b]],NN[o[a:b]]));z=np.zeros(3);s=par(_sun,len(o),lambda a,b,i:(pv[o[a:b]],np.tile(z,(b-a,1)),np.tile(z,(b-a,1)),np.where(lf[o[a:b],None],S['sun'],NN[o[a:b]]),np.zeros(b-a),i+7000,9))
-    lit=np.zeros((len(V),4));lit[own,:3]=e[inv];lit[own,3]=s[inv];bd=np.zeros(len(V));bd[own]=bad[inv]
+    e=lift(e,L);lit=np.zeros((len(V),4));lit[own,:3]=e[inv];lit[own,3]=s[inv];bd=np.zeros(len(V));bd[own]=bad[inv]
     for j in M.inst:
         if j['lm']: continue
         a,b=j['v0'],j['v0']+j['nv'];x=bd[a:b]>.45
         if x.any() and not x.all(): lit[a:b][x]=lit[a:b][~x].mean(0)*[.7,.7,.7,.4]
         if j['li']: lit[a:b]=np.append(np.median(lit[a:b,:3],0),lit[a:b,3].max())
     D['lit']=lit;log('corner light',round(time.time()-t0,1));D['im']=im;D['gi']=gi;D['q']=q;return D
+def lift(E,L):
+    a,k=L.get('lift',(.32,.26));l=E@np.array([.3,.59,.11]);return E+(a*np.exp(-l/k))[:,None]*np.array(L.get('lt',(1.,.92,.80)))
 def walld(M,P,m):
     """metres from floor texels to the nearest solid of the city at knee height"""
     out=np.full(len(P),9.);st=.25;x0,x1,z0,z1=M.X[0],M.X[-1],M.Z[0],M.Z[-1];gx=np.arange(x0,x1,st)+st/2;gz=np.arange(z0,z1,st)+st/2;ix=np.clip(np.searchsorted(M.X,gx)-1,0,M.nx-1);iz=np.clip(np.searchsorted(M.Z,gz)-1,0,M.nz-1)

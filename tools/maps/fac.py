@@ -34,11 +34,13 @@ def ground(s,p):
         if not len(c): continue
         v0=p.vs[c[0]];u0,u1=p.us[i],p.us[i+1];w=s.pt(p,(u0+u1)/2,v0-.02,.03)
         if solid_at(s,w):
-            a,b=s.pt(p,u0+.01,v0,.03),s.pt(p,u1-.01,v0,.03);ra,rb=rampy(s,a[0],a[2],v0),rampy(s,b[0],b[2],v0);G_.append([u0,u1,v0 if ra is None else max(ra,v0),v0 if rb is None else max(rb,v0),v0])
+            a,b=s.pt(p,u0+.01,v0,.03),s.pt(p,u1-.01,v0,.03);ra,rb=rampy(s,a[0],a[2],v0),rampy(s,b[0],b[2],v0);e=c[0]
+            while e+1<p.m.shape[1] and p.m[i,e+1]: e+=1
+            G_.append([u0,u1,v0 if ra is None else max(ra,v0),v0 if rb is None else max(rb,v0),v0,p.vs[e+1]])
         else: O_.append((u0,u1,v0))
     M=[]
     for q in G_:
-        if M and abs(M[-1][1]-q[0])<1e-6 and abs(M[-1][3]-q[2])<1e-4 and abs(M[-1][3]-M[-1][2])<1e-4 and abs(q[3]-q[2])<1e-4: M[-1][1]=q[1]
+        if M and abs(M[-1][1]-q[0])<1e-6 and abs(M[-1][3]-q[2])<1e-4 and abs(M[-1][3]-M[-1][2])<1e-4 and abs(q[3]-q[2])<1e-4 and abs(M[-1][5]-q[5])<1e-4: M[-1][1]=q[1]
         else: M.append(list(q))
     return M,O_
 def runs_top(s,p,H):
@@ -54,7 +56,7 @@ def hole(s,p,u0,u1,v0,v1,d):
     p.holes.append((u0,u1,v0,v1));q=chat(p,(u0+u1)/2,(v0+v1)/2);s.charts[q[4]]['dep'].append((u0,u1,v0,v1,-d+.05))
 def wput(s,p,u,v,key,fn,w=None,h=None,d=0.,n=0.,**k):
     if w: hole(s,p,u-w/2,u+w/2,v,v+h,d)
-    s.put(key,fn,onw(p,u,v,n),lm=(p,u,v) if k.pop('lm',1) else None,**k)
+    s.put(key,fn,onw(p,u,v,n),lm=(p,u,v) if k.pop('lm',1) else None,**k);s.inst[-1]['wm']=1
 def outer(s,p,u,sg):
     """does the wall end with an outer corner there"""
     P=s.pt(p,u+sg*.05,(p.vs[0]+p.vs[-1])/2,-.05);return not solid_at(s,P)
@@ -69,8 +71,8 @@ def facade(s,p):
     # foot
     pl=st.plinth
     if pl:
-        for u0,u1,a0,a1,_ in gr:
-            if H-max(a0,a1)>pl[1]+.5: sloped(s,p,u0-(.06 if outer(s,p,u0,-1) and abs(u0-p.us[0])<1e-6 else 0),u1+(.06 if outer(s,p,u1,1) and abs(u1-p.us[-1])<1e-6 else 0),a0,a1,pl[1],.06,pl[0],pl[2] if len(pl)>2 else W)
+        for u0,u1,a0,a1,_,tp in gr:
+            if min(H,tp)-max(a0,a1)>pl[1]+.5: sloped(s,p,u0-(.06 if outer(s,p,u0,-1) and abs(u0-p.us[0])<1e-6 else 0),u1+(.06 if outer(s,p,u1,1) and abs(u1-p.us[-1])<1e-6 else 0),a0,a1,pl[1],.06,pl[0],pl[2] if len(pl)>2 else W)
     # roof edge
     for u0,u1 in top:
         o0,o1=outer(s,p,u0,-1),outer(s,p,u1,1);e0,e1=(.14 if o0 else 0),(.14 if o1 else 0)
@@ -139,7 +141,7 @@ def facade(s,p):
                 if r.random()<.13 and s.free(p,u+.75,u+1.75,y-.55,y+.25) and st.st!='stone': wput(s,p,u+1.2,y-.1,('ac',),lambda:old('ac'),n=.4,lm=0);p.det.append((u+.7,u+1.75,y-.6,y+.3))
     if w>4 and r.random()<.5 and hi>4 and st.st!='stone':
         u=p.us[0]+.35 if r.random()<.5 else p.us[-1]-.35;f=[g for g in gr if g[0]<=u<=g[1]]
-        if f and s.free(p,u-.12,u+.12,f[0][2]+.1,H-.4): hh=float(round(H-.45-f[0][2]));wput(s,p,u,f[0][2]+.12,('pipe',hh),lambda:pipe(hh),lm=0)
+        if f and H-f[0][2]>2.6 and s.free(p,u-.12,u+.12,f[0][2]+.1,H-.4): hh=float(round(H-.45-f[0][2]));wput(s,p,u,f[0][2]+.12,('pipe',hh),lambda:pipe(hh),lm=0)
 def far_windows(s,p,yb,fh,r,H):
     """plain dark windows for houses that are never close"""
     n=max(1,int(p.w/2.8));bw=p.w/n;fcol=(hx('8a6a4c'),hx('c9b48c'),hx('5f7f86'))[r.integers(3)]
@@ -213,14 +215,14 @@ def ramps(s):
                     Q=[(us[i],a0),(us[i+1],a0),(us[i+1],a1),(us[i],a1)];P=np.array([[*(A+R*a+H*b)] for a,b in Q]);P[:,1]=y;add(P,(0,1.,0),[(a,b/L*sl) for a,b in Q],wuv(P,(0,1,0))+(0,j*.37))
                     e=a0 if up else a1;P=np.array([A+R*us[i]+H*e,A+R*us[i+1]+H*e,A+R*us[i+1]+H*e,A+R*us[i]+H*e]);P[:2,1]=y-st;P[2:,1]=y;nn=-H if up else H;uv=np.stack([[us[i],us[i+1],us[i+1],us[i]],P[:,1]+j*.11],1);s.g.add(P,np.tile(nn,(4,1)),uv,[(0,1,2),(0,2,3)],f.l,f.t*.92,c=c,q=[(a,e/L*sl) for a in (us[i],us[i+1],us[i+1],us[i])])
         # open sides
-        sd=q['side']
+        sd=q['side'] or f
         if sd is not None:
             lo=min(ya,yb) if k.get('bot') is None else k['bot'];N_=n or 6
             for u,nn in ((0,-R),(wd,R)):
                 W0=A+R*u
-                if solid_at(s,W0+nn*.05+H*L*.5+[0,(yb-ya)/2+.3,0]): continue
                 for j in range(N_):
-                    a0,a1=j*L/N_,(j+1)*L/N_
+                    a0,a1=j*L/N_,(j+1)*L/N_;ym=ya+(yb-ya)*(a0+a1)/2/L
+                    if ym-lo<.02 or all(solid_at(s,[*(W0+nn*.05+H*(a0+a1)/2)[[0]],lo+(ym-lo)*t,(W0+nn*.05+H*(a0+a1)/2)[2]]) for t in (.15,.5,.9)): continue
                     if n: y=(min(ya,yb)+((j+1) if yb>ya else (n-j))*abs(yb-ya)/n);h0=h1=y
                     else: h0,h1=ya+(yb-ya)*a0/L,ya+(yb-ya)*a1/L
                     P=np.array([W0+H*a0,W0+H*a1,W0+H*a1,W0+H*a0]);P[0,1]=P[1,1]=lo;P[2,1]=h1;P[3,1]=h0;uv=np.stack([[a0,a1,a1,a0],P[:,1]],1);s.g.add(P,np.tile(nn,(4,1)),uv,[(0,1,2),(0,2,3)],sd.l,sd.t)

@@ -1,10 +1,13 @@
 """puts props on the ground with their collision boxes"""
 from fac import *
 R_=math.radians
-def groundy(M,x,z,top=99.):
+def groundy(M,x,z,top=99.,roof=False):
     r=rampy(M,x,z)
     if r is not None and r<=top: return r
     i=int(np.searchsorted(M.X,x)-1);k=int(np.searchsorted(M.Z,z)-1);c=M.sol[i,:,k];b=M.base
+    if not roof:
+        for j in range(M.ny-1):
+            if c[j] and not c[j+1] and M.air_[i,j+1,k]>=0 and M.Y[j+1]<=top+1e-6: return float(M.Y[j+1])
     for j in range(M.ny):
         if M.Y[j+1]<=top+1e-6 and c[j] and (j+1>=M.ny or not c[j+1]): b=M.Y[j+1]
     return float(b)
@@ -88,7 +91,7 @@ def chair(seed=0):
     return g
 KIND=_k()
 def prop(M,k,x,z,ry=0.,y=None,s=1.,seed=0,col=None,cols=None,rx=0.,top=99.,t=None):
-    f,c,m=KIND[k];y=groundy(M,x,z,top) if y is None else y;key=(k,col,{'crate':3,'crate2':3,'crateS':3,'crateL':3,'stall':4,'fruit':6,'amph':12,'amphS':12}.get(k,12) and seed%12);A=mv(x,y,z,ry=R_(ry),s=s,rx=R_(rx));M.put(key,lambda:f(col,seed),A,t=t)
+    f,c,m=KIND[k];y=groundy(M,x,z,top,k in('tank','dish','antenna')) if y is None else y;key=(k,col,{'crate':3,'crate2':3,'crateS':3,'crateL':3,'stall':4,'fruit':6,'amph':12,'amphS':12}.get(k,12) and seed%12);A=mv(x,y,z,ry=R_(ry),s=s,rx=R_(rx));M.put(key,lambda:f(col,seed),A,t=t)
     c=c if cols is None else cols
     if c=='box':
         V=M.lib[key].V;V=V[V[:,1]<1.9];lo,hi=np.percentile(V,.5,0),np.percentile(V,99.5,0);c=[((lo[0]+hi[0])/2,(lo[2]+hi[2])/2,(hi[0]-lo[0])/2,(hi[2]-lo[2])/2,0.,float(M.lib[key].V[:,1].max()))]
@@ -114,3 +117,70 @@ def hills(R0=150.,R1=236.,H=34.,seed=3,n=96,col=('d9b98a','b98f64'),gap=None):
     for j in range(k-1):
         for i in range(n): A,B,C,D=P[j,i],P[j,i+1],P[j+1,i+1],P[j+1,i];t=c0*(1-j/(k-1))+c1*(j/(k-1));g.quad(B,A,D,C,'sand',t*(.94+.12*r.random()),uv=[(p[0]*.1,p[1]*.2+p[2]*.1) for p in (B,A,D,C)])
     return g
+
+def near_xz(M,x,z):
+    """metres to the nearest open place of the game"""
+    B=np.array([q['b'] for q in M.ops if q['a']]);return float(np.hypot(np.maximum(np.maximum(B[:,0]-x,x-B[:,2]),0),np.maximum(np.maximum(B[:,1]-z,z-B[:,3]),0)).min())
+Map.near_xz=near_xz
+# ---- rooms: furniture along the walls, light under the ceiling; nothing in front of doors
+# kind -> half width, half depth, how far the model reaches back; several: things of one group with their offsets
+FURN_D=[('shelf',.82,.24),('shelf',.82,.24),('crate2',.84,.84),('crate+',.66,.66),('crateL',.78,.78),('barrel2',.62,.36),('sacks',.62,.36),('amph2',.66,.38),('table+',.75,.50),('bench',.82,.22),('basket2',.62,.34),('wbarrel2',.64,.36),('potL',.40,.40),('hay2',.52,.36),('planksW',1.3,.45)]
+def group(M,k,x,z,a,y,r,cols=None):
+    c,s=math.cos(R_(a)),math.sin(R_(a));A=lambda dx,dz:(x+dx*c+dz*s,z-dx*s+dz*c);P=M.prop;j=lambda v=6:float(r.uniform(-v,v));n=int(r.integers(6))
+    if k=='crate+': P('crate',x,z,a+j(5),y=y,seed=n);r.random()<.6 and P('crateS',x,z,a+j(25),y=y+1.25,seed=n+1)
+    elif k=='barrel2': [P('barrel',*A(d,j(.02)),j(180),y=y,col=(None,'4a6a72','b89a3a')[(n+i)%3]) for i,d in enumerate((-.32,.32))]
+    elif k=='wbarrel2': [P('wbarrel',*A(d,j(.02)),j(180),y=y,seed=i) for i,d in enumerate((-.33,.33))]
+    elif k=='sacks': P('sack',*A(-.33,0),j(40),y=y,seed=n);P('sack',*A(.33,.02),j(40),y=y,seed=n+1)
+    elif k=='amph2': P('amph',*A(-.34,0),j(180),y=y,seed=n);P('amph',*A(.34,.02),j(180),y=y,seed=n+5)
+    elif k=='basket2': P('basket',*A(-.33,0),j(180),y=y,seed=n);P('basket',*A(.33,0),j(180),y=y,seed=n+1)
+    elif k=='table+': P('table',x,z,a,y=y,seed=n);P('amphS',*A(-.35,-.05),j(90),y=y+.76,seed=n);P('chair',*A(.2,.62),a+180+j(20),y=y,seed=n)
+    elif k=='hay2': P('hay',x,z,a+j(4),y=y);P('hay',x,z,a+j(8),y=y+.45)
+    elif k=='planksW': P('planks',x,z,a,y=y,seed=n)
+    else: P(k,x,z,a,y=y,seed=n)
+def _hit(M,x,z,hw,hd,a,y):
+    c,s=math.cos(a),math.sin(a);G_=np.array([(u*hw,v*hd) for u in np.linspace(-1,1,7) for v in np.linspace(-1,1,5)]);W_=np.stack([x+G_[:,0]*c+G_[:,1]*s,z-G_[:,0]*s+G_[:,1]*c],1)
+    for q in M.col:
+        if q['y0']>y+1.7 or q['y1']<y+.05: continue
+        d=W_-[q['x'],q['z']];cc,ss=math.cos(q['a']),math.sin(q['a']);u=d[:,0]*cc-d[:,1]*ss;v=d[:,0]*ss+d[:,1]*cc
+        if ((np.abs(u)<q['hx']+.06)&(np.abs(v)<q['hz']+.06)).any(): return True
+    return False
+def furnish(M,L=None,seed=7,dens=.75,skip=(),lampd=6.5,lp=2.6,lamp='hang',gap=(.15,1.3),wall=None):
+    r=np.random.default_rng(seed);L=L or FURN_D;D_=[q for q in M.ops if q['a'] and q['tag']=='door'];n=0
+    for i,q in enumerate(M.ops):
+        x0,z0,x1,z1=q['b']
+        if not q['a'] or q['y1']>=SKY-1 or q['tag']=='door' or (x1-x0)*(z1-z0)<9 or i in skip or q['k'].get('bare') or q['k'].get('fill',1)==0 and q['y1']-q['y0']<1.5: continue
+        y=q['y0'];on=lambda x,z:solid_at(M,(x,y-.04,z)) and not solid_at(M,(x,y+.3,z))
+        for nx,nz,ln,ax in ((0,1,x1-x0,0),(0,-1,x1-x0,0),(1,0,z1-z0,1),(-1,0,z1-z0,1)):
+            a=math.atan2(nx,nz);t=.12+r.random()*.6
+            while t<ln-.5:
+                k,hw,hd=L[r.integers(len(L))];t0=t
+                if r.random()>dens: t+=r.uniform(.6,1.8);continue
+                if t+2*hw>ln-.08: t+=.4;continue
+                m=t+hw;e=hd+.03
+                if ax==0: x,z=x0+m,(z0+e if nz>0 else z1-e)
+                else: z,x=z0+m,(x0+e if nx>0 else x1-e)
+                c,s=math.cos(a),math.sin(a);ok=True
+                for u in (-1,-.5,0,.5,1):
+                    px,pz=x+u*hw*c,z-u*hw*s
+                    if not on(px,pz) or not on(px+nx*hd*.9,pz+nz*hd*.9) or not on(px+nx*(hd+.75),pz+nz*(hd+.75)): ok=False;break
+                    if not all(solid_at(M,(px-nx*(hd+.12),y+h,pz-nz*(hd+.12))) for h in (.3,1.2,1.9)): ok=False;break
+                if ok:
+                    for d in D_:
+                        b=d['b'];far=max(b[0]-x,x-b[2],0),max(b[1]-z,z-b[3],0);w=1.05+max(hw,hd)
+                        if math.hypot(*far)<w and abs(d['y0']-y)<2.2 and not d['k'].get('win'): ok=False;break
+                if ok:
+                    for d in M.ramps:
+                        b=d['b'];far=max(b[0]-x,x-b[2],0),max(b[1]-z,z-b[3],0)
+                        if math.hypot(*far)<1.0+max(hw,hd) and min(d['y0'],d['y1'])-.5<y<max(d['y0'],d['y1'])+.5: ok=False;break
+                if ok and _hit(M,x,z,hw,hd,a,y): ok=False
+                if not ok: t+=.3;continue
+                group(M,k,x,z,math.degrees(a),y,r);n+=1;t+=2*hw+r.uniform(*gap)
+        # light
+        H=q['y1'];nx_,nz_=max(1,round((x1-x0)/lampd)),max(1,round((z1-z0)/lampd))
+        for u in range(nx_):
+            for v in range(nz_):
+                x,z=x0+(x1-x0)*(u+.5)/nx_,z0+(z1-z0)*(v+.5)/nz_
+                if any(math.hypot(l[0][0]-x,l[0][2]-z)<4.2 and y<l[0][1]<H+.1 for l in M.lamps) or not solid_at(M,(x,H+.05,z)) or solid_at(M,(x,H-.3,z)): continue
+                M.lamp(x,H,z,kind=lamp,p=lp)
+    return n
+Map.furnish=furnish

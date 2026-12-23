@@ -41,6 +41,7 @@ def probes(M,N,D,L):
     H,ok=N['H'],N['ok'];C=np.argwhere(ok);C=C[(C[:,0]%2==0)&(C[:,1]%2==0)];P=np.stack([N['x0']+(C[:,0]+.5)*N['st'],H[C[:,0],C[:,1],C[:,2]]+1.15,N['z0']+(C[:,1]+.5)*N['st']],1);E=np.zeros((len(P),3))
     for n,w in (((0,1,0),.36),((1,0,0),.16),((-1,0,0),.16),((0,0,1),.16),((0,0,-1),.16)):
         nn=np.tile(np.array(n,float),(len(P),1));e,_=bake.par(bake._gi,len(P),lambda a,b,i:(P[a:b],nn[a:b],36,3,i+90),4000);e+=bake.par(bake._lam,len(P),lambda a,b,i:(P[a:b],nn[a:b]));E+=e*w
+    E=bake.lift(E,L)
     s=np.zeros(len(P))
     for y in (-.4,.0,.45): Q=P+[0,y,0];s+=bake.par(bake._sun,len(P),lambda a,b,i:(Q[a:b],np.tile(np.array([1.,0,0]),(b-a,1)),np.tile(np.array([0,0,1.]),(b-a,1)),np.tile(bake.S['sun'],(b-a,1)),np.full(b-a,.35),i+33,9))/3
     return C,E,s

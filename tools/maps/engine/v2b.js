@@ -14,10 +14,7 @@ void main(){float a=floor(vM.x+.5),b=floor(vM.y+.5);vec4 A=texture(tx,vec3(vU.xy
 #ifdef LEAF
 if(A.a<.45)discard;
 #endif
-vec4 B=texture(tx,vec3(vU.zw,b));vec3 N=normalize(vN),V=ey-vP;float ds=length(V);V/=ds;
-#ifdef LEAF
-if(!gl_FrontFacing)N=-N;
-#endif
+vec4 B=texture(tx,vec3(vU.zw,b));vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.),V=ey-vP;float ds=length(V);V/=ds;
 vec3 lm=texture(tl,vL.xy).rgb,g=texture(tg,vL.xy).rgb;float ow=step(.5,vM.w);g=mix(g,vC.rgb,ow);vec3 gi=g*g*2.*tu.x;gi=mix(vec3(dot(gi,vec3(.3,.59,.11))),gi,tu.w)+tu.y*vec3(.85,.95,1.1);float sv=mix(lm.r,vC.a,ow),dt=mix(lm.b,1.,ow),mk=lm.g*(1.-ow);
 float w=smoothstep(-.12,.12,mk-.25-.55*A.a+(B.a-.5)*.25)*step(.02,mk)*(1.-step(abs(a-b),.5));
 float nl=dot(N,sd);vec2 r=mix(mix(vL.zw*.6,vec2(0.,-.75),(1.-abs(N.y))*(1.-ow*.6)),vL.zw,sv*step(0.,nl))*.0022;
@@ -42,8 +39,9 @@ async function v2tex(L,step){const g=GL2,N=1024;if(!V2.tex){V2.tex=g.createTextu
  let ch=0;/* files come together, but are unpacked one by one: a phone has little memory */const U=n=>'t2/'+n+'.webp?v=1',im=L.map((n,k)=>V2.lay[k]===n?null:v2get(U(n)).then(r=>r.blob()));im.forEach(q=>q&&q.catch(()=>{}));for(let k=0;k<L.length;k++){if(!im[k]){step();continue}const b=await v2img(U(L[k]),im[k]);await v2fr();const t=v2t2(b,14);g.bindFramebuffer(g.FRAMEBUFFER,V2.fb);g.framebufferTextureLayer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,V2.tex,0,k);g.viewport(0,0,N,N);for(const c of [g.BLEND,g.CULL_FACE,g.DEPTH_TEST,g.SCISSOR_TEST,g.STENCIL_TEST])g.disable(c);g.colorMask(true,true,true,true);g.useProgram(V2.pt.p);g.uniform1i(V2.pt.u.t,14);g.bindVertexArray(V2.va0);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,null);g.deleteTexture(t);R.resetState();V2.lay[k]=L[k];ch=1;step()}
  if(ch){g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D_ARRAY,V2.tex);g.generateMipmap(g.TEXTURE_2D_ARRAY);R.resetState()}}
 function v2free(m){if(!m)return;const g=GL2;g.deleteVertexArray(m.vao);g.deleteBuffer(m.vb);g.deleteBuffer(m.ib);g.deleteTexture(m.tl);g.deleteTexture(m.tg);m.ok=0}
+const V2V=[2,1,1,1,1,1,1]; // versions of the files of every map
 // brings a map: files, surfaces, corners; the menu lives on meanwhile
-async function v2load(i){let n=0;const st=()=>{n++;if(V2.want===i)V2.pg=n/20},br=(()=>{let t=performance.now();return async()=>{if(performance.now()-t>9){await v2fr();t=performance.now()}}})();const J=v2get('m/'+i+'.json?v=1').then(r=>r.json()),IL=v2img('m/'+i+'l.jpg?v=1'),IG=v2img('m/'+i+'g.jpg?v=1');IL.catch(()=>{});IG.catch(()=>{});const o=await J;st();const h=o.h;
+async function v2load(i){let n=0;const st=()=>{n++;if(V2.want===i)V2.pg=n/20},br=(()=>{let t=performance.now();return async()=>{if(performance.now()-t>9){await v2fr();t=performance.now()}}})();const J=v2get('m/'+i+'.json?v='+V2V[i]).then(r=>r.json()),IL=v2img('m/'+i+'l.jpg?v='+V2V[i]),IG=v2img('m/'+i+'g.jpg?v='+V2V[i]);IL.catch(()=>{});IG.catch(()=>{});const o=await J;st();const h=o.h;
  await br();const raw=atob(o.d),Z=new Uint8Array(raw.length);for(let k=0;k<Z.length;k++)Z[k]=raw.charCodeAt(k);await v2fr();const B=new Uint8Array(await new Response(new Blob([Z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());const l=Math.hypot(...h.sun),sun=h.sun.map(v=>v/l),m=v2body(h,B);v2nav(h,B,m);await br();
  const G=await v2geo(h,B,sun,br);st();const a=await IL,b=await IG;st();if(V2.want!==i)return null;await v2tex(h.lay,st);if(V2.want!==i)return null;
  const g=GL2;if(!V2.pr)V2.pr=[v2prog(V2VS,V2FS),v2prog(V2VS,V2FS,'#define LEAF\n')];Object.assign(m,{i,h,sun,RO:G.RO,bb:G.bb,nc:G.nc,nt:G.nt,nv:G.nv,vao:g.createVertexArray(),vb:g.createBuffer(),ib:g.createBuffer(),R0:new Int32Array(G.nc*2),R1:new Int32Array(G.nc*2),n0:0,n1:0,cl:-2,row:-1});

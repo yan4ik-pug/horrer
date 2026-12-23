@@ -55,7 +55,9 @@ def pack(k,m,deg=36):
         if np.einsum('ij,ij->i',a[:,0],np.cross(a[:,1],a[:,2])).sum()<0: F[q]=F[q][:,::-1]
     P,N,I,kk=smooth(V,F,deg);u=np.unique(I);lo,hi=P[u].min(0),P[u].max(0);L=hi[0]-lo[0];Q=(P-np.array([lo[0],lo[1],(lo[2]+hi[2])/2]))/L
     raw=np.stack([P[:,2],P[:,1],-P[:,0]],1);rn=np.stack([N[:,2],N[:,1],-N[:,0]],1);return dict(k=k,P=Q,N=N,U=np.zeros((len(P),2)),I=I,mi=np.zeros(len(I),int),T=[None],size=(hi-lo)/L,raw=raw,rawN=rn,part=G[kk])
-def load(k): return pack(k,BUILT[k]()) if k in BUILT else m4s.load(k)
+def load(k):
+    if k=='asn': import hawk;return hawk.load()
+    return pack(k,BUILT[k]()) if k in BUILT else m4s.load(k)
 if __name__=='__main__':
     import sys
     for k in sys.argv[1:]: m=load(k);print(k,len(m['I']),'tris',len(m['P']),'verts',m['size'],np.bincount(m['part']) if 'part' in m else '')

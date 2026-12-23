@@ -19,7 +19,7 @@ def grips():
         R=np.array(d['R']).reshape(3,3);v=Ro.from_matrix(R).as_rotvec();f=lambda x,n:(lambda s:s.replace('-0.','-.').replace('0.','.',1) if s.startswith(('0.','-0.')) else s)(repr(round(float(x),n))) if round(float(x),n)%1 else str(int(round(float(x),n)))
         return '['+','.join([f(x,4) for x in v]+[f(x,4) for x in d['t']]+[f(d['sc'],2)]+[str(int(round(x))) for q in d['pose'] for x in q])+']'
     L=[]
-    for k in ['0','1','2','3','4','6','7','8','9','10','12','13']+['k%d'%i for i in range(8)]:
+    for k in ['0','1','2','3','4','6','7','8','9','10','11','12','13']+['k%d'%i for i in range(8)]:
         g=json.load(open(f'g/{k}.json'));E=[one(g['r']),one(g['l']) if g.get('l') else '0']
         for s in 'bc': E.append(one(json.load(open(f'g/{k}{s}.json'))) if os.path.exists(f'g/{k}{s}.json') and k[0]!='k' else '0')
         if k=='4': E.append(one(json.load(open('g/bolt.json'))))

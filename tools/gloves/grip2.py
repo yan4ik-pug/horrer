@@ -8,6 +8,7 @@ def second(k):
     E2=el(k,0);c=SCL.get(k,1.);TP=(26,-26,-64,0,16,22);G=lambda S,*a,**w: left_guard(S,*a,EL=E2,sc=c,**w);ex=None;W=dict(R=(-1,0,0),a=22,phi=10,thp=TP)
     if k=='0': S=sdf(k);q=(0,-.116,-.150);l,L=G(S,q,.020,(-.014,-.082,-.135),u=(0,.07,.040),**W)
     elif k in '68': S=sdf(k);q=(0,-.092,-.062);l,L=G(S,q,.018,(-.014,-.062,-.058),u=(0,1,.05),**W)
+    elif k=='11': S=sdf(k);q=(0,-.1130,-.0467);l,L=G(S,q,.018,(-.0135,-.080,-.040),u=(0,1,.07),**W)
     elif k=='9': S=sdf(k);q=(0,-.080,.116);l,L=G(S,q,.018,(-.016,-.045,.13),u=(0,.08,.03),**W)
     elif k=='2': S=sdf(k);q=(0,-.205,-.034);l,L=G(S,q,.018,(-.013,-.165,-.03),u=(0,1,0),**W)
     elif k=='10': S=sdf(k);q=(0,.006,.055);l,L=G(S,q,.018,(-.027,.012,.10),u=(0,0,1),R=(-.42,.90,0),a=0,phi=14,thp=TP)
@@ -20,7 +21,6 @@ def second(k):
         l.pose[:4]=[[5,34,50,30],[1,36,52,30],[-3,46,56,32],[-8,52,58,34]];pads=[]
         for i in (0,1): m=np.flatnonzero((GR==i)&(SA>J2[i][1]+.004)&(SA<J2[i][1]+.020)&(N[:,1]<-.8));X,n=fpts(i,l.pose[i],m,-1);pads.append(X.mean(0)+n.mean(0)*.0105)
         l.t=np.array(q)-l.R@np.mean(pads,0)*c;L=[round(l.thumb((-.002,q[1]+.011,q[2]-.002),p0=(34,-24,-70,0,14,18),k=.8),2),round(l.wrist(E2,bend=(-55,45),turn=(-32,24)),2)]
-    elif k=='11': return None
     return l,L,ex
 def rack(k):
     """the left hand pulls the bolt or the slide"""
@@ -29,7 +29,7 @@ def rack(k):
     if k in q: l,L=G(q[k],.016,(-.020,q[k][1]-.004,q[k][2]+.040),**top);return l,L,None
     if k in '68': # the palm hits the catch on the left side
         l=Grip(S,-1,frame((0,1,0),(-1,0,0),a=8,phi=22,side=-1),(0,-.020,.075),(-.030,.030,-.020),c);l.pose[:5]=[[6,10,18,10],[1,12,20,12],[-4,15,24,13],[-10,20,28,15],[34,-6,-50,0,10,12]];L=[l.press((1,0,0)),round(l.wrist(E2,bend=(-55,45),turn=(-32,24)),2)];return l,L,None
-    q={'9':(-.032,.070,-.135),'10':(-.034,.000,-.120)}[k];l=Grip(S,-1,frame((0,1,0),(-1,0,0),a=0,phi=12,side=-1),(.010,-.030,.092),q,c);l.pose[:4]=[[4,44,62,34],[0,48,66,36],[-3,52,70,38],[-7,56,72,40]];L=[round(l.thumb((q[0]-.008,q[1]+.020,q[2]+.012),p0=TP),2),round(l.wrist(E2,bend=(-55,45),turn=(-32,24)),2)];return l,L,None
+    q={'9':(-.032,.070,-.135),'10':(-.034,.000,-.120),'11':(-.0315,.0140,-.0634)}[k];l=Grip(S,-1,frame((0,1,0),(-1,0,0),a=0,phi=12,side=-1),(.010,-.030,.092),q,c);l.pose[:4]=[[4,44,62,34],[0,48,66,36],[-3,52,70,38],[-7,56,72,40]];L=[round(l.thumb((q[0]-.008,q[1]+.020,q[2]+.012),p0=TP),2),round(l.wrist(E2,bend=(-55,45),turn=(-32,24)),2)];return l,L,None
 def bolt():
     """the sniper rifle: the right hand takes the bolt"""
     k='4';S=sdf(k);c=SCL[k];q=(.035,-.008,.073);r=Grip(S,1,frame((0,1,0),(.86,.12,-.50),a=0,phi=8),(.018,-.030,.106),q,c);L=[]

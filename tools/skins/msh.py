@@ -29,20 +29,20 @@ def plate(m,pts,z0,z1,bev=.0,holes=()):
         I=P.buffer(-bev,join_style=2)
     else: I=P
     for s,z in ((1,z1),(-1,z0)):
-        v,f=tri(I);f=np.asarray(f);a=v[f];q=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]);f=np.where((q*s>0)[:,None],f,f[:,::-1]);m.add(np.column_stack([v,np.full(len(v),z)]),f)
+        v,f=tri(I);f=np.asarray(f);a=v[f];d1_,d2_=a[:,1]-a[:,0],a[:,2]-a[:,0];q=d1_[:,0]*d2_[:,1]-d1_[:,1]*d2_[:,0];f=np.where((q*s>0)[:,None],f,f[:,::-1]);m.add(np.column_stack([v,np.full(len(v),z)]),f)
     def wall(p,zlo,zhi,p2=None):
-        for r in [p.exterior]+list(p.interiors):
+        for ri,r in enumerate([p.exterior]+list(p.interiors)):
             c=np.array(r.coords)[:-1];n=len(c);A=Polygon(c).exterior.is_ccw;V=np.vstack([np.column_stack([c,np.full(n,zlo)]),np.column_stack([c,np.full(n,zhi)])]);F=[]
             for j in range(n):
                 a,b=j,(j+1)%n;q=[(a,b,b+n),(a,b+n,a+n)]
-                ccw=A if r is p.exterior else not A
+                ccw=A if ri==0 else not A
                 F+=q if ccw else [t[::-1] for t in q]
             m.add(V,F)
     if bev>0:
         wall(P,z0+bev,z1-bev)
         for s,z,zz in ((1,z1,z1-bev),(-1,z0,z0+bev)):
-            for r in [P.exterior]+list(P.interiors):
-                c=np.array(r.coords)[:-1];n=len(c);A=Polygon(c).exterior.is_ccw;sgn=1 if (A==(r is P.exterior)) else -1
+            for ri,r in enumerate([P.exterior]+list(P.interiors)):
+                c=np.array(r.coords)[:-1];n=len(c);A=Polygon(c).exterior.is_ccw;sgn=1 if (A==(ri==0)) else -1
                 # inner offset of every corner along the bisector
                 d1=np.roll(c,-1,0)-c;d1/=np.maximum(np.linalg.norm(d1,axis=1,keepdims=True),1e-9);d0=np.roll(d1,1,0);n1=np.stack([-d1[:,1],d1[:,0]],1)*sgn;n0=np.stack([-d0[:,1],d0[:,0]],1)*sgn;b=n0+n1;l=np.maximum((b*n1).sum(1),.35);ci=c+b/l[:,None]*bev
                 V=np.vstack([np.column_stack([c,np.full(n,zz)]),np.column_stack([ci,np.full(n,z)])]);F=[]

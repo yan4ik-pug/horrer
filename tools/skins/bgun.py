@@ -4,6 +4,13 @@ from PIL import Image
 from scipy.spatial import cKDTree
 TH={'usp':.11,'r870':.07}
 def go(k,nf):
+    lo_=None
+    if k=='asn':
+        import hawk;m_=hawk.hawk_lo();lv,lf,lg=m_.get()
+        for g_ in np.unique(lg):
+            q_=lg==g_;a_=lv[lf[q_]]-lv[lf[q_]].reshape(-1,3).mean(0)
+            if np.einsum('ij,ij->i',a_[:,0],np.cross(a_[:,1],a_[:,2])).sum()<0: lf[q_]=lf[q_][:,::-1]
+        lo_=(lv,lf)
     z=np.load(f'geo_{k}.npz');P=z['P'].astype(np.float64);U=z['uv'];F=z['F'].astype(np.int64);im=np.asarray(Image.open(f'o/{k}.jpg').convert('RGB').resize((512,512),Image.LANCZOS)).astype(np.float32)/255
     mn=P.min(0);L=(P.max(0)-mn).max();Q=(P-mn)/L
     # weld, drop tiny loose parts, simplify
@@ -25,6 +32,7 @@ def go(k,nf):
             v,t=q
         VV.append(np.asarray(v,np.float64));FF.append(np.asarray(t)+o);o+=len(v)
     v2=np.vstack(VV);f2=np.vstack(FF)
+    if lo_ is not None: v2=(lo_[0]-mn)/L;f2=lo_[1]
     a=v2[f2];n=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]);ar=np.linalg.norm(n,axis=1);ok=ar>1e-7;f2=f2[ok];a=a[ok];n=n[ok]/ar[ok][:,None];ar=ar[ok]
     # dense coloured samples of the real gun
     g=trimesh.Trimesh(Q,F,process=False);rs=np.random.default_rng(3);S,fi=trimesh.sample.sample_surface(g,120000,seed=3);b=trimesh.triangles.points_to_barycentric(Q[F[fi]],S);uv=(U[F[fi]]*b[:,:,None]).sum(1);h,w=im.shape[:2];C=im[np.clip((uv[:,1]*h).astype(int),0,h-1),np.clip((uv[:,0]*w).astype(int),0,w-1)];SN=g.face_normals[fi]
@@ -45,5 +53,5 @@ def go(k,nf):
     PO=np.array(PO);NO=np.array(NO);NO/=np.linalg.norm(NO,axis=1,keepdims=True);CO=np.array([c[0]/c[1] for c in CO])
     e=lambda x:base64.b64encode(x.tobytes()).decode();d=dict(mn=[round(float(x),5) for x in mn],mx=[round(float(x),5) for x in P.max(0)],sc=round(float(L),6),p=e(np.round(np.clip(PO,0,1)*65535).astype(np.uint16)),n=e(np.round(NO*127).astype(np.int8)),c=e(np.round(np.clip(CO,0,1)*255).astype(np.uint8)),i=e(np.array(IX,np.uint16)));print(k,len(f2),'tris',len(PO),'verts',sum(len(d[q]) for q in 'pnci')//1024,'KB',flush=True);return d
 if __name__=='__main__':
-    N=dict(ak=800,m4=800,m4s=800,awp=800,aug=850,p90=750,tpm=700,xm=700,r870=600,g17=400,usp=500,de=420)
+    N=dict(ak=800,m4=800,m4s=800,awp=800,aug=850,p90=750,tpm=700,xm=700,r870=600,g17=400,usp=500,de=420,asn=850)
     out=sys.argv[1];json.dump({k:go(k,N[k]) for k in sys.argv[2:]},open(out,'w'))

@@ -47,7 +47,7 @@ def occl(sc,P,N,n,far,eps=1e-4,flip=False,rng=None):
     return 1-h/n
 def go(k):
     t0=time.time();m=load(k);P,N,I=m['P'],m['N'],m['I'];ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1)/2
-    cl,nc=comps(P,I);A=np.bincount(cl,ar,nc);rk=np.empty(nc,int);rk[np.argsort(-A)]=np.arange(nc);R=m['part'].copy() if 'part' in m else rk[cl];tab=CL[k];dc=DFC.get(k,'M');cls=np.array([ord(tab.get(int(r),dc)) for r in R],np.uint8)
+    cl,nc=comps(P,I);A=np.bincount(cl,ar,nc);rk=np.empty(nc,int);rk[np.argsort(-A)]=np.arange(nc);R=m['part'].copy() if 'part' in m else rk[cl];tab=m.get('pc') or CL[k];dc=DFC.get(k,'M');cls=np.array([ord(tab.get(int(r),dc)) for r in R],np.uint8)
     # drop triangles nobody can see (the part alone, so that a pulled magazine is still whole)
     fn=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);fn/=np.maximum(np.linalg.norm(fn,axis=1,keepdims=True),1e-12);vis=np.zeros(len(I),bool);sc=scene(P,I)
     vn=N[I].mean(1);s=np.sign((fn*vn).sum(1));s[s==0]=1;fn=fn*s[:,None]

@@ -96,7 +96,7 @@ place.GRP.update({
  'divan+':lambda M,x,z,a,y,r:(M.prop('divan',x,z,a,y=y,seed=int(r.integers(3))),_pr(M,'teat',x,z,a,y,r,float(r.uniform(-.3,.3)),.98)),
  'divanC':lambda M,x,z,a,y,r:(M.prop('divanS',x,z,a,y=y,seed=int(r.integers(3))),_pr(M,'cush',x,z,a,y,r,-.45,.75,float(r.uniform(0,90)),seed=int(r.integers(6))),_pr(M,'cush',x,z,a,y,r,.35,.85,float(r.uniform(0,90)),seed=int(r.integers(6)))),
  'books+':lambda M,x,z,a,y,r:M.prop('books',x,z,a,y=y,seed=int(r.integers(4))),
- 'jar2':lambda M,x,z,a,y,r:[_pr(M,'jarp',x,z,a,y,r,d,0,seed=int(r.integers(12))) for d in (-.34,.34)],
+ 'jar2':lambda M,x,z,a,y,r:[_pr(M,'jarp',x,z,a,y,r,d,0,seed=int(r.integers(12))) for d in (-.47,.47)],
  'chest+':lambda M,x,z,a,y,r:M.prop('chest',x,z,a+float(r.uniform(-4,4)),y=y,seed=int(r.integers(2))),
  'rugs':lambda M,x,z,a,y,r:M.prop('rugr',x,z,a+90,y=y,seed=int(r.integers(3))),
  'spice':lambda M,x,z,a,y,r:M.prop('spices',*_A(x,z,a)(0,.14),a,y=y,seed=int(r.integers(3))),

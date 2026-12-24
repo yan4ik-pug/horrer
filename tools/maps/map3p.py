@@ -51,13 +51,13 @@ place.GRP.update({
  'sackO2':lambda M,x,z,a,y,r:[_p(M,'sackO' if int(r.integers(2)) else 'sack',x,z,a,y,d,0,float(r.uniform(-40,40)),seed=int(r.integers(6))) for d in (-.33,.33)]})
 def _p(M,k,x,z,a,y,dx,dz,da=0.,**kw): c,s=math.cos(R_(a)),math.sin(R_(a));return M.prop(k,x+dx*c+dz*s,z-dx*s+dz*c,a+da,y=y,**kw)
 STORE=[('crate2',.84,.84),('crate+',.66,.66),('sacks',.62,.36),('sackO2',.62,.36),('amphs',.66,.36),('bas2',.72,.38),('shelf',.82,.24),('rugs',.80,.52),('chest+',.62,.36),('wbarrel2',.64,.36),('hay1',.50,.36)]
-TEA=[('divan+',1.12,.46),('divan+',1.12,.46),('divanC',.78,.46),('chest+',.62,.36),('jugsT',.72,.44),('lampf',.36,.36),('books+',.94,.24),('jar2',.62,.30),('rugs',.80,.52)]
+TEA=[('divan+',1.12,.46),('divan+',1.12,.46),('divanC',.78,.46),('chest+',.62,.36),('jugsT',.72,.44),('lampf',.36,.36),('books+',.94,.24),('jar2',.80,.34),('rugs',.80,.52)]
 KIT=[('jugsT',.72,.44),('jugsT',.72,.44),('sacks',.62,.36),('spice',1.0,.50),('bread+',.86,.27),('amphs',.66,.36),('bas2',.72,.38),('shelf',.82,.24),('wbarrel2',.64,.36)]
 SPICE=[('spice',1.0,.50),('spice',1.0,.50),('sackO2',.62,.36),('bas2',.72,.38),('shelf',.82,.24),('counter',1.62,.40),('amphs',.66,.36),('jugsT',.72,.44)]
 BIB=[('books+',.94,.24),('books+',.94,.24),('books+',.94,.24),('divanC',.78,.46),('chest+',.62,.36),('lampf',.36,.36)]
-SLEEP=[('bedO+',.56,1.05),('bedO+',.56,1.05),('chest+',.62,.36),('jar2',.62,.30),('rugs',.80,.52),('divanC',.78,.46),('lampf',.36,.36),('jugsT',.72,.44)]
+SLEEP=[('bedO+',.56,1.05),('bedO+',.56,1.05),('chest+',.62,.36),('jar2',.80,.34),('rugs',.80,.52),('divanC',.78,.46),('lampf',.36,.36),('jugsT',.72,.44)]
 WEAVE=[('loom+',1.08,.42),('loom+',1.08,.42),('rugs',.80,.52),('rugs',.80,.52),('chest+',.62,.36),('bas2',.72,.38),('shelf',.82,.24)]
-VERA=[('urn1',.36,.36),('stb',.86,.29),('jar2',.62,.30),('stb',.86,.29),('urn1',.36,.36),('amphs',.66,.36),('bas2',.72,.38),('divanC',.78,.46)]
+VERA=[('urn1',.36,.36),('stb',.86,.29),('jar2',.80,.34),('stb',.86,.29),('urn1',.36,.36),('amphs',.66,.36),('bas2',.72,.38),('divanC',.78,.46)]
 BATHL=[('kurna+',1.0,.42),('stb',.86,.29),('kurna+',1.0,.42),('urn1',.36,.36),('amphs',.66,.36)]
 def fur(M,L,S=(),tags=(),seed=5,**k):
     """furnish only the rooms with these walls or tags"""
@@ -76,13 +76,17 @@ def rl(M,kind,x0,z0,x1,z1,y,li=0):
 def stairrail(M,x,z,H,L,a,y=0.):
     """slanting rail of stairs: foot at local +z"""
     M.put(('srO',L,H),lambda:ststone(L,H),mv(x,y,z,ry=R_(a)))
-def arcade(M,x0,z0,x1,z1,n,y=0.,h=3.3,top=4.,col='one',end=0,lob=0,first=1):
+def acap(d,ys,top,th=.42): g=G();g.box(-d/2,d/2,ys,top,-th/2,th/2,'carv',WHP,skip='t');return g
+def arcade(M,x0,z0,x1,z1,n,y=0.,h=3.3,top=4.,col='one',end=0,lob=0,first=1,c0=0,c1=0):
     """row of arches; its first column stands at the start"""
     L=math.hypot(x1-x0,z1-z0);w=round(L/n,4);a=math.atan2(-(z1-z0),x1-x0);dx,dz=(x1-x0)/L,(z1-z0)/L;al=abs(dx)>.5
     for i in range(n):
         x,z=x0+dx*w*i,z0+dz*w*i;c=col if isinstance(col,str) else col[i%len(col)];M.put(('arcm',w,h,top,lob,c),lambda c=c:arcm(w,h,top,.42,0,lob,c),mv(x,y,z,ry=a))
         q=(.20,.32) if c=='twin' else (.18,.18);M.col.append(dict(x=x,z=z,hx=q[0] if al else q[1],hz=q[1] if al else q[0],a=0.,y0=y,y1=y+top,m=0,f=3))
         xm,zm=x+dx*w/2,z+dz*w/2;M.col.append(dict(x=xm,z=zm,hx=w/2 if al else .21,hz=.21 if al else w/2,a=0.,y0=y+h,y1=y+top,m=0,f=3))
+    ys=round(hsys(w-.44,h),3)
+    for d,x,z,s in ((c0,x0,z0,-1),(c1,x1,z1,1)): # the wall goes on to the wall of the house
+        if d: M.put(('acap',d,ys,top),lambda:acap(d,ys,top),mv(x+s*dx*d/2,y,z+s*dz*d/2,ry=a))
     if end:
         M.put(('arce',w,h,col if isinstance(col,str) else col[0]),lambda:arcend(h,w,.42,0,col if isinstance(col,str) else col[0]),mv(x1,y,z1,ry=a));M.col.append(dict(x=x1,z=z1,hx=.18,hz=.18,a=0.,y0=y,y1=y+top,m=0,f=3))
 # ---------------------------------------------------------------- land around
@@ -161,5 +165,5 @@ class _L(dict):
         if not dict.__len__(s): dict.update(s,_sea())
         return dict.__getitem__(s,k)
 SEA=_L()
-SOFT={'big','lily','reed','carpA','carpB','carpS','cush','monst','bougt','curb','rlr','rlw','rlb','srO','arcm','arce','garl','fest','barch','sdome','squin','palmO','palmT','palmL','hedge2','hedge3','hedgeL','banan','citrus','citrbig','cypr','cyprS','kiosk','parasol','perg'}
+SOFT={'big','tentB','acap','arck','LlampO','LlampO2','LlampO3','LlampM','LlampL','Lchand','LchandB','boug','lily','reed','carpA','carpB','carpS','cush','monst','bougt','curb','rlr','rlw','rlb','srO','arcm','arce','garl','fest','barch','sdome','squin','palmO','palmT','palmL','hedge2','hedge3','hedgeL','banan','citrus','citrbig','cypr','cyprS','kiosk','parasol','perg'}
 from map3q import props

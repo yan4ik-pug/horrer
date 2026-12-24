@@ -180,18 +180,25 @@ def nav(M,start,log=print):
             if D<17 and line(H,ok,*w,*W_[b]) and line(H,ok,*W_[b],*w): E2[n,b]=E2[b,n]=D+abs(H[w]-H[W_[b]])
         E=E2;v=cover(H,ok,np.array([w],np.int64),CC,17.)[0];d1=dd(w);d1[~v]=1e9;DD=np.vstack([DD,d1])
     # a part that nobody sees through one cell: along the shortest way over the squares
-    for it in range(30):
+    dead=set()
+    for it in range(40):
         nc,lb=connected_components(E)
         if nc<2: break
-        big=np.argmax(np.bincount(lb));sm=[i for i in range(len(W_)) if lb[i]!=big];P=track(H,ok,[W_[i] for i in sm if lb[i]==lb[sm[0]]],{tuple(W_[i]):i for i in range(len(W_)) if lb[i]!=lb[sm[0]]},d)
-        if P is None: log('NOT JOINED',W_[sm[0]]);break
+        big=np.argmax(np.bincount(lb));sm=[i for i in range(len(W_)) if lb[i]!=big and i not in dead]
+        if not sm: break
+        P=track(H,ok,[W_[i] for i in sm if lb[i]==lb[sm[0]]],{tuple(W_[i]):i for i in range(len(W_)) if lb[i]!=lb[sm[0]]},d)
+        if P is None: log('NOT JOINED',W_[sm[0]]);dead|={i for i in sm if lb[i]==lb[sm[0]]};continue
         k=0;new=[]
         while k<len(P)-1:
             j=len(P)-1
             while j>k+1 and not (math.hypot(P[k][0]-P[j][0],P[k][1]-P[j][1])*ST<16.5 and line(H,ok,*P[k],*P[j]) and line(H,ok,*P[j],*P[k])): j-=1
             k=j
             if k<len(P)-1: new.append(P[k])
-        n0=len(W_);W_+=[tuple(int(v) for v in q) for q in new];E2=links(W_)
+        n0=len(W_);W_+=[tuple(int(v) for v in q) for q in new];E2=np.zeros((len(W_),len(W_)));E2[:n0,:n0]=E
+        for a in range(n0,len(W_)):
+            for b in range(a):
+                D=math.hypot(W_[a][0]-W_[b][0],W_[a][1]-W_[b][1])*ST
+                if D<17 and line(H,ok,*W_[a],*W_[b]) and line(H,ok,*W_[b],*W_[a]): E2[a,b]=E2[b,a]=D+abs(H[W_[a]]-H[W_[b]])
         for u_,v_ in zip([P[0]]+new,new+[P[-1]]): # the pieces of the way itself are links for sure
             a_,b_=W_.index(tuple(u_)),W_.index(tuple(v_));E2[a_,b_]=E2[b_,a_]=max(E2[a_,b_],math.hypot(u_[0]-v_[0],u_[1]-v_[1])*ST+abs(H[tuple(u_)]-H[tuple(v_)]))
         E=E2;log('joined by',len(new),'points at',[(round(x0+(a+.5)*ST,1),round(float(H[a,b,l]),1),round(z0+(b+.5)*ST,1)) for a,b,l in new[:6]])

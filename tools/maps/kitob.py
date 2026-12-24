@@ -11,6 +11,8 @@ def palmO(h=7.,seed=0,n=15,bend=.9,R=.18,dates=1):
         for j in range(m):
             q0,q1=j/m,(j+1)/m;p0,p1=P[i]*(1-q0)+P[i+1]*q0,P[i]*(1-q1)+P[i+1]*q1;r0,r1=rad[i]*(1-q0)+rad[i+1]*q0,rad[i]*(1-q1)+rad[i+1]*q1
             A=np.array([[p0+[math.cos(q)*r0*.92,0,math.sin(q)*r0*.92] for q in a],[p1+[math.cos(q)*r1*1.13,0,math.sin(q)*r1*1.13] for q in a]]);U=np.array([[(u[0,0]+(u[1,0]-u[0,0])*z/8,u[0,1]+(u[3,1]-u[0,1])*v) for z in range(9)] for v in (j/m,(j+1)/m)]);g.sheet(A,'atl',np.array([[W*.62]*9,[W*1.02]*9])*np.array([.90,.78,.62]),uv=U,flip=True)
+            if p1[1]<2.4: # ledge of the ring, seen from above
+                C=np.array([A[1],np.array([p1+[math.cos(q)*r1*.80,0,math.sin(q)*r1*.80] for q in a])]);g.sheet(C,'cloth',hx('9a7a52')*.9,flip=True)
     top=P[-1];L=G();L.lathe([(rad[-1]*1.05,-.42),(rad[-1]*1.8,-.05),(rad[-1]*1.6,.22),(0,.42)],'cloth',hx('8a6f4a'),8);g.join(L,mv(*top));u=atl('frond')
     for i in range(n):
         dead=i>=n-2;az=i*2.39996+r.random()*.3;el=(1.02-1.22*(i/(n-1))) if not dead else -.80;L=(2.5+.7*r.random())*(h/7)**.35*(.72 if dead else 1);D=np.array([math.cos(az),0,math.sin(az)]);S=np.array([-D[2],0,D[0]]);m=6;s=np.linspace(0,1,m);an=el-s*(1.05+.40*r.random())*(1. if not dead else .5)

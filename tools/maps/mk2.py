@@ -76,7 +76,7 @@ def water(m):
     for i in range(100): op+=~S['rt'].occ(P2.astype(np.float32),bake.cosd(up,r,i,10).astype(np.float32))/100
     di=np.full(n,9.)
     for a in np.linspace(0,2*np.pi,16,endpoint=False): p,t,_,_=S['rt'].hit((P+[0,.12,0]).astype(np.float32) if 0 else (P2+[0,.12,0]).astype(np.float32),np.tile([math.cos(a),0,math.sin(a)],(n,1)).astype(np.float32));di=np.where(p>=0,np.minimum(di,t),di)
-    A=np.stack([sv,op,np.clip(1-di/1.1,0,1),np.zeros(n)],1);return P,np.round(np.clip(A,0,1)*255).astype(np.uint8),I
+    A=np.stack([sv,op,np.clip(1-di/1.1,0,1),np.clip(W_['clear'](P[:,0],P[:,2]),0,1) if 'clear' in W_.keys() else np.zeros(n)],1);return P,np.round(np.clip(A,0,1)*255).astype(np.uint8),I
 def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     O=Out();S={};na=D['na'];F=D['F'];hd={}
     # ---- walls: corners sorted by their draw list

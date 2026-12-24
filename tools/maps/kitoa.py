@@ -35,6 +35,9 @@ def kiosk(seed=0,n=3,w=2.6,h=3.1,top=3.95):
         L=G()
         for i in range(n): L.join(arcm(w,h,top,.34,seed,lob=7,col=0),mv(-s/2+i*w,0,0))
         g.join(L,mv(math.sin(k*math.pi/2)*s/2,0,math.cos(k*math.pi/2)*s/2,ry=k*math.pi/2))
+    ys=hsys(w-.44,h)
+    for sx in (-1,1):
+        for sz in (-1,1): g.box(sx*s/2-.172,sx*s/2+.172,ys-.02,top,sz*s/2-.172,sz*s/2+.172,'carv',WHP,skip='tb')
     a=s/2+.17;g.box(-a,a,top,top+.16,-a,a,'plain',MAR,skip='tb');g.quad((-a,top+.01,-a),(a,top+.01,-a),(a,top+.01,a),(-a,top+.01,a),'carv',WDD*2.1,n=(0,-1.,0));g.join(pyrroof(s+.3,s+.3,1.55,seed,.55),mv(0,top+.20,0));g.join(domeR(1.75,seed,'tile',.8,20),mv(0,top+1.15,0));return g
 def starcell(g,f,u0,u1,v0,v1,hole,l,t,flip,m=16):
     """piece of a shell with a star cut out; f(u,v) -> place"""

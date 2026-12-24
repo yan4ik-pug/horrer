@@ -155,6 +155,7 @@ def alloc(s):
         if getattr(p,'roof',False): d=.25
         if p.kind=='w' and p.vs[0]>6.5: d=.5
         if s.far(p): d=.2
+        if p.s is None or p.s.l is None: d=.02
         p.ch=[]
         if fill>.52 or A.sum()<9: p.ch.append((p.us[0],p.us[-1],p.vs[0],p.vs[-1],chart(s,p,p.us[0],p.us[-1],p.vs[0],p.vs[-1],d)))
         else:
@@ -235,15 +236,47 @@ def _fh(f,seen=None):
             elif isinstance(g,(int,float,str,tuple)): o.append(repr(g))
         for q in c.co_consts:
             if isinstance(q,types.CodeType): code(q)
-    code(f.__code__);o.append(repr(f.__defaults__));return hashlib.md5('|'.join(o).encode()).hexdigest()[:8]
+    code(f.__code__)
+    for q in list(f.__defaults__ or ())+[c.cell_contents for c in (f.__closure__ or ()) if _full(c)]:
+        if isinstance(q,types.FunctionType): o.append(_fh(q,seen) if q.__module__ not in KITM else q.__name__)
+        elif isinstance(q,(int,float,str,tuple,bool,type(None))): o.append(repr(q))
+    return hashlib.md5('|'.join(o).encode()).hexdigest()[:8]
+def _full(c):
+    try: c.cell_contents;return True
+    except ValueError: return False
 def fin_(g):
     g=g.fin()
     if hasattr(g,'_half'): del g._half
     return g
+_HD=None
+def prune(g,far=.30,n=44,q_=.92):
+    """drops triangles that lie hidden between other parts"""
+    global _HD
+    from rt import RT
+    g.fin();F=g.F;V=g.V
+    if len(F)<60: return g
+    if _HD is None: i=np.arange(n)+.5;y=.04+.96*(1-i/n);r=np.sqrt(1-y*y);a=i*2.39996;_HD=np.stack([r*np.cos(a),r*np.sin(a),y],1)
+    K=g.K[F[:,0]];e=np.where(np.abs(K)<1.5)[0];S=F[(K<1.5)];rt=RT(V.astype(np.float32),S);A,B,C=(V[F[e,j]] for j in range(3));N=np.cross(B-A,C-A);l=np.linalg.norm(N,axis=1);ok=l>1e-10;e=e[ok];A,B,C,N=A[ok],B[ok],C[ok],N[ok]/l[ok][:,None];T=(B-A)/np.linalg.norm(B-A,axis=1)[:,None];U=np.cross(N,T);c=(A+B+C)/3;hid=np.ones(len(e),bool)
+    big=np.max([np.linalg.norm(B-A,axis=1),np.linalg.norm(C-B,axis=1),np.linalg.norm(A-C,axis=1)],0);nn=np.clip(np.ceil(big/.045),2,14).astype(int);hid&=big<2.2
+    for step in range(120):
+        k=np.where(hid)[0]
+        if not len(k): break
+        # places spread over the triangle: middle first, then a grid of its own size
+        if step==0: w=np.tile((1/3,1/3,1/3),(len(k),1))
+        else:
+            m=nn[k];tot=m*(m+1)//2;done=step-1>=tot;k=k[~done];m=m[~done]
+            if not len(k): break
+            j=step-1;row=np.floor((np.sqrt(8*j+1)-1)/2);col=j-row*(row+1)/2;u=(row+.33)/m;v=(col+.33)/m;w=np.stack([1-u,u-v,v],1);w=np.clip(w,.02,1);w/=w.sum(1)[:,None]
+        q=A[k]*w[:,:1]+B[k]*w[:,1:2]+C[k]*w[:,2:];d=(_HD[None,:,0,None]*T[k][:,None]+_HD[None,:,1,None]*U[k][:,None]+_HD[None,:,2,None]*N[k][:,None]).reshape(-1,3);o=np.repeat(q+N[k]*.002,len(_HD),0);bl=rt.occ(o.astype(np.float32),d.astype(np.float32),far).reshape(len(k),-1).mean(1)>=q_;hid[k[~bl]]=False
+    if not hid.any(): return g
+    m=np.ones(len(F),bool);m[e[hid]]=False;F=F[m];u,i=np.unique(F,return_inverse=True);nv=len(V)
+    for k,v in list(g.__dict__.items()):
+        if isinstance(v,np.ndarray) and k!='F' and len(v)==nv: setattr(g,k,v[u])
+    g.F=i.reshape(-1,3);g.n=len(u);return g
 def lib_(key,fn):
     if key[0] in('intr','vault','uniq'): return fin_(fn())
     k=repr((_lk(),key,_fh(fn)))
-    if k not in LIBC: LIBC[k]=fin_(fn());LIBN[0]+=1
+    if k not in LIBC: LIBC[k]=prune(fin_(fn()));LIBN[0]+=1
     return LIBC[k]
 def libsave():
     if LIBN[0]:
@@ -256,7 +289,7 @@ def lib2(key,fn):
         A=fn(W,W).fin();B=fn(W*.5,W).fin();C=fn(W,W*.5).fin();S=np.zeros(len(A.V),int)
         if len(B.V)==len(A.V): S[(np.abs(B.T-A.T*.5)<.02).all(1)]=1
         if len(C.V)==len(A.V): S[(np.abs(C.T-A.T*.5)<.02).all(1)&(S==0)]=2
-        A.S=S;LIBC[k]=A;LIBN[0]+=1
+        A.S=S;LIBC[k]=prune(A);LIBN[0]+=1
     return LIBC[k]
 def put(s,key,fn,M_,lm=None,t=None,uo=None,col=None,tag='',pt=None,li=0):
     """one copy of a model; lm=(panel,u,v): lies on the wall and takes its light map, else light per corner"""

@@ -103,7 +103,7 @@ def cover(H,ok,C,P,R):
     return O
 def nav(M,start,log=print):
     t=time.time();S=solids(M);bx=[]
-    for b in S: bx.append(((b[0]+b[1])/2,(b[4]+b[5])/2,(b[1]-b[0])/2,(b[5]-b[4])/2,0.,b[2],b[3],0,3))
+    for b in S: bx.append(((b[0]+b[1])/2,(b[4]+b[5])/2,(b[1]-b[0])/2,(b[5]-b[4])/2,0.,b[2],b[3],getattr(M,'gm',0) if b[3]<.01 else 0,3))
     for c in M.col: bx.append((c['x'],c['z'],c['hx'],c['hz'],c['a'],c['y0'],c['y1'],c['m'],c['f']))
     bx=np.array(bx,float);q=np.stack([bx[:,0],bx[:,1],bx[:,2],bx[:,3],np.cos(bx[:,4]),np.sin(bx[:,4]),bx[:,5],bx[:,6],np.hypot(bx[:,2],bx[:,3])],1);P=[o for o in M.ops if o['a']];x0=math.floor(min(o['b'][0] for o in P))-1;x1=math.ceil(max(o['b'][2] for o in P))+1;z0=math.floor(min(o['b'][1] for o in P))-1;z1=math.ceil(max(o['b'][3] for o in P))+1;A,B=int((x1-x0)/ST),int((z1-z0)/ST);L=3;H=np.full((A,B,L),-99.);log('boxes',len(S),'+',len(M.col),round(time.time()-t,1))
     for i in range(A):

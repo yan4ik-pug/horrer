@@ -8,7 +8,7 @@ def tfile(k): return f'tex/{FILE.get(k,k)}.npz'
 def setlay(L,T):
     """another theme: list of layers and sizes of their tiles"""
     LAY[:]=L;TILE.clear();TILE.update(T);LI.clear();LI.update({k:i for i,k in enumerate(LAY)})
-    for k,v in dict(sand='gravel',dirt='gravel',ashlar='conc',rubble='conc',pave='slab',tiles='plain').items():
+    for k,v in [*dict(sand='gravel',dirt='gravel',ashlar='conc',rubble='conc',pave='slab',tiles='plain').items(),*dict(sand='snow',gravel='rock',dirt='rock',water='plain').items()]:
         if k not in LI and v in LI: LI[k]=LI[v];TILE[k]=TILE[v]
 def hx(c):
     if isinstance(c,str): c=c.lstrip('#');return np.array([int(c[i:i+2],16) for i in (0,2,4)])/255.

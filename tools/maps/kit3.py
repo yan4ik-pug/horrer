@@ -263,7 +263,7 @@ def gate(w=4.,h=4.2,arch=1.6,seed=0,col='6f4a30',wt=PL):
     """big closed gate with studs and a small door"""
     return door(w,h,.45,hx(col),2,arch,1,0,2,seed,.35,'pwood',wt)
 def generator(seed=0):
-    g=G();c=hx('b5872e');g.box(-.75,.75,.16,.95,-.42,.42,'metal',c,.03);g.box(-.80,.80,.08,.16,-.45,.45,'metal',IRON,.01)
+    g=G();c=hx('b5872e');g.box(-.75,.75,.16,.95,-.42,.42,'metal',c,.03);g.box(-.80,.80,.08,.16,-.45,.45,'metal',IRON,.01);[g.box(-.80,.80,0,.08,z-.05,z+.05,'metal',IRON*.8,skip='t') for z in (-.36,.36)]
     for i in range(9): g.box(-.55+i*.075,-.52+i*.075,.35,.80,.42,.428,'plain',hx('26272a'),skip='k')
     g.box(.25,.62,.45,.80,.42,.435,'metal',IRON*1.5,skip='k')
     for i in range(3): g.box(.30+i*.1,.36+i*.1,.68,.74,.435,.45,'plain',hx(('c03a2a','4a9a4a','d8b23a')[i]),skip='k')

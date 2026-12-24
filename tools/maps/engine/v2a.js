@@ -3,7 +3,7 @@
 const GL2=R.capabilities.isWebGL2&&'DecompressionStream' in window?R.getContext():null,V2={m:null,want:-1,lay:[],pg:0,bad:{},pr:null};
 const V2T={i1:Int8Array,u1:Uint8Array,i2:Int16Array,u2:Uint16Array,i4:Int32Array,u4:Uint32Array,f4:Float32Array};
 // depth of the relief of every surface in metres
-const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0};
+const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0,snow:.024,rock:.05,brickw:.014,atlb:.004};
 const V2F=[.12,400,60,330];
 function v2sec(h,B,k){const [o,r,c,t,d]=h.s[k],n=r*c,A=new V2T[t](n),w=A.BYTES_PER_ELEMENT,U=new Uint8Array(A.buffer);for(let p=0;p<w;p++){const q=o+p*n;for(let e=0,j=p;e<n;e++,j+=w)U[j]=B[q+e]}
  if(d)for(let i=0;i<c;i++)for(let e=i*r+1,z=(i+1)*r;e<z;e++)A[e]+=A[e-1];return A}
@@ -35,7 +35,7 @@ async function v2geo(h,B,sun,br){const S=k=>v2sec(h,B,k),Q=k=>h.s[k][1],lib=S('l
    if(C){const u=C[0]*wx+C[1]*wy+C[2]*wz+C[3],q=C[4]*wx+C[5]*wy+C[6]*wz+C[7];U16[s+10]=Math.min(C[9],Math.max(C[8],u))*65535;U16[s+11]=Math.min(C[11],Math.max(C[10],q))*65535}
    else if(mode==1){U8[B_+20]=iV[vi];U8[B_+21]=iV[nV+vi];U8[B_+22]=iV[2*nV+vi];U8[B_+23]=iV[3*nV+vi];vi++}
    else{U8[B_+20]=i1[o1];U8[B_+21]=i1[n1+o1];U8[B_+22]=i1[2*n1+o1];U8[B_+23]=i1[3*n1+o1]}
-   const j=lM[nL+l]*3;U8[B_+24]=Math.min(255,lT[l]*tc[j]);U8[B_+25]=Math.min(255,lT[nL+l]*tc[j+1]);U8[B_+26]=Math.min(255,lT[2*nL+l]*tc[j+2]);U8[B_+28]=U8[B_+29]=lM[l];U8[B_+30]=lM[2*nL+l]|(C?0:32)}
+   const j=(lM[nL+l]&3)*3;U8[B_+24]=Math.min(255,lT[l]*tc[j]);U8[B_+25]=Math.min(255,lT[nL+l]*tc[j+1]);U8[B_+26]=Math.min(255,lT[2*nL+l]*tc[j+2]);U8[B_+28]=U8[B_+29]=lM[l];U8[B_+30]=lM[2*nL+l]|(C?0:32);if(lM[nL+l]>3&&!C){U8[B_+27]=lM[nL+l]&252;U8[B_+29]=h.sn}}
   if(mode==2)o1++;if((k&15)==0)await br()}
  // triangles list by list: all solid ones, simpler solid ones for the middle and the far distance, all leaves, leaves for the far distance
  const pre=(a)=>{const p=new Int32Array(nl+1);for(let m=0;m<nl;m++)p[m+1]=p[m]+a(m);return p},FT=fr?[4,5,6].map(j=>pre(m=>lib[j*nl+m])):null,FX=fr?['lJ1','lJ2','lJ3'].map((k,j)=>{const A=S(k),X=new Uint32Array(A.length),p=FT[j];for(let m=0;m<nl;m++)for(let t=p[m]*3,z=p[m+1]*3,x=0;t<z;t++)X[t]=x+=A[t];return X}):null;await br();

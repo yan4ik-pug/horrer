@@ -5,7 +5,7 @@ uniform mat4 VP;uniform vec2 S[16];uniform float tm;out vec3 vP,vN;out vec4 vU,v
 void main(){vec3 N=vec3(n.xy,1.-abs(n.x)-abs(n.y));if(N.z<0.)N.xy=(1.-abs(N.yx))*vec2(N.x<0.?-1.:1.,N.y<0.?-1.:1.);vN=N;int f=int(m.z+.5);vec2 q=u/512.;float a=S[int(m.x+.5)].x,b=S[int(m.y+.5)].x;vU=vec4(q.x*a,-q.y*a,q.x*b,-q.y*b);
 vL=vec4(l,n.z,-n.w);vC=c;vT=vec4(t.rgb*1.30102,t.a);vM=vec4(m.xy,(f&64)!=0?-1.:float(f&15)/15.,(f&32)!=0?1.:0.);vec3 P=p;
 #ifdef LEAF
-P.xz+=vec2(sin(tm*1.1+p.x*.35+p.z*.22),cos(tm*.9+p.z*.4))*(.008+.035*smoothstep(2.,6.,p.y));
+vM.z=0.;if((f&15)!=0)P.xz+=vec2(sin(tm*1.1+p.x*.35+p.z*.22),cos(tm*.9+p.z*.4))*(.008+.035*smoothstep(2.,6.,p.y));
 #endif
 vP=P;gl_Position=VP*vec4(P,1.);}`,V2FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;uniform sampler2DArray tx;uniform sampler2D tl,tg;uniform vec2 S[16];uniform vec3 ey,sd,sc,fc,k0,k1;uniform vec4 fg,tu;uniform vec4 pl[2];uniform vec3 pc[2];in vec3 vP,vN;in vec4 vU,vL,vC,vT,vM;out vec4 o;
@@ -15,7 +15,7 @@ void main(){float a=floor(vM.x+.5),b=floor(vM.y+.5);vec4 A=texture(tx,vec3(vU.xy
 if(A.a<.45)discard;
 #endif
 vec4 B=texture(tx,vec3(vU.zw,b));vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.),V=ey-vP;float ds=length(V);V/=ds;
-vec3 lm=texture(tl,vL.xy).rgb,g=texture(tg,vL.xy).rgb;float ow=step(.5,vM.w);g=mix(g,vC.rgb,ow);vec3 gi=g*g*2.*tu.x;gi=mix(vec3(dot(gi,vec3(.3,.59,.11))),gi,tu.w)+tu.y*vec3(.85,.95,1.1);float sv=mix(lm.r,vC.a,ow),dt=mix(lm.b,1.,ow),mk=lm.g*(1.-ow);
+vec3 lm=texture(tl,vL.xy).rgb,g=texture(tg,vL.xy).rgb;float ow=step(.5,vM.w);g=mix(g,vC.rgb,ow);vec3 gi=g*g*2.*tu.x;gi=mix(vec3(dot(gi,vec3(.3,.59,.11))),gi,tu.w)+tu.y*vec3(.85,.95,1.1);float sv=mix(lm.r,vC.a,ow),dt=mix(lm.b,1.,ow),mk=mix(lm.g,vT.a,ow);
 float w=smoothstep(-.12,.12,mk-.25-.55*A.a+(B.a-.5)*.25)*step(.02,mk)*(1.-step(abs(a-b),.5));
 float nl=dot(N,sd);vec2 r=mix(mix(vL.zw*.6,vec2(0.,-.75),(1.-abs(N.y))*(1.-ow*.6)),vL.zw,sv*step(0.,nl))*.0022;
 float dh=mix((texture(tx,vec3(vU.xy+r,a)).a-A.a)*S[int(a)].y,(texture(tx,vec3(vU.zw+r,b)).a-B.a)*S[int(b)].y,w);
@@ -49,7 +49,7 @@ async function v2tex(L,step){const g=GL2,N=1024;if(!V2.tex){V2.tex=g.createTextu
  let ch=0;/* files come together, but are unpacked one by one: a phone has little memory */const U=n=>'t2/'+n+'.webp?v=1',im=L.map((n,k)=>V2.lay[k]===n?null:v2get(U(n)).then(r=>r.blob()));im.forEach(q=>q&&q.catch(()=>{}));for(let k=0;k<L.length;k++){if(!im[k]){step();continue}const b=await v2img(U(L[k]),im[k]);await v2fr();const t=v2t2(b,14);g.bindFramebuffer(g.FRAMEBUFFER,V2.fb);g.framebufferTextureLayer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,V2.tex,0,k);g.viewport(0,0,N,N);for(const c of [g.BLEND,g.CULL_FACE,g.DEPTH_TEST,g.SCISSOR_TEST,g.STENCIL_TEST])g.disable(c);g.colorMask(true,true,true,true);g.useProgram(V2.pt.p);g.uniform1i(V2.pt.u.t,14);g.bindVertexArray(V2.va0);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,null);g.deleteTexture(t);R.resetState();V2.lay[k]=L[k];ch=1;step()}
  if(ch){g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D_ARRAY,V2.tex);g.generateMipmap(g.TEXTURE_2D_ARRAY);R.resetState()}}
 function v2free(m){if(!m)return;const g=GL2;g.deleteVertexArray(m.vao);g.deleteBuffer(m.vb);g.deleteBuffer(m.ib);g.deleteTexture(m.tl);g.deleteTexture(m.tg);if(m.wn){g.deleteVertexArray(m.wv);g.deleteBuffer(m.wb);g.deleteBuffer(m.wi)}m.ok=0}
-const V2V=[3,1,1,1,1,1,1]; // versions of the files of every map
+const V2V=[4,2,1,1,1,1,1]; // versions of the files of every map
 // brings a map: files, surfaces, corners; the menu lives on meanwhile
 async function v2load(i){let n=0;const st=()=>{n++;if(V2.want===i)V2.pg=n/20},br=(()=>{let t=performance.now();return async()=>{if(performance.now()-t>9){await v2fr();t=performance.now()}}})();const J=v2get('m/'+i+'.json?v='+V2V[i]).then(r=>r.json()),IL=v2img('m/'+i+'l.jpg?v='+V2V[i]),IG=v2img('m/'+i+'g.jpg?v='+V2V[i]);IL.catch(()=>{});IG.catch(()=>{});const o=await J;st();const h=o.h;
  await br();const raw=atob(o.d),Z=new Uint8Array(raw.length);for(let k=0;k<Z.length;k++)Z[k]=raw.charCodeAt(k);await v2fr();const B=new Uint8Array(await new Response(new Blob([Z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());const l=Math.hypot(...h.sun),sun=h.sun.map(v=>v/l),m=v2body(h,B);v2nav(h,B,m);await br();

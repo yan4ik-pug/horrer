@@ -289,7 +289,7 @@ body.lh #feed{right:auto;left:max(14px,env(safe-area-inset-left));align-items:fl
 #menu .diff.maps{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px}
 #menu .diff.maps button{aspect-ratio:3/4;min-height:0!important;height:auto;border-radius:4px!important;border:2px solid rgba(255,255,255,.1)!important;align-items:flex-end!important;justify-content:center!important;font:15px 'Russo One',sans-serif!important;letter-spacing:1px;padding:0 0 12px!important;filter:saturate(.6) brightness(.75);transition:filter .15s,transform .15s;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 #menu .diff.maps button.sel{filter:none;border-color:#fff!important;transform:scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.5)!important}
-#menu #mapSel button[data-m="0"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/0.jpg?v=2) center/cover}#menu #mapSel button[data-m="1"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/1.jpg?v=2) center/cover}#menu #mapSel button[data-m="2"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/2.jpg?v=2) center/cover}#menu #mapSel button[data-m="3"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/3.jpg?v=2) center/cover}#menu #mapSel button[data-m="4"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/4.jpg?v=2) center/cover}#menu #mapSel button[data-m="5"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/5.jpg?v=2) center/cover}#menu #mapSel button[data-m="6"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/6.jpg?v=2) center/cover}
+#menu #mapSel button[data-m="0"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/0.jpg?v=3) center/cover}#menu #mapSel button[data-m="1"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/1.jpg?v=3) center/cover}#menu #mapSel button[data-m="2"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/2.jpg?v=3) center/cover}#menu #mapSel button[data-m="3"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/3.jpg?v=3) center/cover}#menu #mapSel button[data-m="4"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/4.jpg?v=3) center/cover}#menu #mapSel button[data-m="5"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/5.jpg?v=3) center/cover}#menu #mapSel button[data-m="6"]{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(8,12,18,.85)),url(maps/6.jpg?v=3) center/cover}
 #menu .case,#menu .it,#menu .rank{background:rgba(16,23,32,.55)!important;border-color:rgba(255,255,255,.1)!important}
 #menu .news{display:grid;gap:10px}
 #menu .news .nw{position:relative;border-radius:6px;overflow:hidden;background:rgba(16,23,32,.6);border:1px solid rgba(255,255,255,.1);display:flex;min-height:96px}
@@ -1192,7 +1192,7 @@ function showSites(){sites.forEach(st=>st.objs.forEach(o=>o.visible=mode==1))}
 const GL2=R.capabilities.isWebGL2&&'DecompressionStream' in window?R.getContext():null,BM={m:null,want:-1,lay:[],pg:0,bad:{},pr:null};
 const V2T={i1:Int8Array,u1:Uint8Array,i2:Int16Array,u2:Uint16Array,i4:Int32Array,u4:Uint32Array,f4:Float32Array};
 // depth of the relief of every surface in metres
-const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0};
+const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0,snow:.024,rock:.05,brickw:.014,atlb:.004};
 const V2F=[.12,400,60,330];
 function v2sec(h,B,k){const [o,r,c,t,d]=h.s[k],n=r*c,A=new V2T[t](n),w=A.BYTES_PER_ELEMENT,U=new Uint8Array(A.buffer);for(let p=0;p<w;p++){const q=o+p*n;for(let e=0,j=p;e<n;e++,j+=w)U[j]=B[q+e]}
  if(d)for(let i=0;i<c;i++)for(let e=i*r+1,z=(i+1)*r;e<z;e++)A[e]+=A[e-1];return A}
@@ -1224,7 +1224,7 @@ async function v2geo(h,B,sun,br){const S=k=>v2sec(h,B,k),Q=k=>h.s[k][1],lib=S('l
    if(C){const u=C[0]*wx+C[1]*wy+C[2]*wz+C[3],q=C[4]*wx+C[5]*wy+C[6]*wz+C[7];U16[s+10]=Math.min(C[9],Math.max(C[8],u))*65535;U16[s+11]=Math.min(C[11],Math.max(C[10],q))*65535}
    else if(mode==1){U8[B_+20]=iV[vi];U8[B_+21]=iV[nV+vi];U8[B_+22]=iV[2*nV+vi];U8[B_+23]=iV[3*nV+vi];vi++}
    else{U8[B_+20]=i1[o1];U8[B_+21]=i1[n1+o1];U8[B_+22]=i1[2*n1+o1];U8[B_+23]=i1[3*n1+o1]}
-   const j=lM[nL+l]*3;U8[B_+24]=Math.min(255,lT[l]*tc[j]);U8[B_+25]=Math.min(255,lT[nL+l]*tc[j+1]);U8[B_+26]=Math.min(255,lT[2*nL+l]*tc[j+2]);U8[B_+28]=U8[B_+29]=lM[l];U8[B_+30]=lM[2*nL+l]|(C?0:32)}
+   const j=(lM[nL+l]&3)*3;U8[B_+24]=Math.min(255,lT[l]*tc[j]);U8[B_+25]=Math.min(255,lT[nL+l]*tc[j+1]);U8[B_+26]=Math.min(255,lT[2*nL+l]*tc[j+2]);U8[B_+28]=U8[B_+29]=lM[l];U8[B_+30]=lM[2*nL+l]|(C?0:32);if(lM[nL+l]>3&&!C){U8[B_+27]=lM[nL+l]&252;U8[B_+29]=h.sn}}
   if(mode==2)o1++;if((k&15)==0)await br()}
  // triangles list by list: all solid ones, simpler solid ones for the middle and the far distance, all leaves, leaves for the far distance
  const pre=(a)=>{const p=new Int32Array(nl+1);for(let m=0;m<nl;m++)p[m+1]=p[m]+a(m);return p},FT=fr?[4,5,6].map(j=>pre(m=>lib[j*nl+m])):null,FX=fr?['lJ1','lJ2','lJ3'].map((k,j)=>{const A=S(k),X=new Uint32Array(A.length),p=FT[j];for(let m=0;m<nl;m++)for(let t=p[m]*3,z=p[m+1]*3,x=0;t<z;t++)X[t]=x+=A[t];return X}):null;await br();
@@ -1249,7 +1249,7 @@ uniform mat4 VP;uniform vec2 S[16];uniform float tm;out vec3 vP,vN;out vec4 vU,v
 void main(){vec3 N=vec3(n.xy,1.-abs(n.x)-abs(n.y));if(N.z<0.)N.xy=(1.-abs(N.yx))*vec2(N.x<0.?-1.:1.,N.y<0.?-1.:1.);vN=N;int f=int(m.z+.5);vec2 q=u/512.;float a=S[int(m.x+.5)].x,b=S[int(m.y+.5)].x;vU=vec4(q.x*a,-q.y*a,q.x*b,-q.y*b);
 vL=vec4(l,n.z,-n.w);vC=c;vT=vec4(t.rgb*1.30102,t.a);vM=vec4(m.xy,(f&64)!=0?-1.:float(f&15)/15.,(f&32)!=0?1.:0.);vec3 P=p;
 #ifdef LEAF
-P.xz+=vec2(sin(tm*1.1+p.x*.35+p.z*.22),cos(tm*.9+p.z*.4))*(.008+.035*smoothstep(2.,6.,p.y));
+vM.z=0.;if((f&15)!=0)P.xz+=vec2(sin(tm*1.1+p.x*.35+p.z*.22),cos(tm*.9+p.z*.4))*(.008+.035*smoothstep(2.,6.,p.y));
 #endif
 vP=P;gl_Position=VP*vec4(P,1.);}`,V2FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;uniform sampler2DArray tx;uniform sampler2D tl,tg;uniform vec2 S[16];uniform vec3 ey,sd,sc,fc,k0,k1;uniform vec4 fg,tu;uniform vec4 pl[2];uniform vec3 pc[2];in vec3 vP,vN;in vec4 vU,vL,vC,vT,vM;out vec4 o;
@@ -1259,7 +1259,7 @@ void main(){float a=floor(vM.x+.5),b=floor(vM.y+.5);vec4 A=texture(tx,vec3(vU.xy
 if(A.a<.45)discard;
 #endif
 vec4 B=texture(tx,vec3(vU.zw,b));vec3 N=normalize(vN)*(gl_FrontFacing?1.:-1.),V=ey-vP;float ds=length(V);V/=ds;
-vec3 lm=texture(tl,vL.xy).rgb,g=texture(tg,vL.xy).rgb;float ow=step(.5,vM.w);g=mix(g,vC.rgb,ow);vec3 gi=g*g*2.*tu.x;gi=mix(vec3(dot(gi,vec3(.3,.59,.11))),gi,tu.w)+tu.y*vec3(.85,.95,1.1);float sv=mix(lm.r,vC.a,ow),dt=mix(lm.b,1.,ow),mk=lm.g*(1.-ow);
+vec3 lm=texture(tl,vL.xy).rgb,g=texture(tg,vL.xy).rgb;float ow=step(.5,vM.w);g=mix(g,vC.rgb,ow);vec3 gi=g*g*2.*tu.x;gi=mix(vec3(dot(gi,vec3(.3,.59,.11))),gi,tu.w)+tu.y*vec3(.85,.95,1.1);float sv=mix(lm.r,vC.a,ow),dt=mix(lm.b,1.,ow),mk=mix(lm.g,vT.a,ow);
 float w=smoothstep(-.12,.12,mk-.25-.55*A.a+(B.a-.5)*.25)*step(.02,mk)*(1.-step(abs(a-b),.5));
 float nl=dot(N,sd);vec2 r=mix(mix(vL.zw*.6,vec2(0.,-.75),(1.-abs(N.y))*(1.-ow*.6)),vL.zw,sv*step(0.,nl))*.0022;
 float dh=mix((texture(tx,vec3(vU.xy+r,a)).a-A.a)*S[int(a)].y,(texture(tx,vec3(vU.zw+r,b)).a-B.a)*S[int(b)].y,w);
@@ -1293,7 +1293,7 @@ async function v2tex(L,step){const g=GL2,N=1024;if(!BM.tex){BM.tex=g.createTextu
  let ch=0;/* files come together, but are unpacked one by one: a phone has little memory */const U=n=>'t2/'+n+'.webp?v=1',im=L.map((n,k)=>BM.lay[k]===n?null:v2get(U(n)).then(r=>r.blob()));im.forEach(q=>q&&q.catch(()=>{}));for(let k=0;k<L.length;k++){if(!im[k]){step();continue}const b=await v2img(U(L[k]),im[k]);await v2fr();const t=v2t2(b,14);g.bindFramebuffer(g.FRAMEBUFFER,BM.fb);g.framebufferTextureLayer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,BM.tex,0,k);g.viewport(0,0,N,N);for(const c of [g.BLEND,g.CULL_FACE,g.DEPTH_TEST,g.SCISSOR_TEST,g.STENCIL_TEST])g.disable(c);g.colorMask(true,true,true,true);g.useProgram(BM.pt.p);g.uniform1i(BM.pt.u.t,14);g.bindVertexArray(BM.va0);g.drawArrays(g.TRIANGLES,0,3);g.bindFramebuffer(g.FRAMEBUFFER,null);g.deleteTexture(t);R.resetState();BM.lay[k]=L[k];ch=1;step()}
  if(ch){g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D_ARRAY,BM.tex);g.generateMipmap(g.TEXTURE_2D_ARRAY);R.resetState()}}
 function v2free(m){if(!m)return;const g=GL2;g.deleteVertexArray(m.vao);g.deleteBuffer(m.vb);g.deleteBuffer(m.ib);g.deleteTexture(m.tl);g.deleteTexture(m.tg);if(m.wn){g.deleteVertexArray(m.wv);g.deleteBuffer(m.wb);g.deleteBuffer(m.wi)}m.ok=0}
-const V2V=[3,1,1,1,1,1,1]; // versions of the files of every map
+const V2V=[4,2,1,1,1,1,1]; // versions of the files of every map
 // brings a map: files, surfaces, corners; the menu lives on meanwhile
 async function v2load(i){let n=0;const st=()=>{n++;if(BM.want===i)BM.pg=n/20},br=(()=>{let t=performance.now();return async()=>{if(performance.now()-t>9){await v2fr();t=performance.now()}}})();const J=v2get('m/'+i+'.json?v='+V2V[i]).then(r=>r.json()),IL=v2img('m/'+i+'l.jpg?v='+V2V[i]),IG=v2img('m/'+i+'g.jpg?v='+V2V[i]);IL.catch(()=>{});IG.catch(()=>{});const o=await J;st();const h=o.h;
  await br();const raw=atob(o.d),Z=new Uint8Array(raw.length);for(let k=0;k<Z.length;k++)Z[k]=raw.charCodeAt(k);await v2fr();const B=new Uint8Array(await new Response(new Blob([Z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());const l=Math.hypot(...h.sun),sun=h.sun.map(v=>v/l),m=v2body(h,B);v2nav(h,B,m);await br();
@@ -1345,7 +1345,7 @@ function v2ray(ox,oy,oz,dx,dy,dz,far,any,all){const m=BM.m,B=m.BX,S=m.S,st=++m.s
  if(all)return n;if(hit<0)return -1;v2n(m,hit,ha,RHT);RHT.m=B[hit*12+9];RHT.b=hit;return best}
 function v2in(x,z,y){const m=BM.m,n=v2near(m,x,z,x,z),B=m.BX;for(let i=0;i<n;i++){const k=m.NL[i],o=k*12;if(!(B[o+10]&2)||y<=B[o+6]||y>=B[o+7])continue;const dx=x-B[o],dz=z-B[o+1];if(Math.abs(dx*B[o+4]-dz*B[o+5])>B[o+2]||Math.abs(dx*B[o+5]+dz*B[o+4])>B[o+3])continue;if(B[o+8]){const q=(k-m.nb)*3;if(y>=m.RQ[q]+m.RQ[q+1]*x+m.RQ[q+2]*z)continue}return true}return false}
 // what was hit, for sounds, dust and marks
-const V2SF=[['stone',.74,.63,.46],['wood',.46,.33,.2],['metal',.55,.55,.54],['stone',.8,.68,.48],['water',.8,.88,.9]].map(([k,r,g,b])=>({userData:{},v2s:{k,c:new THREE.Color(r,g,b)}}));
+const V2SF=[['stone',.74,.63,.46],['wood',.46,.33,.2],['metal',.55,.55,.54],['stone',.8,.68,.48],['water',.8,.88,.9],['stone',.93,.96,1]].map(([k,r,g,b])=>({userData:{},v2s:{k,c:new THREE.Color(r,g,b)}}));
 const v2sea=(o,d,far)=>{const s=BM.m.sea;if(s==null||d.y>=0)return -1;const t=(s-o.y)/d.y;return t>0&&t<far?t:-1};// how far the water is
 const WR={distance:0,point:new THREE.Vector3(),n:new THREE.Vector3(),object:null};
 function wallRay(o,d,far){if(BM.m){let t=v2ray(o.x,o.y,o.z,d.x,d.y,d.z,far);const w=v2sea(o,d,t<0?far:t);if(w>0){t=w;RHT.x=RHT.z=0;RHT.y=1;RHT.m=4}if(t<0)return null;WR.distance=t;WR.point.copy(o).addScaledVector(d,t);WR.n.set(RHT.x,RHT.y,RHT.z);WR.object=V2SF[RHT.m]||V2SF[0];return WR}
@@ -1369,7 +1369,8 @@ function v2prb(x,z,y){const m=BM.m,[A,C,L]=m.pn,N=A*C*L,fx=x-m.nx-.25,fz=z-m.nz-
  const T=V2LK[m.i].tu,E=v=>(v/w/255)**2*2*T[0],D=LOOK[mapI].sun[3]*.8;r=E(r);g=E(g);b=E(b);{const q=r*.3+g*.59+b*.11,e=m.ex*1.25;r=(q+(r-q)*T[3]+T[1]*.85)*e;g=(q+(g-q)*T[3]+T[1]*.95)*e;b=(q+(b-q)*T[3]+T[1]*1.1)*e}s=s/w/255;const G=r*.3+g*.59+b*.11;PRO[0]=s;PRO[1]=1;PRO[2]=G;PRO[3]=Math.min(1,(D*s+G)/(D+.4));PRO[4]=r;PRO[5]=g;PRO[6]=b;return PRO}
 // ---- a map becomes the one that is played
 const V2LK=[{fill:[.78,.88,1],sun:[1,.89,.72,1],sky:[.70,.80,1],gnd:[.80,.62,.42],amb:.62,gi:.64,top:0x3a78c0,mid:0x93bce0,hor:0xe3d8c2,cl:0xfffcf2,cs:0x93a3b8,sc:[1,.92,.74],ex:.42,tu:[2.5,.07,.88,.7],s3:[1.9,1.8,1.62],gm:.44},
- {fill:[.82,.90,1],sun:[1,.93,.82,1],sky:[.70,.80,1],gnd:[.62,.62,.62],amb:.62,gi:.64,top:0x2f6fb8,mid:0x86b4de,hor:0xd3e1ea,cl:0xffffff,cs:0x8f9fb2,sc:[1,.95,.85],ex:.42,tu:[2.5,.07,.90,.75],s3:[1.9,1.82,1.70],gm:.44,wc:[.020,.060,.066]}];
+ {fill:[.82,.90,1],sun:[1,.93,.82,1],sky:[.70,.80,1],gnd:[.62,.62,.62],amb:.62,gi:.64,top:0x2f6fb8,mid:0x86b4de,hor:0xd3e1ea,cl:0xffffff,cs:0x8f9fb2,sc:[1,.95,.85],ex:.42,tu:[2.5,.07,.90,.75],s3:[1.9,1.82,1.70],gm:.44,wc:[.020,.060,.066]},
+ {fill:[.80,.90,1.04],sun:[1,.92,.80,1],sky:[.66,.80,1.06],gnd:[.80,.86,.96],amb:.62,gi:.62,top:0x2a5f9e,mid:0x7fa9d2,hor:0xd3e0ee,cl:0xffffff,cs:0x93a3b8,sc:[1,.93,.80],ex:.42,tu:[2.2,.08,.90,.74],s3:[1.9,1.76,1.52],gm:.44}];
 const V2A=[];MAPS.forEach((m,i)=>{if(V2LK[i])V2A[i]=1});const v2on=i=>!!(GL2&&V2A[i]&&!BM.bad[i]);
 function v2clear(){freeMap();walls.forEach(w=>scene.remove(w));walls.length=0;boxes.length=0;mapObjs.forEach(o=>scene.remove(o));mapObjs.length=0;PRB.a=PRB.g=null;WBX=null}
 function v2off(){if(BM.m){v2free(BM.m);BM.m=null}BM.want=-1;V2M.visible=false;g.visible=true;cam.near=.05;cam.far=280;cam.updateProjectionMatrix();FOGN=42;FOGF=150;sun.position.set(30,50,10);SKYU.sd.value.set(30,50,10).normalize();if(BM.lk)for(const k in BM.lk)LOOK[k]=BM.lk[k]}
@@ -1505,7 +1506,7 @@ function gunSnd(w,pos,vol=1){if(!AC||!SET.vol)return;const o=typeof w=='object'?
  }
 function reloadSnd(w){const T=w.rl,A=(k,t,v,r=1)=>{const q=sbPlay(k,null,v,r,t);q&&RLS.push(q)};if(w.m!='ashot'&&w.t=='shotgun'){for(let i=0;i<5;i++)A('shell',T*(.14+i*.13),.3,RJ(.05));A('pump',T*.84,.36)}else{const r=w.ps?1.18:w.t=='sniper'||w.t=='shotgun'?.88:1;A('magOut',T*.13,.34,r);A('magIn',T*.55,.42,r);A('bolt',T*.8,.38,r)}}
 function rlStop(){RLS.forEach(q=>sbStop(q,.03));RLS.length=0}
-const STK=['stSand','stHard','stHard','stSand','stGrass','stSand','stHard'];
+const STK=['stSand','stHard','stSand','stSand','stGrass','stSand','stHard'];
 function stepSnd(pos,vol,y=0,k){k=k||(BM.m?(pos?STK[mapI]:V2K==1?'stGrass':V2K==2?'stMetal':v2ceil(P.x,P.z,.1,P.y+1.8)<P.y+7?'stHard':STK[mapI]):y>.3?'stHard':STK[mapI]);if(pos)sbPlay(k,pos,vol,RJ(.08),0,4,27);else{stepSnd.f=!stepSnd.f;sbPlay(k,null,vol,(stepSnd.f?.95:1.04)*RJ(.03))}}
 function boomSnd(p){sbPlay('boom',p,1.5,RJ(),0,20,220);const d=Math.hypot(p.x-P.x,p.z-P.z);if(P.alive&&d<11){DUCK=Math.max(DUCK,.95-d*.06);if(d<7)sbPlay('ring',null,.1*(1-d/8),.9,.12)}}
 function killSnd(head){sbPlay('kill',null,.42,head?1.12:1);if(head)sbPlay('dink',null,.4)}
@@ -2804,7 +2805,7 @@ function cupUI(){const el=$('cupBox');if(!el)return;if(gm!==5){el.innerHTML='';r
  if(CUPMSG)h+='<div class="cmsg">'+CUPMSG+'</div>';
  if(!CUP||CUP.done){if(CUP&&CUP.done&&CUP.champ!=null)h+='<div class="cchamp">Чемпіон: '+cFl(CUP.champ)+' '+CTM[CUP.champ][0]+'</div>';
   h+='<div class="csub">Обери збірну</div><div class="cpick">'+CTM.map((t,i)=>'<button data-t="'+i+'"'+(i==CUPSEL?' class="sel"':'')+'>'+cFl(i)+'<b>'+t[1]+'</b><small>'+t[0]+'</small></button>').join('')+'</div>'}
- if(CUP){const op=cupOpp();if(op!=null&&!CUP.done){const mi=CUP.mp[CUP.st]??0;h+='<div class="cnext" style="background-image:linear-gradient(90deg,rgba(8,12,18,.92),rgba(8,12,18,.55)),url(maps/'+mi+'.jpg?v=2)"><small>'+CSTN[CUP.st]+' · мапа '+MN[mi]+' · до 7 перемог</small><div class="cvs"><span>'+cFl(CUP.t)+CTM[CUP.t][0]+'</span><i>VS</i><span>'+cFl(op)+CTM[op][0]+'</span></div></div>'}
+ if(CUP){const op=cupOpp();if(op!=null&&!CUP.done){const mi=CUP.mp[CUP.st]??0;h+='<div class="cnext" style="background-image:linear-gradient(90deg,rgba(8,12,18,.92),rgba(8,12,18,.55)),url(maps/'+mi+'.jpg?v=3)"><small>'+CSTN[CUP.st]+' · мапа '+MN[mi]+' · до 7 перемог</small><div class="cvs"><span>'+cFl(CUP.t)+CTM[CUP.t][0]+'</span><i>VS</i><span>'+cFl(op)+CTM[op][0]+'</span></div></div>'}
   h+='<div class="csub">Групи</div><div class="cgr">'+CUP.g.map((g,gi)=>'<table><tr><th>'+'ABCD'[gi]+'</th><th>В</th><th>П</th><th>±</th></tr>'+cTable(gi).map((r,k)=>'<tr class="'+(r.t==CUP.t?'me ':'')+(k<2&&CUP.st>=3?'q':'')+'"><td>'+cFl(r.t)+CTM[r.t][1]+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+(r.rd>0?'+':'')+r.rd+'</td></tr>').join('')+'</table>').join('')+'</div>';
   if(CUP.ko){h+='<div class="csub">Плей-оф</div><div class="cbr">'+CUP.ko.map((rd,ri)=>'<div><small>'+CSTN[ri+3]+'</small>'+rd.map(p=>{const m=CUP.m.find(x=>x.s==ri+3&&((x.a==p[0]&&x.b==p[1])||(x.a==p[1]&&x.b==p[0])));const sc=t=>m?(m.a==t?m.sa:m.sb):'';return '<p>'+p.map(t=>'<span class="'+(t==CUP.t?'me ':'')+(m&&sc(t)==7?'w':'')+'">'+cFl(t)+CTM[t][1]+'<em>'+sc(t)+'</em></span>').join('')+'</p>'}).join('')+'</div>').join('')+(CUP.champ!=null?'<div><small>Чемпіон</small><p><span class="w">'+cFl(CUP.champ)+CTM[CUP.champ][1]+' 🏆</span></p></div>':'')+'</div>'}
   const my=CUP.m.filter(m=>m.me);if(my.length)h+='<div class="csub">Матчі збірної</div><div class="cres">'+my.map(m=>'<span class="'+(m.sa>m.sb?'w':'l')+'">'+CSTN[m.s].replace('Група · ','')+': '+CTM[m.b][1]+' '+m.sa+':'+m.sb+'</span>').join('')+'</div>';
@@ -2838,7 +2839,7 @@ $('go').addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||windo
 // shop UI
 function card(name,desc,cv,btn,dis,own,fn){const d=document.createElement('div');d.className='case'+(own?' own':'');if(cv)d.append(cv);d.insertAdjacentHTML('beforeend','<b></b><small></small><button></button>');
  d.querySelector('b').textContent=name;d.querySelector('small').textContent=desc;const bt=d.querySelector('button');bt.textContent=btn;bt.disabled=dis;bt.onclick=fn;return d}
-function shop(){$('wallet').textContent='$'+money;{const gt=$('goldTop');if(gt)gt.textContent='🪙 '+gold;const ms=document.querySelector('#mapSel .sel');if(ms)$('mbg').style.backgroundImage='url(maps/'+ms.dataset.m+'.jpg?v=2)'}
+function shop(){$('wallet').textContent='$'+money;{const gt=$('goldTop');if(gt)gt.textContent='🪙 '+gold;const ms=document.querySelector('#mapSel .sel');if(ms)$('mbg').style.backgroundImage='url(maps/'+ms.dataset.m+'.jpg?v=3)'}
  {const r=rankOf(xp),nx=RANKS[r+1],el=$('rank');el.innerHTML='<b></b> <span class="sm"></span><div class="xpbar"><div></div></div>';el.querySelector('b').textContent=RANKS[r][0];
   el.querySelector('span').textContent=nx?`${xp} / ${nx[1]} досвіду до звання «${nx[0]}»`:`${xp} досвіду, найвище звання`;el.querySelector('.xpbar div').style.width=(nx?(xp-RANKS[r][1])/(nx[1]-RANKS[r][1])*100:100)+'%'}
  const ws=$('wshop');ws.innerHTML='';
@@ -2870,8 +2871,8 @@ function shop(){$('wallet').textContent='$'+money;{const gt=$('goldTop');if(gt)g
 {const N=[['6','Кубок світу CS2 2026','Кубок світу 2026 стартував','16 збірних, 4 групи, плей-оф і фінал. Обери країну, вийди з групи й підніми трофей. Чемпіон отримує 60 🪙 і Живий кейс.'],['3','Оновлення карт','Нове світло на всіх картах','Тіні, відбите світло й небо запечені в Blender. Пісок підсвічує стіни, кути темніші, сонце сяє над обрієм.'],
  ['5','Донат','Золото і золоті кейси','Заробляй 🪙 за перемоги, вбивства і щоденну нагороду. Відкривай Золотий, Потужний, Перчатковий і Ніжовий кейси.'],
  ['1','Огляд скінів','Розглянь скін у руках агента','Натисни на будь-який скін в інвентарі: агент покаже зброю, а ти зможеш крутити модель пальцем.']];
- const nw=$('news');N.forEach(([im,sm,b,p])=>{const d=document.createElement('div');d.className='nw';d.innerHTML='<i></i><div><small></small><b></b><p></p></div>';d.querySelector('i').style.backgroundImage='url(maps/'+im+'.jpg?v=2)';d.querySelector('small').textContent=sm.toUpperCase();d.querySelector('b').textContent=b;d.querySelector('p').textContent=p;if(/Кубок/.test(sm)){d.classList.add('cupn');d.onclick=()=>{document.querySelector('#tabs [data-p=pPlay]').click();document.querySelector('#modeSel [data-g="5"]').click()}}nw.append(d)})}
-$('mapSel').addEventListener('click',()=>setTimeout(()=>{const ms=document.querySelector('#mapSel .sel');if(ms)$('mbg').style.backgroundImage='url(maps/'+ms.dataset.m+'.jpg?v=2)'},0));
+ const nw=$('news');N.forEach(([im,sm,b,p])=>{const d=document.createElement('div');d.className='nw';d.innerHTML='<i></i><div><small></small><b></b><p></p></div>';d.querySelector('i').style.backgroundImage='url(maps/'+im+'.jpg?v=3)';d.querySelector('small').textContent=sm.toUpperCase();d.querySelector('b').textContent=b;d.querySelector('p').textContent=p;if(/Кубок/.test(sm)){d.classList.add('cupn');d.onclick=()=>{document.querySelector('#tabs [data-p=pPlay]').click();document.querySelector('#modeSel [data-g="5"]').click()}}nw.append(d)})}
+$('mapSel').addEventListener('click',()=>setTimeout(()=>{const ms=document.querySelector('#mapSel .sel');if(ms)$('mbg').style.backgroundImage='url(maps/'+ms.dataset.m+'.jpg?v=3)'},0));
 const IV={r:null,s:new THREE.Scene(),c:new THREE.PerspectiveCamera(26,1,.1,30),g:new THREE.Group(),on:false,yaw:0,drag:null,t0:0};
 IV.s.add(new THREE.HemisphereLight(0xe4ecff,0x5a6272,1.7));{const a=new THREE.DirectionalLight(0xfff0dc,2.1);a.position.set(2,3,-3);IV.s.add(a);const b=new THREE.DirectionalLight(0x8ab4ff,.65);b.position.set(-3,2,3);IV.s.add(b)}IV.s.add(IV.g);
 {const el=document.createElement('div');el.id='insp';el.innerHTML='<canvas id="iview" width="900" height="900"></canvas><div class="ih"><b id="iname"></b><span id="icol"></span><div class="ibar" id="ibar"></div></div><div class="ihint">Крути модель пальцем</div><div class="ibtns"><button id="ieq">Екіпірувати</button><button id="icl">Закрити</button></div>';document.body.append(el);

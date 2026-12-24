@@ -91,7 +91,7 @@ def chair(seed=0):
     return g
 KIND=_k()
 def prop(M,k,x,z,ry=0.,y=None,s=1.,seed=0,col=None,cols=None,rx=0.,top=99.,t=None):
-    f,c,m=KIND[k];y=groundy(M,x,z,top,k in('tank','dish','antenna')) if y is None else y;key=(k,col,{'crate':3,'crate2':3,'crateS':3,'crateL':3,'stall':4,'fruit':6,'amph':12,'amphS':12}.get(k,12) and seed%12);A=mv(x,y,z,ry=R_(ry),s=s,rx=R_(rx));M.put(key,lambda:f(col,seed),A,t=t)
+    f,c,m=KIND[k];y=groundy(M,x,z,top,k in('tank','dish','antenna')) if y is None else y;key=(k,col,seed%{'crate':3,'crate2':3,'crateS':3,'crateL':3,'stall':4,'fruit':6,'amph':12,'amphS':12}.get(k.rstrip('*'),12));A=mv(x,y,z,ry=R_(ry),s=s,rx=R_(rx));M.put(key,lambda:f(col,seed),A,t=t)
     c=c if cols is None else cols
     if c=='box':
         V=M.lib[key].V;V=V[V[:,1]<1.9];lo,hi=np.percentile(V,.5,0),np.percentile(V,99.5,0);c=[((lo[0]+hi[0])/2,(lo[2]+hi[2])/2,(hi[0]-lo[0])/2,(hi[2]-lo[2])/2,0.,float(M.lib[key].V[:,1].max()))]

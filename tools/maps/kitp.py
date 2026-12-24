@@ -181,9 +181,9 @@ def railing(L=3.,h=1.05,seed=0,c=None,posts=1.5,kick=1):
     return g
 
 # ---------------------------------------------------------------- vehicles
-def twheel(R=.50,w=.28,seed=0,dual=0):
-    g=wheel(R,w,'c2c4c2',seed)
-    if dual: g.join(wheel(R,w,'8a8c8a',seed),mv(-w-.04,0,0))
+def twheel(R=.50,w=.28,seed=0,dual=0,rim='c2c4c2'):
+    g=wheel(R,w,rim,seed)
+    if dual: g.join(wheel(R,w,'8a8c8a' if rim=='c2c4c2' else rim,seed),mv(-w-.04,0,0))
     return g
 def tractor(c='b03a2a',seed=0):
     """lorry head, front at -z, wheels on the ground, 5.6 m"""

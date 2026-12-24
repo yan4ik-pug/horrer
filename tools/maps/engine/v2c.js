@@ -25,7 +25,7 @@ function v2ray(ox,oy,oz,dx,dy,dz,far,any,all){const m=V2.m,B=m.BX,S=m.S,st=++m.s
  if(all)return n;if(hit<0)return -1;v2n(m,hit,ha,RH);RH.m=B[hit*12+9];RH.b=hit;return best}
 function v2in(x,z,y){const m=V2.m,n=v2near(m,x,z,x,z),B=m.BX;for(let i=0;i<n;i++){const k=m.NL[i],o=k*12;if(!(B[o+10]&2)||y<=B[o+6]||y>=B[o+7])continue;const dx=x-B[o],dz=z-B[o+1];if(Math.abs(dx*B[o+4]-dz*B[o+5])>B[o+2]||Math.abs(dx*B[o+5]+dz*B[o+4])>B[o+3])continue;if(B[o+8]){const q=(k-m.nb)*3;if(y>=m.RQ[q]+m.RQ[q+1]*x+m.RQ[q+2]*z)continue}return true}return false}
 // what was hit, for sounds, dust and marks
-const V2SF=[['stone',.74,.63,.46],['wood',.46,.33,.2],['metal',.55,.55,.54],['stone',.8,.68,.48],['water',.8,.88,.9]].map(([k,r,g,b])=>({userData:{},v2s:{k,c:new THREE.Color(r,g,b)}}));
+const V2SF=[['stone',.74,.63,.46],['wood',.46,.33,.2],['metal',.55,.55,.54],['stone',.8,.68,.48],['water',.8,.88,.9],['stone',.93,.96,1]].map(([k,r,g,b])=>({userData:{},v2s:{k,c:new THREE.Color(r,g,b)}}));
 const v2sea=(o,d,far)=>{const s=V2.m.sea;if(s==null||d.y>=0)return -1;const t=(s-o.y)/d.y;return t>0&&t<far?t:-1};// how far the water is
 const WR={distance:0,point:new THREE.Vector3(),n:new THREE.Vector3(),object:null};
 function wallRay(o,d,far){if(V2.m){let t=v2ray(o.x,o.y,o.z,d.x,d.y,d.z,far);const w=v2sea(o,d,t<0?far:t);if(w>0){t=w;RH.x=RH.z=0;RH.y=1;RH.m=4}if(t<0)return null;WR.distance=t;WR.point.copy(o).addScaledVector(d,t);WR.n.set(RH.x,RH.y,RH.z);WR.object=V2SF[RH.m]||V2SF[0];return WR}
@@ -49,7 +49,8 @@ function v2prb(x,z,y){const m=V2.m,[A,C,L]=m.pn,N=A*C*L,fx=x-m.nx-.25,fz=z-m.nz-
  const T=V2LK[m.i].tu,E=v=>(v/w/255)**2*2*T[0],D=LOOK[mapI].sun[3]*.8;r=E(r);g=E(g);b=E(b);{const q=r*.3+g*.59+b*.11,e=m.ex*1.25;r=(q+(r-q)*T[3]+T[1]*.85)*e;g=(q+(g-q)*T[3]+T[1]*.95)*e;b=(q+(b-q)*T[3]+T[1]*1.1)*e}s=s/w/255;const G=r*.3+g*.59+b*.11;PRO[0]=s;PRO[1]=1;PRO[2]=G;PRO[3]=Math.min(1,(D*s+G)/(D+.4));PRO[4]=r;PRO[5]=g;PRO[6]=b;return PRO}
 // ---- a map becomes the one that is played
 const V2LK=[{fill:[.78,.88,1],sun:[1,.89,.72,1],sky:[.70,.80,1],gnd:[.80,.62,.42],amb:.62,gi:.64,top:0x3a78c0,mid:0x93bce0,hor:0xe3d8c2,cl:0xfffcf2,cs:0x93a3b8,sc:[1,.92,.74],ex:.42,tu:[2.5,.07,.88,.7],s3:[1.9,1.8,1.62],gm:.44},
- {fill:[.82,.90,1],sun:[1,.93,.82,1],sky:[.70,.80,1],gnd:[.62,.62,.62],amb:.62,gi:.64,top:0x2f6fb8,mid:0x86b4de,hor:0xd3e1ea,cl:0xffffff,cs:0x8f9fb2,sc:[1,.95,.85],ex:.42,tu:[2.5,.07,.90,.75],s3:[1.9,1.82,1.70],gm:.44,wc:[.020,.060,.066]}];
+ {fill:[.82,.90,1],sun:[1,.93,.82,1],sky:[.70,.80,1],gnd:[.62,.62,.62],amb:.62,gi:.64,top:0x2f6fb8,mid:0x86b4de,hor:0xd3e1ea,cl:0xffffff,cs:0x8f9fb2,sc:[1,.95,.85],ex:.42,tu:[2.5,.07,.90,.75],s3:[1.9,1.82,1.70],gm:.44,wc:[.020,.060,.066]},
+ {fill:[.80,.90,1.04],sun:[1,.92,.80,1],sky:[.66,.80,1.06],gnd:[.80,.86,.96],amb:.62,gi:.62,top:0x2a5f9e,mid:0x7fa9d2,hor:0xd3e0ee,cl:0xffffff,cs:0x93a3b8,sc:[1,.93,.80],ex:.42,tu:[2.2,.08,.90,.74],s3:[1.9,1.76,1.52],gm:.44}];
 const V2A=[];MAPS.forEach((m,i)=>{if(V2LK[i])V2A[i]=1});const v2on=i=>!!(GL2&&V2A[i]&&!V2.bad[i]);
 function v2clear(){freeMap();walls.forEach(w=>scene.remove(w));walls.length=0;boxes.length=0;mapObjs.forEach(o=>scene.remove(o));mapObjs.length=0;PRB.a=PRB.g=null;WBX=null}
 function v2off(){if(V2.m){v2free(V2.m);V2.m=null}V2.want=-1;V2M.visible=false;g.visible=true;cam.near=.05;cam.far=280;cam.updateProjectionMatrix();FOGN=42;FOGF=150;sun.position.set(30,50,10);SKYU.sd.value.set(30,50,10).normalize();if(V2.lk)for(const k in V2.lk)LOOK[k]=V2.lk[k]}

@@ -27,7 +27,7 @@ const FF=(()=>{let db=null,act=0;const Q=[],W=new Map(),
 // the same file as an address of a picture
 FU=(p,v,o)=>FF(p,v,o).then(b=>URL.createObjectURL(new Blob([b],{type:/webp$/.test(p)?'image/webp':'image/jpeg'})));
 {const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600&display=swap';document.head.append(l)}
-window.TH0={};[0,1,2,'gl',3,4,'ag',5].forEach(f=>{const im=TH0[f]=new Image(),u='th/'+f+'.webp',v=f==5?2:1;FU(u,v,{p:1}).then(a=>{im.src=a},()=>{im.src=u+'?v='+v})});
+window.TH0={};[0,1,2,'gl',3,4,'ag',5].forEach(f=>{const im=TH0[f]=new Image(),u='th/'+f+'.webp',v=f==5?3:1;FU(u,v,{p:1}).then(a=>{im.src=a},()=>{im.src=u+'?v='+v})});
 // the first screen: shows how much has come, starts the game, goes away when the menu is ready
 const BOOT=(()=>{const el=i=>document.getElementById(i),A=[__PACKS__],B={D:{},f:null,need:null,then:null,after:[],t0:performance.now()},
  AUTHOR='__AUTHOR__',sum=A.reduce((s,a)=>s+a,0),got=A.map(()=>0);let want=0,shown=0,txt='',pct=-1,on=1,left=A.length+1,run=0;

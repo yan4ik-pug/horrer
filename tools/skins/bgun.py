@@ -4,6 +4,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 TH={'usp':.11,'r870':.07,'plz':.085,'gdk':.09,'srn':.07,'obr':.08,'jlo':.10,'sps':.06,'srj':.075,'trn':.12,'isk':.14,'rys':.06}
 MN={'plz':.7,'gdk':.7,'srn':.7,'obr':.7,'jlo':.6,'trn':.6,'isk':.6,'srj':.8}
+BX_={'rys':(.38,.54,.030,.076,.0003),'gdk':(.30,.41,.045,.090,.0004)}
 def go(k,nf):
     lo_=None
     if k=='asn':
@@ -20,6 +21,8 @@ def go(k,nf):
     for c in cc:
         e=V[T[c]].reshape(-1,3);d=np.sort(np.ptp(e,axis=0))[::-1]
         if d[0]>TH.get(k,.05) or d[0]*d[1]>TH.get(k,.05)*.024: keep[c]=True
+        # small parts that carry something bigger (rings of a scope) stay as well
+        elif k in BX_ and d[0]*d[1]>BX_[k][4] and (lambda a_,b_:a_[0]>BX_[k][0] and b_[0]<BX_[k][1] and a_[1]>BX_[k][2] and b_[1]<BX_[k][3])(e.min(0)*L+mn,e.max(0)*L+mn): keep[c]=True
     # every loose part gets its own budget, so thin tubes and sights do not collapse
     L_=[c for c in cc if keep[c[0]]];tri=V[T];A=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)/2;wt=np.array([(A[c].sum())**.6 for c in L_]);wt/=wt.sum();VV=[];FF=[];o=0
     for c,w_ in zip(L_,wt):

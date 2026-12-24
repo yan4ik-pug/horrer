@@ -3,7 +3,9 @@ const ML={on:0},TI={on:0,T:0};
 const MLF=[
  [0,'Присядь перед пострілом: кулі летять купчастіше.'],
  [0,'Перша куля, коли стоїш на місці, летить майже точно в центр.'],
- [0,'У СТ і Т різні гвинтівки: у Т «Автомат», у СТ «Вихор», «Тиша» і «Бульдог».'],
+ [0,'Тільки СТ мають «Вихор», «Тишу», «Бульдог», «Сапсан», «Стриж», «Таран», «Іскру» і «Рись».'],
+ [0,'Тільки Т мають «Автомат», «Полоз», «Гадюку», «Сарану», «Обріз» і «Жало».'],
+ [0,'В «Обрізі» лише два набої, зате впритул він б\'є найсильніше.'],
  [0,'«Автомат» вбиває зблизька одним пострілом у голову навіть крізь шолом.'],
  [0,'СТ починає з тихим пістолетом, Т зі звичайним.'],
  [0,'Кусачки може купити тільки СТ.'],
@@ -44,10 +46,10 @@ function mlOpen(){if(ML.on)return;let e=$('ml');if(!e){e=document.createElement(
 function mlSay(t){UT('mlT',t)}
 function mlBar(p){ML.p=Math.max(ML.p,p);const n=Math.round(ML.p*100);if(n!==ML.pt){ML.pt=n;$('mlP').textContent=n+'%';$('mlB').style.transform='scaleX('+ML.p+')'}}
 function mlBack(){if(ML.on!==1)return;ML.on=0;clearInterval(ML.fi);$('ml').className='';if(touch&&document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-function mlTick(){if(ML.on!==1)return;const L=mlNeed(),a=L.filter(n=>AGF[n]&&AGF[n].m).length/L.length,m=v2on(mapI)&&!BM.m?v2prg():1,t=performance.now()-ML.t0;
- mlBar(Math.min(.8*m+.08*a,.3+t/2600));mlSay(FF.bad&&performance.now()-FF.bad<9000?'Немає інтернету. Пробую ще раз':m<1?'Завантажую карту':a<1?'Завантажую агентів':'Готую матч');
+function mlTick(){if(ML.on!==1)return;const L=mlNeed(),a=L.filter(n=>AGF[n]&&AGF[n].m).length/L.length,m=v2on(mapI)&&!BM.m?v2prg():1,t=performance.now()-ML.t0,g=GNP.ok||t>40000;
+ mlBar(Math.min(.76*m+.08*a+.02*GNP.n,.3+t/2600));mlSay(FF.bad&&performance.now()-FF.bad<9000?'Немає інтернету. Пробую ще раз':m<1?'Завантажую карту':a<1?'Завантажую агентів':!g?'Завантажую зброю':'Готую матч');
  // an agent that does not come must not stop the match: a plain body stands in for it
- if(m>=1&&(a>=1||t>45000&&L.some(n=>AGF[n]&&AGF[n].m))&&t>900){mlGo();return}setTimeout(mlTick,80)}
+ if(m>=1&&g&&(a>=1||t>45000&&L.some(n=>AGF[n]&&AGF[n].m))&&t>900){mlGo();return}setTimeout(mlTick,80)}
 // one heavy thing per frame, so that the bar moves on
 function mlGo(){ML.on=2;$('mlX').style.display='none';mlSay('Готую матч');const fr=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)}),
  Q=[()=>{$('menu').style.display='none';startMatch();state='play';resetRound();if(mode==2)freezeT=99;roundXP=0;roundKills=0;applyLayout();upd()},
@@ -76,7 +78,7 @@ function tiFind(ref){const C=spots.filter(q=>dst(q,ref)<26&&Math.abs((q.y||0)-(r
    d.set(-fx,.02,-fz).normalize();const h=wallRay(o.set(q.x-fx*1.6,y+1.7,q.z-fz*1.6),d,60),far=h?h.distance:60;if(far<1.2)continue;
    const w=Math.min(r,4)+Math.min(r2,2)+Math.min(side,1.5)+lit*3+(s.x*fx+s.z*fz)*lit*2.2+Math.min(far,24)*.13-dst(q,ref)*.09;if(w>bs){bs=w;B={x:q.x,y,z:q.z,a}}}}
  return B}
-const TIW=[[9,10,4,8],[2,3,4,0]];
+const TIW=[[9,20,4,19],[16,14,4,15]];
 function tiStart(half){const s=mySide(),ref=SPW?(defR?SPW.ct:SPW.t):{x:P.x,y:P.y,z:P.z},c=tiFind(ref);if(!c)return 0;
  const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,myRf(s),1);botPF(EMO.m);
  const L=[{m:EMO.m,g:EMO.g,n:ACC.n||'Ти',me:1}];bots.forEach(b=>{if(b.on&&b.team==0&&b.body&&L.length<5){const k=L.length-1;L.push({m:b,g:b.g,n:b.name,w:b.w,p:b.g.position.clone(),r:b.g.rotation.y});b.ti=1;tiGun(b,TIW[s][k%4]);botLODb(b,0)}else if(b.on)b.g.visible=false});
@@ -89,7 +91,7 @@ function tiStart(half){const s=mySide(),ref=SPW?(defR?SPW.ct:SPW.t):{x:P.x,y:P.y
  TI.cls=(s?'t':'ct')+' on';if(!ML.on)tiShow();return 1}
 function tiShow(){TI.T=0;last=performance.now();$('ti').className=TI.cls;sbPlay('intro',null,.42,TI.s?.92:1,.05)}
 // a rifle for the picture; the weapon of the round comes back afterwards
-function tiGun(m,i,me){const w=W[i],k=MKEY[w.m||w.t],a=m.arms;a.children.filter(c=>c.userData.bg).forEach(c=>a.remove(c));m.wt=w.m||w.t;botGun(a,a.userData.side,'n',k);if(me&&GLM[k]){const o=a.children[a.children.length-1].children[0];o.geometry=gG(k);o.material=glSkinMat(k,skinFor(i))}}
+function tiGun(m,i,me){if(!gunOk(i))i=myRf(ownS(i)<0?0:ownS(i));const w=W[i],k=MKEY[w.m||w.t],a=m.arms;a.children.filter(c=>c.userData.bg).forEach(c=>a.remove(c));m.wt=w.m||w.t;botGun(a,a.userData.side,'n',k);if(me&&GLM[k]){const o=a.children[a.children.length-1].children[0];o.geometry=gG(k);o.material=glSkinMat(k,skinFor(i))}}
 function tiLit(o){const U=o.m._pfU;if(!U)return;const r=probeRaw(o.g.position.x,o.g.position.z,o.g.position.y);if(!r)return;const h=hemi.color,am=hemi.intensity;U.value.set(Math.max(.55,r[4]/(h.r*am)),Math.max(.55,r[5]/(h.g*am)),Math.max(.55,r[6]/(h.b*am)),r[0])}
 function tiCam(dt){if(!ML.on)TI.T+=dt;const c=TI.c,t=TI.T,e=1-Math.pow(1-Math.min(1,t/4.8),2),fx=Math.sin(c.a),fz=Math.cos(c.a),sd=-1.15+1.75*e,r=4.95-.85*e,h=1.02+.26*e;
  cam.position.set(c.x+fx*r+fz*sd,c.y+h,c.z+fz*r-fx*sd);cam.lookAt(c.x+fz*sd*.25,c.y+1.12,c.z-fx*sd*.25);const fv=SCR.w>SCR.h?46:62;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}

@@ -45,7 +45,7 @@ sub('<title>Штурм: Пустеля</title>\n',f'''<title>Штурм: Пус�
 ''')
 open(O+'/index.html','w',encoding='utf8').write(s)
 json.dump({'name':'Штурм: Пустеля','short_name':'Штурм','description':DS,'lang':'uk','display':'fullscreen','display_override':['fullscreen','standalone'],'orientation':'landscape','background_color':'#07090c','theme_color':'#07090c','categories':['games'],'icons':[{'src':f'app/icon-{n}.png?v=1','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n,p in ((192,'any'),(512,'any'),(512,'maskable'))]},open(O+'/app.webmanifest','w',encoding='utf8'),ensure_ascii=False,indent=1)
-L={q:os.path.getsize(O+'/'+q) for q in sorted(want) if re.match(r'(d/\d\.json|th/|sk/|ag/|m/|t2/|sky/|tx/|lm/)',q)};json.dump(L,open(O+'/files.json','w'),separators=(',',':'))
+L={q:os.path.getsize(O+'/'+q) for q in sorted(want) if re.match(r'(d/\d+\.json|th/|sk/|ag/|m/|t2/|sky/|tx/|lm/)',q)};json.dump(L,open(O+'/files.json','w'),separators=(',',':'))
 # core of the page: everything it names itself
 core=['./','app.webmanifest','three.min.js?v=128']+[f'fonts/{f}-{k}.woff2' for f in ('rubik','russoone') for k in ('cyrillic','latin')]+sorted(set(re.findall(r'(?:app/icon-\d+\.png|d/\w+\.jpg|maps/\d\.jpg)\?v=\d+',s)))+['files.json']
 core+=[f'maps/{f}?v=1' for f in sorted(os.listdir(O+'/maps')) if f[0]=='w']

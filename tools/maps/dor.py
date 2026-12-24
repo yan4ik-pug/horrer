@@ -2,6 +2,7 @@
 import numpy as np,math,os
 from dorm import *
 from dorg import *
+from dorr import lfR,frR,ris
 import arch,fac
 from arch import Map,onw,lib2,lib_
 from fac import hole,solid_at,H_
@@ -57,7 +58,7 @@ def take(M,p,u,v,key,w,h,d,k):
         for c in R['rc']['cand']:
             e=np.array([c[0]-f[0],0,c[1]-f[2]])
             if abs(c[2]-v)<1 and -7<e@p.Nn<-1.5 and abs(e@p.R)<1.9 and reach(M,*c,1.): R['log'].append(('no door',key[0],tuple(np.round(f,1))));return True
-    O=M.pt(p,u,v);X,N=p.R,p.Nn;S=key[0]=='doorS';ri=key[3] if key[0]=='door' else 0.;two=bool(key[2]) if S else True;hd=h-ri;fr=.05;lh=hd-(fr if S else .06)-.012;W=w-2*fr;lw=W/2 if two else W;seed=H_(round(float(O[0]),1),round(float(O[2]),1),7);r=np.random.default_rng(seed)
+    O=M.pt(p,u,v);X,N=p.R,p.Nn;S=key[0]=='doorS';RR=key[0]=='doorR';wl_='plaster' if RR else key[6] if not S else None;ri=key[3] if key[0]=='door' else ris(w) if RR else 0.;two=bool(key[2]) if S else True;hd=h-ri;fr=.05;lh=hd-(fr if S else .06)-.012;W=w-2*fr;lw=W/2 if two else W;seed=H_(round(float(O[0]),1),round(float(O[2]),1),7);r=np.random.default_rng(seed)
     pt=k.get('pt',(W_1,W_1));inner=1.95 if S else 1.8;done=None
     for m,D in ((.24,inner),(.24,1.65),(.18,1.45),(.14,1.25)):
         if D<lw+.42: break
@@ -67,6 +68,7 @@ def take(M,p,u,v,key,w,h,d,k):
     front(-d,1.05)
     def frame():
         if S: M.put(('dfS',w,h,d,key[3]),lambda a,b_:frS(w,h,d,a,b_,key[3]),onw(p,u,v),lm=lm,pt=pt)
+        elif RR: M.put(('dfR',w,h,d),lambda a,b_:frR(w,h,d,a,b_),onw(p,u,v),lm=lm,pt=pt)
         else: se,sn,wl=key[4],key[5],key[6];M.put(('dfW',w,h,d,ri,se,sn,wl),lambda a,b_:frW(w,h,d,a,b_,ri,sn,wl,se),onw(p,u,v),lm=lm,pt=pt)
         M.inst[-1]['wm']=1
     kd=int(r.integers(3));zc=-d+(.030 if S else .045)
@@ -74,6 +76,7 @@ def take(M,p,u,v,key,w,h,d,k):
         a1=[]
         for q in ((1,0) if two else (1,)): 
             ast=1 if two and q else 0;kn=0 if two and S else kd
+            if RR: a1.append((('lfR',round(lw,3),round(lh,3),key[1]%3,ast),lambda a,b_,ast=ast:lfR(lw-.004,lh,a,b_,key[1]%3,ast)));continue
             a1.append((('lfS',round(lw,3),round(lh,3),kn,ast),(lambda a,b_,kn=kn,ast=ast:lfS(lw-.004,lh,a,b_,kn,ast))) if S else (('lfW',round(lw,3),round(lh,3),key[4]%3,ast),(lambda a,b_,ast=ast:lfW(lw-.004,lh,a,b_,key[4]%3,ast))))
         R['L'].append(dict(id=len(R['L']),O=O+N*zc,X=X,N=N,W=W,h=lh,lw=lw,two=two,leaf=a1,pt=pt,kind='S' if S else 'W',ai=ai,ao=ao,st=0,cl=cl))
     def small(m,D,ai,ao):
@@ -93,7 +96,7 @@ def take(M,p,u,v,key,w,h,d,k):
             if z.us[0]<=u2-w/2 and u2+w/2<=z.us[-1] and z.vs[0]-.01<=v and v+hd<=z.vs[-1]: q=(z,u2,dd)
         g=O-N*(th+.75)
         if q and M.free(q[0],q[1]-w/2-.15,q[1]+w/2+.15,max(v,q[0].vs[0]),v+hd+.2) and reach(M,g[0],g[2],v) and all(M.sol[cells_(M,wbox(O,X,N,-w/2-.1,w/2+.1,0,h+.1,-q[2]+.001,-.001))].all() for _ in (0,)) and M.sol[cells_(M,wbox(O,X,N,-w/2,w/2,-.1,0,-q[2]-.6,-q[2]))].all():
-            z,u2,dd=q;hh=h if S else hd;M.put(('dtun',w,hh,round(dd,3),key[3] if S else key[6],S),lambda a,b_:tun(w,hh,dd,d,a,b_,key[3] if S else key[6],S),onw(p,u,v),pt=pt);M.inst[-1]['wm']=1
+            z,u2,dd=q;hh=h if S else hd;M.put(('dtun',w,hh,round(dd,3),key[3] if S else wl_,S),lambda a,b_:tun(w,hh,dd,d,a,b_,key[3] if S else wl_,S),onw(p,u,v),pt=pt);M.inst[-1]['wm']=1
             if not S: frame()
             hole(M,p,u-w/2,u+w/2,v,v+h,d);z.holes.append((u2-w/2,u2+w/2,v,v+hh));z.det.append((u2-w/2-.1,u2+w/2+.1,v,v+hh+.1));R['box'].append((wbox(O,X,N,-w/2,w/2,0,hh,-dd,0),'door'));leaves(None,100.,100.);front(-dd-1.05,-dd);R['L'][-1]['th']=dd;R['log'].append(('through',key[0],round(dd,2),bool(z.s and z.s.bands)));z._bn=getattr(z,'_bn',[])+[(u2-w/2,u2+w/2)];return True
     # thin walls: a small closet or a cupboard whose door opens outwards; else there is no door at all, for all doors have to open
@@ -272,9 +275,12 @@ def finish(M,DOORS=None):
     for i,o in (DOORS or {}).items():
         q=M.arches[i];x0,z0,x1,z1=q['b'];y,h,ri=q['y'],q['h'],q['rise'];az=o.get('az');xc,zc=(x0+x1)/2,(z0+z1)/2
         if az is None: az=not solid_at(M,(xc,y+.6,z0-.03)) and not solid_at(M,(xc,y+.6,z1+.03))
-        w,th=(x1-x0,z1-z0) if az else (z1-z0,x1-x0);sd=o.get('side',1);N=np.array([0,0,1.]) if az else np.array([1.,0,0]);N=N*sd;X=np.cross(np.array([0,1.,0]),N);e=o.get('e',min(.24,th/2-.07) if th>.5 else 0.);O=np.array([xc,y,zc])+N*(th/2-e if th>.5 else 0.);S=o.get('k','S')=='S';b=.05;W=w-2*b;two=w>1.25;lw=W/2 if two else W;hd=h-ri;lh=hd-b-.012;c=hx(o.get('c','5a6a72'));vv=o.get('v',0);A=np.stack([X,np.array([0,1.,0]),N,O],1);kd='S' if S else 'W'
+        w,th=(x1-x0,z1-z0) if az else (z1-z0,x1-x0);sd=o.get('side',1);N=np.array([0,0,1.]) if az else np.array([1.,0,0]);N=N*sd;X=np.cross(np.array([0,1.,0]),N);e=o.get('e',min(.24,th/2-.07) if th>.5 else 0.);O=np.array([xc,y,zc])+N*(th/2-e if th>.5 else 0.);S=o.get('k','S')=='S';RR=o.get('k')=='R';b=.05;W=w-2*b;two=w>1.25;lw=W/2 if two else W;hd=h-ri;lh=hd-b-.012;c=hx(o.get('c','5a6a72'));vv=o.get('v',0);A=np.stack([X,np.array([0,1.,0]),N,O],1);kd='S' if S else 'W'
         M.put(('dfP',round(w,3),round(h,3),ri,kd),lambda a,b_:frP(w,h,a,ri,kd),A,pt=(c,W_1));a1=[]
-        for t in ((1,0) if two else (1,)): ast=1 if two and t else 0;a1.append((('lfS' if S else 'lfW',round(lw,3),round(lh,3),vv,ast),(lambda a,b_,ast=ast,lw=lw,lh=lh,vv=vv,f_=lfS if S else lfW:f_(lw-.004,lh,a,b_,vv,ast))))
+        for t in ((1,0) if two else (1,)):
+            ast=1 if two and t else 0
+            if RR: a1.append((('lfR',round(lw,3),round(lh,3),vv%3,ast),lambda a,b_,ast=ast,lw=lw,lh=lh,vv=vv:lfR(lw-.004,lh,a,b_,vv%3,ast)));continue
+            a1.append((('lfS' if S else 'lfW',round(lw,3),round(lh,3),vv,ast),(lambda a,b_,ast=ast,lw=lw,lh=lh,vv=vv,f_=lfS if S else lfW:f_(lw-.004,lh,a,b_,vv,ast))))
         if ri: M.col.append(dict(x=O[0],z=O[2],hx=w/2 if az else .05,hz=.05 if az else w/2,a=0.,y0=y+hd-.04,y1=y+h,m=1,f=3))
         R['L'].append(dict(id=len(R['L']),O=O,X=X,N=N,W=W,h=lh,lw=lw,two=two,leaf=a1,pt=(c,W_1),kind=kd,ai=100.,ao=100.,st=o.get('st',0),cl=None,ar=i))
     L=[]

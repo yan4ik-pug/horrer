@@ -199,6 +199,8 @@ def arches(s):
                 fr=k.get('fr',1);fr=fr[e] if isinstance(fr,(tuple,list)) else fr
                 if fr==1: s.put(('vous',w,hd,ri,pt,k.get('fl_','ashlar')),lambda:_vo(w,hd,ri,pt,k.get('fl_','ashlar')),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.4,u+w/2+.4,y,y+h+.45));_dp(s,p,u,w,y,h,.05)
                 elif fr==3: s.put(('fst',w,h),lambda:_fst(w,h),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.4))
+                elif fr==4: import dorr;s.put(('fcR',w,h,ri,pt,p._t4 if 0 else 1),lambda:dorr.faceR(w,h,ri,pt),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.35));p._pm=getattr(p,'_pm',[])+[(u-w/2-.28,u+w/2+.28)]
+                elif fr==5: import dorr;s.put(('fcR',w,h,ri,pt,0),lambda:dorr.faceR(w,h,ri,pt,0),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.25));p._pm=getattr(p,'_pm',[])+[(u-w/2-.28,u+w/2+.28)]
                 elif fr==2: s.put(('beam',w),lambda:_be(w),onw(p,u,y+h),lm=(p,u,y+h));p.det.append((u-w/2-.4,u+w/2+.4,y,y+h+.4))
                 else: p.det.append((u-w/2-.2,u+w/2+.2,y,y+h+.2))
                 break

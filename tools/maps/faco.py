@@ -3,6 +3,7 @@ from place import *
 from facp import add,_base,_foot,_flat,_A,edge
 from kitoa import *
 import place,fac
+from dorr import doorRc
 def _band(s,p,y,h=.42,k='band',l=None):
     """painted strip along the wall, only where it is free"""
     for i in range(len(p.us)-1):
@@ -14,6 +15,7 @@ def _band(s,p,y,h=.42,k='band',l=None):
             else:
                 q=chat(p,(u0+u1)/2,y+h/2);c=atl(k);f=w/4.;uv=np.array([(c[0,0]+(c[1,0]-c[0,0])*z[0],c[0,1]+(c[3,1]-c[0,1])*z[1]) for z in ((0,0),(min(f,1),0),(min(f,1),1),(0,1))]);P=[(u0,y),(u1,y),(u1,y+h),(u0,y+h)];s.g.add([s.pt(p,a_,b_,.02) for a_,b_ in P],np.tile(p.Nn,(4,1)),uv,[(0,1,2),(0,2,3)],'atl',W,c=q[4],q=[(a_-q[0],b_-q[2]) for a_,b_ in P])
             for v in (y,y+h): strip(s,p,u0,u1,v-.035,v+.035,0,.06,'plain',MAR,dep=False)
+DCOL=('6a4a30','2f6a70','5a3a28','3d6480','7a3a2a','47663f')
 def fac_riad(s,p):
     """house of the palace: tiled foot, round windows, wooden bays, carved band, teeth or green tiles on the top"""
     q=_base(s,p)
@@ -54,7 +56,7 @@ def fac_riad(s,p):
                 if yy is None: continue
                 pd,pw,pf=st.pdoor if st.pdoor is not None else .16,st.pwin0 if st.pwin0 is not None else .38,st.pf if st.pf is not None else .05
                 if q<pd and s.free(p,u-1.1,u+1.1,yy,yy+3.) and s.frontfree(p,u,yy,1.5):
-                    c=int(r.integers(3));dw,dh=((1.5,2.55),(1.7,2.8),(1.3,2.35))[c];wput(s,p,u,yy,('doorR',c),lambda:doorR(dw,dh,.24,c,('6a4a30','2f6a70','5a3a28')[c]),dw,dh,.24,);p.det.append((u-dw/2-.4,u+dw/2+.4,yy,yy+dh+.4))
+                    c=int(r.integers(3));dw,dh=((1.5,2.55),(1.7,2.8),(1.3,2.35))[c];e=int(r.integers(6));wput(s,p,u,yy,('doorR',c),lambda a,b_:doorRc(dw,dh,.24,a,b_,c),dw,dh,.24,pt=(hx(DCOL[e]),tuple(np.round(tm,3))));p.det.append((u-dw/2-.4,u+dw/2+.4,yy,yy+dh+.4))
                     if H-yy>3.6 and s.free(p,u-.9,u+.9,yy+dh+.35,yy+dh+.9) and r.random()<.5: wput(s,p,u,yy+dh+.42,('eave',dw+.9),lambda:eave(dw+.9,.7),lm=0);p.det.append((u-1.3,u+1.3,yy+dh+.3,yy+dh+1.))
                     elif s.free(p,u+dw/2+.45,u+dw/2+.75,yy+1.9,yy+2.7): wput(s,p,u+dw/2+.6,yy+2.35,('lantern',),lantern,lm=0,li=1)
                     continue

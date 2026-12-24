@@ -1,6 +1,6 @@
 // ===== big maps built of ready models: baked light, houses, floors and stairs =====
 // m/{i}.json holds walls, models, their copies, lists for drawing, ways, bodies and light for moving things; m/{i}l.jpg, m/{i}g.jpg the light; t2/ the surfaces
-const GL2=R.capabilities.isWebGL2&&'DecompressionStream' in window?R.getContext():null,V2={m:null,want:-1,lay:[],pg:0,bad:{},pr:null};
+const GL2=R.capabilities.isWebGL2&&'DecompressionStream' in window?R.getContext():null,V2={m:null,want:-1,lay:[],pg:0,bad:{},pr:null,by:{},im:{},z:1};
 const V2T={i1:Int8Array,u1:Uint8Array,i2:Int16Array,u2:Uint16Array,i4:Int32Array,u4:Uint32Array,f4:Float32Array};
 // depth of the relief of every surface in metres
 const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0,snow:.024,rock:.05,brickw:.014,atlb:.004};

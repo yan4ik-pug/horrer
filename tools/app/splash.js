@@ -1,0 +1,7 @@
+// pictures an iPhone shows while the app opens (the first screen without the bar): node bt/splash.js part parts
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const [,,PA='0',PN='1']=process.argv;const S=[[440,956,3],[402,874,3],[420,912,3],[430,932,3],[393,852,3],[428,926,3],[390,844,3],[375,812,3],[414,896,3],[414,896,2],[375,667,2],[414,736,3]];
+(async()=>{const b=await chromium.launch();const J=[];for(const [w,h,r] of S)for(const o of ['l','p'])J.push([w,h,r,o]);
+for(const [w,h,r,o] of J.filter((_,i)=>i%PN==PA)){const c=await b.newContext({viewport:o=='l'?{width:h,height:w}:{width:w,height:h},deviceScaleFactor:r});const p=await c.newPage();
+ await p.route('https://game.test/**',z=>{const u=new URL(z.request().url()).pathname;if(/\/(d\/\d|th\/)/.test(u))return;const f=/^\/testA\.html$/.test(u)||u.startsWith('/n/')?path.join(__dirname,'..',u):path.join('/home/user/horrer',u);z.fulfill({path:f}).catch(()=>z.abort())});
+ await p.goto('https://game.test/testA.html?boot',{waitUntil:'commit'});await p.addStyleTag({content:'#boot .bi,#boot .bj{animation:none!important;transition:none!important}#boot .bb{display:none!important}'});await p.waitForSelector('#bJ.on',{state:'attached'});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);
+ await p.screenshot({path:`/home/user/horrer/app/s_${w}x${h}_${r}${o}.jpg`,type:'jpeg',quality:74});await c.close()}await b.close()})()

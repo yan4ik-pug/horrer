@@ -1,0 +1,43 @@
+<div id="boot"><div class="bz"><div class="bi"></div><div class="bj" id="bJ"></div></div>
+ <div class="bt"><svg viewBox="60 -700 3816 712" aria-label="Штурм"><defs><linearGradient id="bG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffe2b4"/><stop offset="1" stop-color="#f0a448"/></linearGradient></defs><path fill="url(#bG)" d="__LOGO__"/></svg><div class="bs">ПУСТЕЛЯ</div><div class="ba" id="bA"></div></div>
+ <div class="bb"><p><span id="bT">Завантаження</span><b id="bP">0%</b></p><span class="bar"><i id="bB"></i></span></div>
+</div>
+<script>
+// files of the game: at most six at once, the needed ones first; they stay in the browser, so next time they are there at once
+const FF=(()=>{let db=null,act=0;const Q=[],W=new Map(),
+ op=new Promise(r=>{const t=setTimeout(r,900);try{const q=indexedDB.open('sht',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{db=q.result;db.onversionchange=()=>{db.close();db=null};db.onclose=()=>{db=null};clearTimeout(t);r()};q.onerror=q.onblocked=()=>r()}catch(e){r()}}),
+ tx=(m,f)=>new Promise(r=>{if(!db)return r();const t=setTimeout(()=>r(),2500),z=v=>{clearTimeout(t);r(v)};try{const q=f(db.transaction('f',m).objectStore('f'));q.onsuccess=()=>z(q.result);q.onerror=()=>z()}catch(e){z()}}),
+ next=()=>{while(act<6&&Q.length){let b=0;for(let i=1;i<Q.length;i++)if(Q[i].e.p<Q[b].e.p)b=i;const j=Q.splice(b,1)[0];act++;j.go().finally(()=>{act--;next()})}},
+ slot=(e,f)=>new Promise((ok,er)=>{Q.push({e,go:()=>f().then(ok,er)});next()}),
+ net=async(u,on)=>{const ac=window.AbortController?new AbortController():null;let w=0;const dog=()=>{clearTimeout(w);w=setTimeout(()=>ac&&ac.abort(),25000)};dog();try{const r=await fetch(u,ac?{signal:ac.signal}:{});if(!r.ok)throw Error(u+' '+r.status);if(!r.body||!r.body.getReader)return await r.arrayBuffer();
+  const rd=r.body.getReader(),L=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;dog();L.push(value);n+=value.length;on(n)}const o=new Uint8Array(n);let k=0;for(const a of L){o.set(a,k);k+=a.length}return o.buffer}finally{clearTimeout(w)}},
+ get=async(path,v,o,e)=>{await op;const h=await tx('readonly',s=>s.get(path));if(h&&h.v===v&&h.b&&h.b.byteLength)return h.b;
+  for(let n=0;;)try{const b=await slot(e,()=>net(path+'?v='+v+(n?'&r='+n:''),k=>{for(const f of e.on)f(k)}));if(!b.byteLength)throw Error(path+' empty');F.bad=0;tx('readwrite',s=>s.put({v,b},path));return b}catch(x){F.bad=performance.now();if(++n>=(o.n||40))throw x;for(const f of e.er)f(n);await new Promise(r=>setTimeout(r,Math.min(5000,400*n)))}},
+ F=(path,v,o={})=>{const k=path+'?'+v;let e=W.get(k);if(!e){e={p:o.p??5,on:[],er:[]};W.set(k,e);e.r=get(path,v,o,e).finally(()=>W.delete(k))}e.p=Math.min(e.p,o.p??5);if(o.on)e.on.push(o.on);if(o.bad)e.er.push(o.bad);return e.r};
+ F.del=p=>tx('readwrite',s=>s.delete(p));F.keys=()=>op.then(()=>tx('readonly',s=>s.getAllKeys())).then(k=>k||[]);F.ver=p=>op.then(()=>tx('readonly',s=>s.get(p))).then(h=>h&&h.b?h.v:null);F.bad=0;return F})(),
+// the same file as an address of a picture
+FU=(p,v,o)=>FF(p,v,o).then(b=>URL.createObjectURL(new Blob([b],{type:/webp$/.test(p)?'image/webp':'image/jpeg'})));
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600&display=swap';document.head.append(l)}
+window.TH0={};[0,1,2,'gl',3,4,'ag',5].forEach(f=>{const im=TH0[f]=new Image(),u='th/'+f+'.webp',v=f==5?2:1;FU(u,v,{p:1}).then(a=>{im.src=a},()=>{im.src=u+'?v='+v})});
+// the first screen: shows how much has come, starts the game, goes away when the menu is ready
+const BOOT=(()=>{const el=i=>document.getElementById(i),A=[__PACKS__],B={D:{},f:null,need:null,then:null,after:[],t0:performance.now()},
+ AUTHOR='__AUTHOR__',sum=A.reduce((s,a)=>s+a,0),got=A.map(()=>0);let want=0,shown=0,txt='',pct=-1,on=1,left=A.length+1,run=0;
+ if(AUTHOR){el('bA').innerHTML='<i>Автор гри: </i>';el('bA').append(AUTHOR)}
+ {const im=new Image();im.onload=()=>el('bJ').classList.add('on');im.src=matchMedia('(orientation:portrait)').matches?'d/kp.jpg?v=1':'d/k.jpg?v=1'}
+ B.say=t=>{if(t!==txt){txt=t;el('bT').textContent=t}};
+ const put=()=>{el('bB').style.transform='scaleX('+shown+')';const p=Math.round(shown*100);if(p!==pct){pct=p;el('bP').textContent=p+'%'}},
+ tick=()=>{if(!on)return;if(!run||run>1){shown+=(want-shown)*.14;if(want-shown<.002)shown=want;put()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+ B.fail=e=>{const d=document.createElement('div');d.className='be';d.innerHTML='<b>Гра не запустилась</b><button>Спробувати ще раз</button>';d.querySelector('button').onclick=()=>location.reload();el('boot').append(d);console.error(e)};
+ const go=()=>{if(!B.f||left||run)return;run=1;B.say('Готую гру');const b=el('bB');b.style.transition='transform 2.4s cubic-bezier(.1,.7,.3,1)';shown=want=.86;put();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{B.f(B.D)}catch(e){B.fail(e);throw e}B.D=null;run=2;b.style.transition='';B.say('Готую агентів');const t=performance.now(),w=setInterval(()=>{const n=B.need?B.need():1;want=.86+.14*n;const q=performance.now();if((n<1&&q-t<14000)||q-B.t0<1700)return;clearInterval(w);want=1;setTimeout(()=>{B.end=()=>{el('boot').classList.add('off');setTimeout(()=>{on=0;el('boot').remove();for(const f of B.after)f();B.after={push:f=>f()}},520)};B.then?B.then():B.end()},260)},90)}))};
+ B.ready=f=>{B.f=f;go()};
+ // progress that came along in the address or as a code: ?p=code
+ B.dec=async c=>{try{const k=c[0],a=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),t=k=='1'?await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():k=='0'?new TextDecoder().decode(a):'';
+  const cl=(v,d)=>typeof v=='number'||typeof v=='boolean'||v===null?v:typeof v=='string'?v.slice(0,200).replace(/[<>"'`&\\]/g,''):d>6?null:Array.isArray(v)?v.slice(0,3000).map(x=>cl(x,d+1)):typeof v=='object'?Object.fromEntries(Object.entries(v).slice(0,400).map(([q,x])=>[cl(q,9),cl(x,d+1)])):null,o=cl(JSON.parse(t),0);return o&&o.shturm&&Array.isArray(o.shturm.inv)?o:null}catch(e){return null}};
+ B.put=o=>{for(const k of ['shturm','shtCodes','shtCup'])if(o[k])localStorage.setItem(k,JSON.stringify(o[k]));else localStorage.removeItem(k)};
+ (async()=>{try{const u=new URLSearchParams(location.search).get('p');if(!u||localStorage.getItem('shtImp')===u)return;const o=await B.dec(u);if(!o)return;const h=new URLSearchParams(location.hash.slice(1)),n=(h.get('n')||'').slice(0,14),m=JSON.parse(localStorage.getItem('shturm')||'null');
+  if(m&&(m.xp>0||(m.inv||[]).length>1)){const f=q=>'скінів '+(q.inv||[]).length+', гроші $'+(+q.money||0)+', золото '+(+q.gold||0);const y=await new Promise(r=>{const d=document.createElement('div');d.className='be';d.innerHTML='<b>Є два збереження</b><span></span><span></span><p><button>Взяти нове</button><button class="alt">Лишити те, що тут</button></p>';d.children[1].textContent='Нове: '+f(o.shturm);d.children[2].textContent='Тут: '+f(m);d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{d.remove();r(!i)});el('boot').append(d)});localStorage.setItem('shtImp',u);if(!y)return}
+  B.put(o);localStorage.setItem('shtImp',u);B.imp=1;if(n&&!localStorage.getItem('shtAcc'))localStorage.setItem('shtAcc',JSON.stringify({n,a:Math.min(13,Math.max(0,h.get('a')|0)),id:(h.get('i')||'').replace(/\D/g,'').slice(0,8),p:'',t:Date.now()}))}catch(e){console.error(e)}})().finally(()=>{left--;go()});B.say('Завантажую зброю');
+ A.forEach((n,i)=>FF('d/'+(i+1)+'.json',1,{p:0,n:1e9,on:k=>{got[i]=Math.min(1,k/n)*n;want=.84*got.reduce((s,a)=>s+a,0)/sum},bad:k=>{if(k>1)B.say('Немає інтернету. Пробую ще раз')}}).then(b=>{const o=JSON.parse(new TextDecoder().decode(b));for(const k in o)B.D[k]=Object.assign(B.D[k]||{},o[k]);got[i]=n;want=.84*got.reduce((s,a)=>s+a,0)/sum;B.say('Завантажую зброю');if(!--left)go()}).catch(e=>B.fail(e)));
+ return B})();
+</script>

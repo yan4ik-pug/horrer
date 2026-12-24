@@ -492,6 +492,9 @@ body.tib #hud,body.tib #cross,body.tib #bBuy,body.tib #ctl,body.tib #msg,body.ti
 #cut{position:fixed;inset:0;z-index:240;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}#cut.on{opacity:1}
 /* the agent of each side */
 #agStage .agtag{flex-direction:row!important;align-items:center;gap:10px;left:12px!important}#agStage .agtag b{font-size:16px!important;letter-spacing:0!important;white-space:nowrap}#agsw{display:flex;gap:5px;pointer-events:auto}#agsw button{position:relative;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(9,13,19,.6);color:#cfd8e3;font:15px 'Russo One',sans-serif}#agsw button:after{content:"";position:absolute;inset:-6px -2px}#agsw button.sel{background:#6db4ff;border-color:#6db4ff;color:#0b1017}#agsw button+button.sel{background:#ff9d45;border-color:#ff9d45}
+/* mark of a side */
+.sd{display:inline-block;flex:none;font:12px/20px 'Russo One',sans-serif;min-width:26px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:5px;text-align:center;font-style:normal;color:#0b1017}.sd.s0{background:#6db4ff}.sd.s1{background:#ff9d45}
+.it{position:relative}.it .sd{position:absolute;left:5px;top:5px}#buyS{font-size:15px;line-height:30px;min-width:40px;height:30px;border-radius:7px}
 /*</boot.css>*/
 </style>
 </head>
@@ -553,7 +556,7 @@ const BOOT=(()=>{const el=i=>document.getElementById(i),A=[939251,799041,845562,
 <div id="dmg"></div><div id="flashW"></div><div id="hitdir"></div>
 <div id="fpsc" style="position:absolute;right:8px;bottom:6px;font:11px monospace;color:#9f9;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:6px;display:none;pointer-events:none;z-index:9"></div><div id="netst" style="position:absolute;left:50%;top:50px;transform:translateX(-50%);font:12px sans-serif;color:#9fd8ff;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;display:none;pointer-events:none"></div><div id="msg"></div>
 <div id="spec"></div>
-<div id="bBuy">КУПИТИ</div><div id="buyO"><div class="bh"><div class="stabs"><button data-c="gun" class="sel">Зброя</button><button data-c="pist">Пістолети</button><button data-c="gear">Спорядження</button></div><b id="buyT"></b><button class="bx" id="buyX">✕</button></div><div id="buyW"></div></div>
+<div id="bBuy">КУПИТИ</div><div id="buyO"><div class="bh"><i class="sd" id="buyS"></i><div class="stabs"><button data-c="gun" class="sel">Зброя</button><button data-c="pist">Пістолети</button><button data-c="gear">Спорядження</button></div><b id="buyT"></b><button class="bx" id="buyX">✕</button></div><div id="buyW"></div></div>
 <div id="ctl">
   <div id="stickZone"></div><div id="stick"><div id="knob"></div></div>
   <div class="btn" id="bFire">ВОГОНЬ</div><div class="btn" id="bFire2">●</div>
@@ -2104,28 +2107,34 @@ const EMI={img:.05,hotcold:.14,glow:.35,neon:.45,fire:.3,cosmos:.18,dark:.22,poi
 const PSBOX={boundingBox:new THREE.Box3(new THREE.Vector3(-.12,-.12,-.12),new THREE.Vector3(.12,.12,.12))};
 function skinMat(id){const sk=SK[id];if(sk.w!=3)return procMat(sk,PSBOX,null,0);const t=new THREE.CanvasTexture(skinCanvas(sk,FIN[sk.pt]?256:128,FIN[sk.pt]?128:64));t.userData.tmp=1;t.wrapS=t.wrapT=THREE.RepeatWrapping;const m=sk.w==4?pbr({map:t},.62,.02,false):new THREE.MeshLambertMaterial({map:t});if(FIN[sk.pt]){m.emissiveMap=t;m.emissive=new THREE.Color(1,1,1).multiplyScalar(EMI[sk.pt]||.12)}else if(EMI[sk.pt]||sk.r>=3)m.emissive=new THREE.Color(sk.c2).multiplyScalar(EMI[sk.pt]||.12);return m}
 function itemEl(sk,cls=''){const d=document.createElement('div');d.className='it '+cls;d.style.setProperty('--r',RAR[sk.r].c);d.append(thumb(sk));
- const t=document.createElement('div');t.textContent=sk.n;const s=document.createElement('small');s.textContent=(sk.w<2?W[sk.g].n:sk.w==3?SIDEN[AG[sk.ag].side]:SLOTN[sk.w])+' · '+RAR[sk.r].n;d.append(t,s);return d}
+ const t=document.createElement('div');t.textContent=sk.n;const s=document.createElement('small');s.textContent=(sk.w<2?W[sk.g].n:sk.w==3?SIDEN[AG[sk.ag].side]:SLOTN[sk.w])+' · '+RAR[sk.r].n;d.append(t,s);{const q=sk.w<2?ownS(sk.g):sk.w==3?AG[sk.ag].side:-1;if(q>=0){const i=document.createElement('i');i.className='sd s'+q;i.textContent=q?'Т':'СТ';d.append(i)}}return d}
 function rollSkin(cs){const pool=cs.pool.map(i=>SK[i]);if(cs.agents&&(Math.random()<cs.agents||!pool.some(s=>s.w!=3))){const a=pool.filter(s=>s.w==3),wt={1:40,2:35,3:18,4:7};let tot=a.reduce((q,s)=>q+wt[s.r],0),r=Math.random()*tot;for(const s of a){r-=wt[s.r];if(r<=0)return s}return a[0]}let r=Math.random()*100,acc=0,rar=0;const pr=RAR.map(x=>x.p);if(cs.boost){pr[0]=0;pr[1]=55;pr[2]=30;pr[3]=11;pr[4]=4}
  const nw=pool.filter(s=>s.w!=3);if(!nw.some(s=>s.r==0)){let t=nw.reduce((q,s)=>q+pr[s.r],0),x=Math.random()*t;for(const s of nw){x-=pr[s.r];if(x<=0)return s}return nw[0]}for(let i=0;i<5;i++)if(!nw.some(s=>s.r==i))pr[i]=0;const tot=pr.reduce((a,b)=>a+b,0)||1;r=Math.random()*tot;for(let i=0;i<5;i++){acc+=pr[i];if(r<acc){rar=i;break}}let c=[];
  for(let d=0;!c.length&&d<5;d++){c=nw.filter(s=>s.r==Math.max(0,rar-d));if(!c.length)c=nw.filter(s=>s.r==Math.min(4,rar+d))}return c.length?c[Math.random()*c.length|0]:pool[0]}
 const sellPrice=sk=>[80,250,700,2000,6000][sk.r]*(sk.w==2?2:sk.w>=3?3:1);
 
 // weapons
-const W=[{n:'Автомат',mag:30,res:90,rate:.1,dmg:28,spread:.012,auto:true,rl:2.2,t:'rifle',spd:1,zoom:45,price:2700,d:'Універсальна класика'},
+const W=[{n:'Автомат',mag:30,res:90,rate:.1,dmg:36,bd:31,spread:.012,auto:true,rl:2.2,t:'rifle',spd:1,zoom:45,price:2700,d:'Б\'є найсильніше, але сильно смикає'},
  {n:'Пістолет',mag:12,res:36,rate:.2,dmg:34,spread:.008,auto:false,rl:1.5,t:'pistol',spd:1.08,zoom:60},
  {n:'ПП «Оса»',mag:35,res:105,rate:.07,dmg:20,spread:.02,auto:true,rl:1.8,t:'smg',spd:1.08,zoom:60,price:1250,d:'Швидкострільний і легкий'},
  {n:'Дробовик «Молот»',mag:7,res:28,rate:.85,dmg:16,pel:9,spread:.1,auto:false,rl:2.8,t:'shotgun',spd:.97,zoom:60,price:1800,d:'Нищівний зблизька'},
  {n:'Снайперка «Сова»',mag:5,res:20,rate:1.3,dmg:115,spread:.002,hip:.09,auto:false,rl:3.4,t:'sniper',spd:.88,zoom:20,price:4750,d:'Один постріл — одне вбивство'},
  {n:'Ніж',t:'knife',rate:.45,dmg:55,spd:1.2,mag:0,res:0},
- {n:'Гвинтівка «Вихор»',mag:30,res:90,rate:.11,dmg:35,spread:.011,auto:true,rl:2.4,t:'rifle2',spd:.96,zoom:40,price:3100,d:'Б\'є сильніше, коліматор'},
+ {n:'Гвинтівка «Вихор»',mag:30,res:90,rate:.092,dmg:33,bd:31,spread:.01,auto:true,rl:2.4,t:'rifle2',spd:.96,zoom:40,price:3100,d:'Швидка і точна, коліматор'},
  {n:'Пістолет «Орел»',mag:7,res:35,rate:.32,dmg:58,spread:.01,auto:false,rl:2,t:'deagle',ps:1,spd:1.05,zoom:55,price:700,d:'Важкий, два влучання'},
- {n:'Гвинтівка «Тиша»',mag:20,res:60,rate:.1,dmg:30,spread:.009,auto:true,rl:2.3,t:'rifle',m:'rifle3',sil:1,spd:1,zoom:42,price:2900,d:'Глушник — боти не чують пострілів'},
+ {n:'Гвинтівка «Тиша»',mag:20,res:60,rate:.1,dmg:33,bd:31,spread:.009,auto:true,rl:2.3,t:'rifle',m:'rifle3',sil:1,spd:1,zoom:42,price:2900,d:'Глушник: боти чують тільки зблизька'},
  {n:'Автомат «Бульдог»',mag:30,res:90,rate:.095,dmg:30,spread:.011,auto:true,rl:2.6,t:'rifle2',m:'bull',spd:.98,zoom:32,price:3000,d:'Компактний булпап з прицілом'},
  {n:'ПП «Шершень»',mag:50,res:100,rate:.065,dmg:19,spread:.022,auto:true,rl:3.1,t:'smg',m:'pdw',spd:1.06,zoom:60,price:2350,d:'Магазин на 50 набоїв'},
  {n:'Снайперка «Яструб»',mag:20,res:40,rate:.28,dmg:80,spread:.003,hip:.08,auto:false,rl:3.6,t:'sniper',m:'asniper',spd:.84,zoom:24,price:5000,d:'Напівавтомат з оптикою'},
  {n:'Пістолет «Тихий»',mag:12,res:24,rate:.17,dmg:32,spread:.007,auto:false,rl:1.6,t:'pistol',m:'spistol',ps:1,sil:1,spd:1.08,zoom:60,price:300,d:'Безшумний, точний'},
  {n:'Дробовик «Грім»',mag:8,res:32,rate:.26,dmg:13,pel:7,spread:.11,auto:true,rl:3.2,t:'shotgun',m:'ashot',spd:.95,zoom:60,price:2600,d:'Автоматичний, магазин на 8'}];
 W[1].ps=1;
+// own weapons of the sides, as in the big shooters: rifles and the first pistol; the rest can be bought by both. 0 CT, 1 T
+const SGN=[{p:12,r:[6,8,9]},{p:1,r:[0]}],COMG=[[4],[2,10],[3,13]],pst=s=>SGN[s].p,ownS=i=>SGN.findIndex(q=>q.p==i||q.r.includes(i)),isPs=i=>!!(W[i]&&W[i].ps);
+// the rifle of a side: the one that has a skin on, else the first
+const myRf=s=>SGN[s].r.find(i=>eqW[i]!=null)??SGN[s].r[0];
+// nothing of the other side stays in the hands
+function sideGuns(){const o=i=>{const s=ownS(i);return s<0||s==SIDE};if(!o(sec))sec=pst(SIDE);if(isPs(prim)||!o(prim))prim=sec}
 const SPR={n:0,t:9,p:0,y:0};let prim=0,sec=1,slot=0,wi=0,ammo=[],reserve=[],reloadT=0,fireT=0,firing=false,scoped=false,recoil=0,firedOnce=false,nades=1,smk=0,fls=0,mol=0,ntype=0,kflip=0;const NT=['ОСК','ДИМ','СЛІП','ВОГ'];
 function nCount(t){return [nades,smk,fls,mol][t]}
 function cycleNade(){for(let k=1;k<=4;k++){const t=(ntype+k)%4;if(nCount(t)>0){ntype=t;break}}upd();snd(900,.04,.1)}
@@ -2614,7 +2623,7 @@ function buildModel(g,a,hq){const V=(x,y,z,p)=>{const q=new THREE.Group();q.posi
  const put=(e,x)=>{if(g.userData.tk!==tk)return;if(m.sub){g.remove(m.sub);m.sub=null}const s=new THREE.SkinnedMesh(e.g[0],hq?agHq(e):e.m),u=s.userData;u.l0=e.g[0];u.l1=e.g[1];u.l2=e.g[2];u.skm=1;g.add(s);const h=ar.map(r=>r.J),P=[[0,0,0],[0,1.5,0],[-.106,.9,0],[.106,.9,0],[-.106,.48,0],[.106,.48,0],[0,1.56,.012],...h.flatMap(J=>[J.S,J.E].map(v=>[v.x,v.y+1.5,v.z])),...h.map(J=>[J.W.x,J.W.y+1.5,J.W.z]),[-.125,.095,.005],[.125,.095,.005],[0,.9,0]];
   s.bind(new THREE.Skeleton(B,P.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]))),new THREE.Matrix4());if(x===1)m.sub=s;else m.sm=s};if(!agGet(a.f,put).m){const L=Object.values(AGF).filter(q=>q.m),o=L.find(q=>AG[q.n].side==a.side)||L[0];o&&put(o,1)}return m}
 // the agent of the menu carries the player's own weapon with its skin
-function menuGun(m){const w=W[prim],k=w&&MKEY[w.m||w.t],a=m.arms;if(!k||!GLM[k])return;a.children.filter(c=>c.userData.bg).forEach(c=>a.remove(c));m.wt=Object.keys(MKEY).find(t=>MKEY[t]==k);botGun(a,a.userData.side,'n',k);const o=a.children[a.children.length-1].children[0];o.geometry=gG(k);o.material=glSkinMat(k,skinFor(prim))}
+function menuGun(m,s=AG[SK[equip[3]].ag].side){const i=myRf(s),w=W[i],k=w&&MKEY[w.m||w.t],a=m.arms;if(!k||!GLM[k])return;a.children.filter(c=>c.userData.bg).forEach(c=>a.remove(c));m.wt=Object.keys(MKEY).find(t=>MKEY[t]==k);botGun(a,a.userData.side,'n',k);const o=a.children[a.children.length-1].children[0];o.geometry=gG(k);o.material=glSkinMat(k,skinFor(i))}
 // calm standing with a weapon, for the menu
 function agStand(m,t,cr=0,ins=0){emoReset(m);const br=Math.sin(t*1.6);m.body.position.y=br*.002;m.body.rotation.set(-.02+.010*br,-.26+.03*Math.sin(t*.5)+ins*.2,0);standLegs(m,cr);bend(m);m.arms.position.y=1.47+.004*br;m.arms.rotation.set(-.46+.015*br+.36*ins,.62-.5*ins,0,'YXZ');m.head.rotation.set(.05-ins*.22,.24+Math.sin(t*.6)*.22+ins*.25,0);holdN(m,m.wt)}
 const ANS=t=>Math.sin(Math.PI*Math.min(1,Math.max(0,t))),SSt=t=>t*t*(3-2*t),TAU=Math.PI*2;
@@ -2791,7 +2800,7 @@ const SW={x:0,y:0,bx:0,py:0,pp:0};let score=[0,0],kills=0,roundT=RT,state='menu'
 const keys={},mv={x:0,y:0};
 const ents=()=>[P,...bots.filter(b=>b.on)];
 const ep=e=>e.isP?e:e.g.position;
-function resetRound(){if(mode==1){const hf=MTW[gm]&&score[0]+score[1]>=MTW[gm]-1;SIDE=hf?1-MSD:MSD}applyTeams();smokeZ.length=0;clearFires();fxs.length=0;P.blind=0;bots.forEach(b=>{b.blind=0;b.nadeUsed=false;b.lastSeen=null;b.emo=null;b.yw=null;b.vx=b.vz=0;b.alert=0;b.bn=null;b.ow=0;if(b.dg)gunBack(b)});dclClear();freezeT=mode==2?0:12;lastN=-1;if(bomb){scene.remove(bomb.m);bomb=null}if(bombD){scene.remove(bombD.m);bombD=null}bombC=null;planting=false;plantT=0;atk=sites[Math.random()*2|0];const PS=MAPS[mapI].ps||{x:0,z:-34*MSC},ES=MAPS[mapI].es||{x:4*MSC,z:35*MSC};psp();P.pitch=0;P.hp=100;P.alive=true;roundT=RT;netSpawn();refill();reloadT=0;if(mode==2)nades=Math.max(nades,1);if(mode==1&&score[0]+score[1]==MTW[gm]-1&&MTW[gm])halfReset();slot=0;setW();
+function resetRound(){if(mode==1){const hf=MTW[gm]&&score[0]+score[1]>=MTW[gm]-1;SIDE=hf?1-MSD:MSD}applyTeams();smokeZ.length=0;clearFires();fxs.length=0;P.blind=0;bots.forEach(b=>{b.blind=0;b.nadeUsed=false;b.lastSeen=null;b.emo=null;b.yw=null;b.vx=b.vz=0;b.alert=0;b.bn=null;b.ow=0;if(b.dg)gunBack(b)});dclClear();freezeT=mode==2?0:12;lastN=-1;if(bomb){scene.remove(bomb.m);bomb=null}if(bombD){scene.remove(bombD.m);bombD=null}bombC=null;planting=false;plantT=0;atk=sites[Math.random()*2|0];const PS=MAPS[mapI].ps||{x:0,z:-34*MSC},ES=MAPS[mapI].es||{x:4*MSC,z:35*MSC};psp();P.pitch=0;P.hp=100;P.alive=true;roundT=RT;netSpawn();refill();reloadT=0;if(mode==2)nades=Math.max(nades,1);if(mode==1&&score[0]+score[1]==MTW[gm]-1&&MTW[gm])halfReset();if(mode==1)sideGuns();slot=0;setW();
  const d=DIFF[difficulty];let e=0,a=0;
  bots.forEach(b=>{if(b.remote)return;const on=!NET.want&&(b.team?e++<botCount:a++<allyCount);b.on=on;b.hp=b.team?d.hp:100;b.alive=on;b.fall=1;b.crv=b.crT=0;b.ammo=null;b.rl=0;b.g.visible=on;b.g.rotation.set(0,b.team&&!ES?0:b.team?Math.atan2(-ES.x,-ES.z)+Math.PI:Math.PI,0);
   const k=b.team?e-1:a-1;if(b.team&&ES)b.g.position.set(ES.x-6+(k%4)*3.5,0,ES.z+(k>>2)*2.5+Math.random());else b.g.position.set(b.team?-14+k*4:PS.x+(k%2?1:-1)*(2+Math.floor(k/2)*2.5),0,b.team?33+Math.random()*3:PS.z-1+Math.random());b.tgt=null;b.target=null;b.seeT=0;b.shotT=1+Math.random();b.spot=0;b.site=sites[k%2];b.carrier=false;b.plT=0;b.path=null;if(mode==2&&on&&spots.length){const far=spots.filter(q=>Math.hypot(q.x-P.x,q.z-P.z)>25&&!bots.some(o=>o!==b&&o.on&&Math.hypot(o.g.position.x-q.x,o.g.position.z-q.z)<3)),q=far[Math.random()*far.length|0]||spots[Math.random()*spots.length|0];b.g.position.set(q.x,q.y||0,q.z);b.g.rotation.set(0,Math.random()*6.28,0)}})
@@ -2827,7 +2836,7 @@ function kill(v,k,head,how){sbPlay('body',ep(v),v.isP?.5:.8,RJ(.08),v.isP?.25:.4
   else if(how=='ножем'){streak('НОЖЕМ!','принизливо');voice('Ножем!')}else if(head){streak('В ГОЛОВУ','');voice('В голову!')}else if(mode!=2&&bots.filter(b=>b.alive&&b.team==1).length==1)voice('Залишився один')}
  if(mode==2){setTimeout(()=>respawn(v),v.isP?2000:3000);return}
  if(!v.isP){v.w=null;v.armor=v.helm=false}if(k&&!k.isP&&k.team!==v.team)k.money=Math.min(16000,(k.money||0)+300);
- if(v.isP&&mode!=2){prim=sec=1;P.armor=0;P.helm=0;P.kit=0;scoped=false;if(bots.some(b=>b.alive&&b.team==0))say('Тебе вбито. Твої союзники продовжують бій',2200)}
+ if(v.isP&&mode!=2){prim=sec=pst(SIDE);P.armor=0;P.helm=0;P.kit=0;scoped=false;if(bots.some(b=>b.alive&&b.team==0))say('Тебе вбито. Твої союзники продовжують бій',2200)}
  checkEnd()}
 
 const ray=new THREE.Raycaster(),tmp=new THREE.Vector3(),dir=new THREE.Vector3(),V1=new THREE.Vector3(),V2=new THREE.Vector3();
@@ -2949,22 +2958,22 @@ function checkEnd(){if(state!=='play'||mode==2)return;const en=bots.filter(b=>b.
 // режими гри
 let gm=1,dmK=0,arI=0;const GMN=['Бій насмерть','Звичайний 5х5','2х2','Змагальний','Гонка озброєнь','Кубок світу 2026'],MTW=[0,13,13,13,0,7],DMT=30,ARL=[0,6,8,9,2,10,3,13,4,7,12,1,5];
 function applyGM(g){gm=g;mode=g==0||g==4?2:1;NET.want=0;$('netRow').style.display='none';botCount=g==2?2:g==0||g==4?7:5;allyCount=g==2?1:g==0||g==4?0:4;$('bcnt').style.display=$('acnt').style.display='none';score=[0,0];showSites();needNew=true;CUPON=g==5?1:0;difficulty=g==5?3:1;$('menu').classList.toggle('cupm',g==5);if(g!=5&&state!=='pause'&&/турнір|матч/i.test($('go').textContent)&&$('go').textContent!=='Новий матч')$('go').textContent='Грати';if(state==='pause')$('go').textContent=g==5?cupGo():'Новий матч';cupUI()}
-function needNewMatch(){if(mode==2){dmK=0;arI=0;if(gm==4)arGun();else{prim=0;sec=1;slot=0;setW()}}}
+function needNewMatch(){if(mode==2){dmK=0;arI=0;if(gm==4)arGun();else{prim=myRf(SIDE);sec=pst(SIDE);slot=0;setW()}}}
 let lsT=[0,0],buyZ=null,buyOpen=false;
-const bW=b=>b.w??(mode==2?0:1);
+const bSd=b=>b.team?1-SIDE:SIDE,bW=b=>b.w??(mode==2?SGN[(AG[b.agI]||AG[2]).side].r[0]:pst(bSd(b)));
 function nextRound(){if(state!=='end')return;if(mode==1&&MTW[gm]&&score[0]+score[1]==MTW[gm]-1){halfIntro();return}resetRound();roundXP=0;roundKills=0;state='play';$('spec').style.display='none';upd();if(canBuy())say('Час закупівлі: натисни КУПИТИ',2200)}
-function loadout0(){prim=sec=1;slot=0;P.armor=P.helm=P.kit=0;nades=smk=fls=mol=0;money=800}
+function loadout0(){prim=sec=pst(SIDE);slot=0;P.armor=P.helm=P.kit=0;nades=smk=fls=mol=0;money=800}
 function halfReset(){loadout0();bots.forEach(b=>{b.money=800;b.w=null;b.armor=b.helm=false});lsT=[0,0]}
 function startMatch(){MSD=SIDE=Math.random()<(startMatch.n?.3:.5)?MSD:1-MSD;startMatch.n=1;if(mode==1){score=[0,0];halfReset();[P,...bots].forEach(x=>{x.k=0;x.d=0})}needNewMatch()}
 function canBuy(){return mode==1&&state==='play'&&P.alive&&buyZ&&(freezeT>0||roundT>RT-15)&&Math.hypot(P.x-buyZ.x,P.z-buyZ.z)<14}
-function openBuy(on){if(on&&!canBuy())return;buyOpen=on;const o=$('buyO');if(on){$('buyW').append($('wshop'));const sel=o.querySelector('.stabs .sel');$('wshop').dataset.c=sel?sel.dataset.c:'gun';shop();o.style.display='flex';firing=false;mv.x=mv.y=0;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
+function openBuy(on){if(on&&!canBuy())return;buyOpen=on;const o=$('buyO');if(on){$('buyS').className='sd s'+SIDE;$('buyS').textContent=SIDE?'Т':'СТ';$('buyW').append($('wshop'));const sel=o.querySelector('.stabs .sel');$('wshop').dataset.c=sel?sel.dataset.c:'gun';shop();o.style.display='flex';firing=false;mv.x=mv.y=0;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
  else{o.style.display='none';$('pShop').append($('wshop'));$('wshop').dataset.c='mkt';if(!touch&&state==='play')R.domElement.requestPointerLock?.()}}
 function buyTick(){const c=canBuy(),b=$('bBuy');if(!b)return;SD('bBuy',c&&!buyOpen&&!scoped&&state==='play'?'block':'none');if(c){const t=Math.max(0,Math.ceil(freezeT>0?freezeT+15:roundT-(RT-15)));if(b._t!==t){b._t=t;b.innerHTML='$<br><small style="font-size:10px;font-weight:500">'+t+'</small>'};UT('buyT','$'+money+' · '+t+' с')}if(buyOpen&&!c)openBuy(false)}
-function botBuy(){if(mode!=1)return;const rn=score[0]+score[1],pistolR=rn==0||rn==MTW[gm]-1,last=Math.max(score[0],score[1])==MTW[gm]-1,RIF=[[0,2700],[8,2900],[9,3000],[6,3100]],SMG=[[2,1250],[10,2350],[3,1800],[13,2600]],PR=[300,300,200,400];
- [0,1].forEach(tm=>{const tb=bots.filter(b=>b.on&&b.team==tm);if(!tb.length)return;const avg=tb.reduce((a,b)=>a+(b.money||0),0)/tb.length,full=!pistolR&&(avg>=3700||last&&avg>=2200),eco=!full&&!pistolR&&avg<2300&&!last,att=TPLAN&&tm==TPLAN.team;let snip=tb.some(b=>b.w==4||b.w==11);
+function botBuy(){if(mode!=1)return;const rn=score[0]+score[1],pistolR=rn==0||rn==MTW[gm]-1,last=Math.max(score[0],score[1])==MTW[gm]-1,SMG=[[2,1250],[10,2350],[3,1800],[13,2600]],PR=[300,300,200,400];
+ [0,1].forEach(tm=>{const tb=bots.filter(b=>b.on&&b.team==tm);if(!tb.length)return;const RIF=SGN[tm?1-SIDE:SIDE].r.map(i=>[i,W[i].price]).sort((a,b)=>a[1]-b[1]),avg=tb.reduce((a,b)=>a+(b.money||0),0)/tb.length,full=!pistolR&&(avg>=3700||last&&avg>=2200),eco=!full&&!pistolR&&avg<2300&&!last,att=TPLAN&&tm==TPLAN.team;let snip=tb.some(b=>b.w==4||b.w==11);
   tb.forEach(b=>{let m=b.money||0;const buy=c=>m>=c?(m-=c,true):false,hasP=b.w!=null&&![1,7,12].includes(b.w);
-   if(pistolR){if(Math.random()<.5){if(buy(650))b.armor=true}else if(Math.random()<.6){if(buy(700))b.w=7}else if(buy(300))b.w=12}
-   else if(eco){if(b.w==null&&Math.random()<.3&&buy(300))b.w=12}
+   if(pistolR){if(Math.random()<.5){if(buy(650))b.armor=true}else if(Math.random()<.6&&buy(700))b.w=7}
+   else if(eco){if(b.w==null&&Math.random()<.2&&buy(700))b.w=7}
    else{if(!hasP){if(full){if(!snip&&m>=5800&&Math.random()<.4&&buy(4750)){b.w=4;snip=true}else{const r=RIF.filter(x=>x[1]<=m-1000),c=r[Math.random()*r.length|0]||RIF.find(x=>x[1]<=m);if(c&&buy(c[1]))b.w=c[0]}}else{const r=SMG.filter(x=>x[1]<=m-650),c=r[Math.random()*r.length|0]||SMG.find(x=>x[1]<=m);if(c&&buy(c[1]))b.w=c[0]}}
     if(!(b.armor&&b.helm)){if(buy(b.armor?350:1000))b.armor=b.helm=true;else if(!b.armor&&buy(650))b.armor=true}}
    const u=[],want=att?[1,2,3,2,0]:[3,2,0,1,2];if(!eco)for(const k of want){if(u.length>=(pistolR?1:4))break;if(m-PR[k]>=(full?0:150)&&buy(PR[k]))u.push(k)}
@@ -3168,7 +3177,7 @@ function botAI(b,dt){if(!b.alive||b.remote||b.emo)return;const d=difficulty==3&&
    b.crT=((!b.mvP||dist>=26)&&dist>12&&b.crouchy)?1:0}
   if(b.rl>0)b.rl-=dt;else if(b.seeT>((ally?ALSK:d).react*(1+dist/35)+(W[bW(b)].t=='sniper'?.5:0))&&!(b.thT>.3)&&Math.abs(b.ye||0)<.22){b.shotT-=dt;const bw=W[bW(b)],bs=BWS[bw.t]||BWS.rifle;if(b.ammo==null)b.ammo=bw.mag;if(b.shotT<=0){if(--b.ammo<=0){b.ammo=bw.mag;b.rl=bw.rl+.3;if(dst(p,P)<18){sbPlay('magOut',p,.55,1,.35,4,20);sbPlay('magIn',p,.6,1,bw.rl*.55,4,20);sbPlay('bolt',p,.5,1,bw.rl*.85,4,20)}}const au=bw.auto&&bw.t!='shotgun';b.kk=1;b.ow=(b.ow||0)+bs.r*(.75+Math.random()*.5);if(au&&(b.bn=(b.bn??3)-1)>0){b.shotT=bw.rate;b.ow-=bw.rate}else{b.shotT=Math.max(bw.rate,b.ow);b.ow=0;b.bn=au?2+(Math.random()*3|0):1}gunSnd(bw,p,ally?.55:1);
    const still=sp<.5?1:.45,chance=(ally?ALSK.acc*(sp<.5&&TPLAN&&TPLAN.team==1?ALSK.hold:1):d.acc)*bs.a*(bw.t=='sniper'?(sp<.5?1:.3):still)*Math.max(.06,1-dist/bs.f)*(t.isP?(bw.t=='sniper'?(dist<20?1:dist<55?.55-.4*(dist-20)/35:0):dist<12?1:dist<32?1-.92*(dist-12)/20:0):1)*(t.isP&&(BM.m?P.vy!=0:P.y>.1)?.8:1)*(t.isP?1-.3*P.cr:1-.3*t.crv)*Math.min(1,.55+b.seeT*.4),end=new THREE.Vector3(q.x,q.y+(t.isP?-.55*P.cr:-.45*t.crv)+1.4,q.z);
-   if(Math.random()<chance)hurt(t,bw.t=='sniper'?(t.isP&&dist>25?55+Math.random()*25:95+Math.random()*30):bw.t=='shotgun'?Math.max(8,110*(1-dist/20))*(.5+Math.random()*.5):bw.dmg*(.3+Math.random()*.35)*(t.isP&&dist>18?.7:1),b,Math.random()<(bw.t=='sniper'?.05:.12));else end.add(new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*2,(Math.random()-.5)*3));
+   if(Math.random()<chance)hurt(t,bw.t=='sniper'?(t.isP&&dist>25?55+Math.random()*25:95+Math.random()*30):bw.t=='shotgun'?Math.max(8,110*(1-dist/20))*(.5+Math.random()*.5):(bw.bd||bw.dmg)*(.3+Math.random()*.35)*(t.isP&&dist>18?.7:1),b,Math.random()<(bw.t=='sniper'?.05:.12));else end.add(new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*2,(Math.random()-.5)*3));
    botShotFx(b,p,end,t)}}}
  else{if(b.rl>0)b.rl-=dt;b.crT=b.rl>0?1:0;b.retr=null;const pl=ownPlan(b);let goal=null,spd=2.6,hold=false;
   const hp=holds(pl);if(b.lastSeen&&b.lastSeen.tm<(pl&&pl.go?3:7)&&!(b.carrier&&TPLAN&&TPLAN.go)&&!(hp&&dst(b.lastSeen,pl)>24)){goal=b.lastSeen;spd=b.lastSeen.snd?2.2:1.9;if(b.hp<hpMax*.4&&!b.cover){b.cover=findCover(b,b.lastSeen)||{x:p.x,y:p.y,z:p.z}}if(b.cover){goal=b.cover;hold=true}}
@@ -3296,17 +3305,17 @@ const SHS={};function shop(){$('wallet').textContent='$'+money;{const gt=$('gold
  {const a=AG[SK[equip[3]].ag];if(SHS.a!==a){SHS.a=a;$('agname').textContent=a.n;for(const b of $('agsw').children)b.classList.toggle('sel',+b.dataset.s==a.side)}}
  {const n=Object.values(freeC).reduce((x,y)=>x+y,0);if(SHS.f!==n){SHS.f=n;$('tabs').querySelector('[data-p=pCases]').innerHTML=n?`Кейси<b>${n}</b>`:'Кейси'}}
  const p=$('menu').style.display=='none'?'':$('menu').dataset.p;if(buyOpen||p=='pShop')shopGuns();if(p=='pCases')shopCases();if(p=='pInv')shopInv()}
-const gunSig=()=>(buyOpen?[1,money,prim,sec,P.armor>=100,P.helm,P.kit,nades,smk,fls,mol,...Object.values(eqW)]:inv).join();function shopGuns(){const ws=$('wshop'),sg='.'+gunSig();if(ws._s===sg)return;ws._s=sg;ws.innerHTML='';
+const gunSig=()=>(buyOpen?[1,SIDE,money,prim,sec,P.armor>=100,P.helm,P.kit,nades,smk,fls,mol,...Object.values(eqW)]:inv).join();function shopGuns(){const ws=$('wshop'),sg='.'+gunSig();if(ws._s===sg)return;ws._s=sg;ws.innerHTML='';
  if(!buyOpen){const seen=new Set(),L=[];inv.forEach(id=>{if(DEF.includes(id)||id==79||seen.has(id))return;seen.add(id);L.push(id)});
   shMore(ws,L,id=>{const sk=SK[id],n=inv.filter(x=>x==id).length;
    const c2=card((sk.w<2?W[sk.g].n+' | ':'')+sk.n,RAR[sk.r].n+(n>1?' · у тебе '+n:''),thumb(sk),'Продати $'+sellPrice(sk),false,false,()=>{const k=inv.lastIndexOf(id);if(k<0)return;const u=isEq(sk);inv.splice(k,1);if(u&&!inv.includes(id))unEq(sk);money+=sellPrice(sk);save();if(u)buildGun();const m=inv.filter(x=>x==id).length;if(m){c2.querySelector('small').textContent=RAR[sk.r].n+(m>1?' · у тебе '+m:'')}else c2.remove();ws._s='.'+gunSig();shop()});c2.dataset.c='mkt';c2.style.setProperty('--r',RAR[sk.r].c);c2.classList.add('mk');return c2});
   if(!L.length){const e=document.createElement('div');e.className='empty';e.dataset.c='mkt';e.textContent='Немає скінів на продаж. Відкрий кейс!';ws.append(e)}ws.dataset.c='mkt';return}
  const hd=t=>{const h=document.createElement('div');h.className='shead';h.textContent=t;ws.append(h)};
- [['Штурмові гвинтівки',[0,6,8,9]],['Снайперські гвинтівки',[4]],['Пістолети-кулемети',[2,10]],['Дробовики',[3,13]]].forEach(([nm,ids])=>{hd(nm);ids.forEach(i=>{const w=W[i],own=prim==i;ws.append(card(w.n,w.d,thumb(SK[skinFor(i)],w.m||w.t),own?'Обрано':(w.price?'Купити $'+w.price:'Взяти'),own||money<w.price,own,()=>{money-=w.price;prim=i;ammo[i]=w.mag;reserve[i]=w.res;slot=0;setW();save();shop()}))})});
- hd('Пістолети');[1,7,12].forEach(i=>{const w=W[i],own=sec==i,pr=w.price||0;ws.append(card(w.n,w.d||'Надійний запасний ствол',thumb(SK[skinFor(i)],w.m||w.t),own?'Обрано':(pr?'Купити $'+pr:'Взяти'),own||money<pr,own,()=>{money-=pr;const np=prim==sec;sec=i;if(np)prim=i;ammo[i]=W[i].mag;reserve[i]=W[i].res;setW();save();shop()}))});
+ [['Штурмові гвинтівки',SGN[SIDE].r],['Снайперські гвинтівки',COMG[0]],['Пістолети-кулемети',COMG[1]],['Дробовики',COMG[2]]].forEach(([nm,ids])=>{hd(nm);ids.forEach(i=>{const w=W[i],own=prim==i;ws.append(card(w.n,w.d,thumb(SK[skinFor(i)],w.m||w.t),own?'Обрано':(w.price?'Купити $'+w.price:'Взяти'),own||money<w.price,own,()=>{money-=w.price;prim=i;ammo[i]=w.mag;reserve[i]=w.res;slot=0;setW();save();shop()}))})});
+ hd('Пістолети');[pst(SIDE),7].forEach(i=>{const w=W[i],own=sec==i,pr=i==7?w.price:0;ws.append(card(w.n,w.d||'Надійний запасний ствол',thumb(SK[skinFor(i)],w.m||w.t),own?'Обрано':(pr?'Купити $'+pr:'Взяти'),own||money<pr,own,()=>{money-=pr;const np=prim==sec;sec=i;if(np)prim=i;ammo[i]=W[i].mag;reserve[i]=W[i].res;setW();save();shop()}))});
  hd('Спорядження і гранати');ws.append(card('Бронежилет','Поглинає половину шкоди в тіло',null,P.armor>=100?'Є':'Купити $650',P.armor>=100||money<650,P.armor>=100,()=>{money-=650;P.armor=100;save();shop()}));
  ws.append(card('Бронежилет і шолом','Ще й шолом: постріл у голову б\'є набагато слабше',null,P.helm&&P.armor>=100?'Є':'Купити $'+(P.armor>=100?350:1000),(P.helm&&P.armor>=100)||money<(P.armor>=100?350:1000),P.helm&&P.armor>=100,()=>{money-=P.armor>=100?350:1000;P.armor=100;P.helm=1;save();shop()}));
- ws.append(card('Кусачки','Розміновуєш заряд за 5 с замість 10. Потрібні в раундах захисту',null,P.kit?'Є':'Купити $400',P.kit||money<400,!!P.kit,()=>{money-=400;P.kit=1;save();shop()}));
+ if(!SIDE)ws.append(card('Кусачки','Розміновуєш заряд за 5 с замість 10',null,P.kit?'Є':'Купити $400',P.kit||money<400,!!P.kit,()=>{money-=400;P.kit=1;save();shop()}));
  ws.append(card('Граната','У тебе: '+nades+' з 2',null,nades>=2?'Максимум':'Купити $300',nades>=2||money<300,nades>=2,()=>{money-=300;nades++;save();shop()}));
  ws.append(card('Димова граната','Стіна диму на 15 с — вороги крізь неї не бачать. У тебе: '+smk,null,smk>=1?'Є':'Купити $300',smk>=1||money<300,smk>=1,()=>{money-=300;smk++;ntype=1;save();shop()}));
  ws.append(card('Сліпуча граната','Засліплює ворогів на 3 с. Не дивись на неї! У тебе: '+fls+' з 2',null,fls>=2?'Максимум':'Купити $200',fls>=2||money<200,fls>=2,()=>{money-=200;fls++;ntype=2;save();shop()}));
@@ -3344,7 +3353,7 @@ function openInsp(sk,isOn,act){if(sk.w==4&&!HM){setTimeout(()=>openInsp(sk,isOn,
  else if(sk.w<2&&MKEY[W[sk.g].m||W[sk.g].t]&&GLM[MKEY[W[sk.g].m||W[sk.g].t]]){const k=MKEY[W[sk.g].m||W[sk.g].t],mm=DEF.includes(sk.id)?glMatV(k):glSkinMat(k,sk.id),g=gG(k,mm);if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,sc=(sk.w==1?1.5:2.75)/(bb.max.x-bb.min.x),o=new THREE.Mesh(g,mm);o.scale.setScalar(sc);
   o.position.set(-(bb.min.x+bb.max.x)/2*sc,-(bb.min.y+bb.max.y)/2*sc,-(bb.min.z+bb.max.z)/2*sc);const G=new THREE.Group(),G2=new THREE.Group();G2.add(o);G2.rotation.y=FLIPK[k]?Math.PI:0;G.add(G2);G.position.set(0,.98,0);G.scale.setScalar(IK);IV.g.add(G);IV.gunI=G}
  else if(sk.w==4){const G=new THREE.Group(),P=glovePair(sk);P.scale.setScalar(6.8);P.rotation.y=Math.PI;G.add(P);G.position.set(0,.98,0);G.scale.setScalar(IK>1?1:.9);IV.g.add(G);IV.glv=G}
- else{const a=AG[sk.w==3?sk.ag:SK[equip[3]].ag],h=new THREE.Group();IV.g.add(h);const m=buildModel(h,a,1);IV.m=m;h.scale.setScalar(1.45);h.position.y=-.36;menuGun(m);agStand(m,0);h.traverse(o=>{if(o.material===HBM)o.visible=false})}
+ else{const a=AG[sk.w==3?sk.ag:SK[equip[3]].ag],h=new THREE.Group();IV.g.add(h);const m=buildModel(h,a,1);IV.m=m;h.scale.setScalar(1.45);h.position.y=-.36;menuGun(m,a.side);agStand(m,0);h.traverse(o=>{if(o.material===HBM)o.visible=false})}
  IV.c.position.set(0,1.05,-6.6);IV.c.lookAt(0,.98,0);
  const cs=CASES.find(c=>c.pool.includes(sk.id));$('iname').textContent=(sk.w<2?W[sk.g].n+' | ':'')+sk.n;$('icol').textContent=(sk.w==3?'Агент · '+SIDEN[AG[sk.ag].side]:cs?'Колекція «'+cs.n.replace(/^Кейс\s*/,'').replace(/[«»]/g,'')+'»':(sk.w<2?'Стандартний':SLOTN[sk.w]))+' · '+RAR[sk.r].n;$('ibar').style.background='linear-gradient(90deg,transparent,'+RAR[sk.r].c+' 15%,'+RAR[sk.r].c+' 85%,transparent)';
  const upd=()=>{const on=isOn();$('ieq').textContent=on?(sk.w<2?'Зняти':'Екіпіровано'):'Екіпірувати';$('ieq').disabled=on&&sk.w>=2};upd();$('ieq').onclick=()=>{act();upd()};
@@ -3517,6 +3526,10 @@ const ML={on:0},TI={on:0,T:0};
 const MLF=[
  [0,'Присядь перед пострілом: кулі летять купчастіше.'],
  [0,'Перша куля, коли стоїш на місці, летить майже точно в центр.'],
+ [0,'У СТ і Т різні гвинтівки: у Т «Автомат», у СТ «Вихор», «Тиша» і «Бульдог».'],
+ [0,'«Автомат» вбиває зблизька одним пострілом у голову навіть крізь шолом.'],
+ [0,'СТ починає з тихим пістолетом, Т зі звичайним.'],
+ [0,'Кусачки може купити тільки СТ.'],
  [0,'Кусачки знешкоджують заряд за 5 секунд. Без них треба 10.'],
  [0,'Після закладення заряд вибухає через 40 секунд.'],
  [0,'Дим стоїть 15 секунд. Вороги крізь нього не бачать.'],
@@ -3550,7 +3563,7 @@ function mlOpen(){if(ML.on)return;let e=$('ml');if(!e){e=document.createElement(
  const i=e.querySelector('.mi');i.style.backgroundImage='url(maps/w'+mapI+'.jpg?v=1),url(data:image/jpeg;base64,'+MBG[mapI]+')';
  $('mlG').textContent=GMN[gm]+(gm==5&&CUP&&cupOpp()!=null?': '+CTM[CUP.t][0]+' проти '+CTM[cupOpp()][0]:'');$('mlN').textContent=MAPS[mapI].n;$('mlX').style.display='';
  MLB=[];mlFact();clearInterval(ML.fi);ML.fi=setInterval(mlFact,4600);
- Object.assign(ML,{on:1,p:0,pt:-1,t0:performance.now(),q:null,n:0});mlNeed().forEach(n=>agGet(n));for(const i of [0,6])glSkinMat(MKEY[W[i].m||W[i].t],skinFor(i));e.className='on';mlSay('Завантажую карту');mlTick()}
+ Object.assign(ML,{on:1,p:0,pt:-1,t0:performance.now(),q:null,n:0});mlNeed().forEach(n=>agGet(n));for(const i of [myRf(0),myRf(1),pst(0),pst(1)])glSkinMat(MKEY[W[i].m||W[i].t],skinFor(i));e.className='on';mlSay('Завантажую карту');mlTick()}
 function mlSay(t){UT('mlT',t)}
 function mlBar(p){ML.p=Math.max(ML.p,p);const n=Math.round(ML.p*100);if(n!==ML.pt){ML.pt=n;$('mlP').textContent=n+'%';$('mlB').style.transform='scaleX('+ML.p+')'}}
 function mlBack(){if(ML.on!==1)return;ML.on=0;clearInterval(ML.fi);$('ml').className='';if(touch&&document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
@@ -3586,10 +3599,10 @@ function tiFind(ref){const C=spots.filter(q=>dst(q,ref)<26&&Math.abs((q.y||0)-(r
    d.set(-fx,.02,-fz).normalize();const h=wallRay(o.set(q.x-fx*1.6,y+1.7,q.z-fz*1.6),d,60),far=h?h.distance:60;if(far<1.2)continue;
    const w=Math.min(r,4)+Math.min(r2,2)+Math.min(side,1.5)+lit*3+(s.x*fx+s.z*fz)*lit*2.2+Math.min(far,24)*.13-dst(q,ref)*.09;if(w>bs){bs=w;B={x:q.x,y,z:q.z,a}}}}
  return B}
-const TIW=[[6,[9,10,4,8]],[0,[2,3,4,0]]];
+const TIW=[[9,10,4,8],[2,3,4,0]];
 function tiStart(half){const s=mySide(),ref=SPW?(defR?SPW.ct:SPW.t):{x:P.x,y:P.y,z:P.z},c=tiFind(ref);if(!c)return 0;
- if(EMO.on)emoStop();const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,TIW[s][0],1);botPF(EMO.m);
- const L=[{m:EMO.m,g:EMO.g,n:ACC.n||'Ти',me:1}];bots.forEach(b=>{if(b.on&&b.team==0&&b.body&&L.length<5){const k=L.length-1;L.push({m:b,g:b.g,n:b.name,w:b.w,p:b.g.position.clone(),r:b.g.rotation.y});b.ti=1;tiGun(b,TIW[s][1][k%4]);botLODb(b,0)}else if(b.on)b.g.visible=false});
+ if(EMO.on)emoStop();const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,myRf(s),1);botPF(EMO.m);
+ const L=[{m:EMO.m,g:EMO.g,n:ACC.n||'Ти',me:1}];bots.forEach(b=>{if(b.on&&b.team==0&&b.body&&L.length<5){const k=L.length-1;L.push({m:b,g:b.g,n:b.name,w:b.w,p:b.g.position.clone(),r:b.g.rotation.y});b.ti=1;tiGun(b,TIW[s][k%4]);botLODb(b,0)}else if(b.on)b.g.visible=false});
  const fx=Math.sin(c.a),fz=Math.cos(c.a),rx=fz,rz=-fx,ord=L.length==2?[.5,-.5]:[0,-1,1,-2,2];L.forEach((o,i)=>{const k=ord[i],x=c.x+rx*k*1.06-fx*Math.abs(k)*.52,z=c.z+rz*k*1.06-fz*Math.abs(k)*.52,y=BM.m?floorAt(x,z,c.y+.5):0;o.g.position.set(x,y,z);o.g.rotation.set(0,c.a+Math.PI-k*.13,0);o.k=k;o.ph=i*1.7;tiLit(o)});
  Object.assign(TI,{on:1,T:0,c,L,s,half});document.body.classList.add('tib');
  let e=$('ti');if(!e){e=document.createElement('div');e.id='ti';document.body.append(e);e.addEventListener('click',()=>{if(TI.on&&!ML.on&&TI.T>.7)tiEnd()})}
@@ -3631,7 +3644,7 @@ let freezeT=0,lastN=-1,stepT=0;
 const PV={r:null,s:new THREE.Scene(),c:new THREE.PerspectiveCamera(30,480/640,.1,20),g:new THREE.Group(),cur:-1};
 PV.s.add(new THREE.HemisphereLight(0xffffff,0x7a8090,1.7));{const dl=new THREE.DirectionalLight(0xfff4e8,1.9);dl.position.set(2,3,-3);PV.s.add(dl);const rl=new THREE.DirectionalLight(0x9cc4ff,.7);rl.position.set(-3,2.5,3);PV.s.add(rl)}PV.s.add(PV.g);PV.c.position.set(0,1.15,-4.4);PV.c.lookAt(0,1.0,0);
 function preview(){if(IV.on)inspTick();const mp=$('menu').dataset.p;if((mp!='pInv'&&mp!='pHome')||$('menu').style.display=='none')return;if(!PV.r){try{PV.r=new THREE.WebGLRenderer({canvas:$('agview'),alpha:true,antialias:true});PV.r.setPixelRatio(1);PV.r.setSize(480,640,false)}catch(e){return}}
- const ai=SK[equip[3]].ag;if(PV.cur!==ai){PV.g.clear();PV.m=buildModel(PV.g,AG[ai],1);PV.cur=ai;PV.gk=null}{const q=prim+'|'+skinFor(prim);if(PV.gk!==q){PV.gk=q;menuGun(PV.m)}}
+ const ai=SK[equip[3]].ag;if(PV.cur!==ai){PV.g.clear();PV.m=buildModel(PV.g,AG[ai],1);PV.cur=ai;PV.gk=null}{const i=myRf(AG[ai].side),q=i+'|'+skinFor(i);if(PV.gk!==q){PV.gk=q;menuGun(PV.m)}}
  const t=performance.now()/1000,cy=t%10,m=PV.m;if(PV.emo&&performance.now()-PV.emo.t0<5000){const T=(performance.now()-PV.emo.t0)/1000;PV.g.rotation.y=0;const r=emoApply(m,PV.emo.i,T);if(r)PV.g.rotation.y=T*r;wuStudio();PV.r.render(PV.s,PV.c);return}if(PV.emo){PV.emo=null;emoReset(m)}PV.g.rotation.y=Math.sin(t*.45)*.7;let cr=0,ins=0,wv=0;
  if(cy>3&&cy<5.5)ins=Math.sin((cy-3)/2.5*Math.PI);if(cy>6.5&&cy<8.5)cr=Math.sin((cy-6.5)/2*Math.PI);
  agStand(m,t,cr,ins);

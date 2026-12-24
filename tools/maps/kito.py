@@ -71,15 +71,15 @@ def gatef(w=3.6,h=4.2,seed=0,H=5.6,lob=9,b=.9):
     n=int(x*2/.42)
     for i in range(n+1): q=-x+2*x*i/n;g.box(q-.05,q+.05,H-.14,H+.02,0,.62,'wood',WDD,skip='k')
     g.join(eave(2*x+.3,.85,seed),mv(0,H+.02,0));return g
-def eave(L=3.,d=.85,seed=0,t=W):
+def eave(L=3.,d=.85,seed=0,t=W,h=.46,ends=1):
     """row of green tiles on boards, comes out of the wall; y=0 at the outer lower edge"""
-    g=G();h=.46;a=math.atan2(h,d);n=max(2,int(L/.30));s=np.hypot(h,d)
+    g=G();n=max(2,int(L/.30));s=np.hypot(h,d)
     g.quad((-L/2,0,d),(L/2,0,d),(L/2,h,0),(-L/2,h,0),'roofg',t,uv=[(-L/2,0),(L/2,0),(L/2,s),(-L/2,s)]);g.quad((L/2,-.05,d),(-L/2,-.05,d),(-L/2,h-.10,0),(L/2,h-.10,0),'wood',WDD*1.1)
     # round ends of the tiles
     p=2.6/12;k0=math.ceil((-L/2)/p-.5);k=k0
     while (k+.5)*p<L/2-.02:
         x=(k+.5)*p;q=np.linspace(0,np.pi,5);r=.072;P=[(x-math.cos(v)*r,math.sin(v)*r-.01) for v in q]
-        for i in range(4): g.quad((*P[i],d+.03),(*P[i+1],d+.03),(P[i+1][0],P[i+1][1]+.09,d-.16),(P[i][0],P[i][1]+.09,d-.16),'plain',TUR*np.array([.75,1.05,.82]))
+        for i in range(4): g.quad((*P[i],d+.03),(*P[i+1],d+.03),(P[i+1][0],P[i+1][1]+.19*h/d,d-.16),(P[i][0],P[i][1]+.19*h/d,d-.16),'plain',TUR*np.array([.75,1.05,.82]))
         g.add([(*P[0],d+.03),(*P[1],d+.03),(*P[2],d+.03),(*P[3],d+.03),(*P[4],d+.03)],np.tile((0,0,1.),(5,1)),[(v[0],v[1]) for v in P],[(0,2,1),(0,3,2),(0,4,3)],'plain',TUR*.42);k+=1
     g.box(-L/2,L/2,-.07,.0,d-.05,d+.0,'wood',WDD,skip='');
     for s_ in (-1,1): g.quad(*([(s_*L/2,-.05,d),(s_*L/2,0,d),(s_*L/2,h,0),(s_*L/2,h-.10,0)]),'wood',WDD,n=(s_,0,0))

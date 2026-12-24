@@ -175,6 +175,7 @@ def arches(s):
     for q in s.arches:
         x0,z0,x1,z1=q['b'];y,h,ri=q['y'],q['h'],q['rise'];xc,zc=(x0+x1)/2,(z0+z1)/2;k=q['k'];inair=lambda P:not solid_at(s,P);az=inair((xc,y+.6,z0-.03)) and inair((xc,y+.6,z1+.03)) if 'ax' not in k else k['ax']=='z'
         w,th=(x1-x0,z1-z0) if az else (z1-z0,x1-x0);E=[(2,-1,z0),(2,1,z1)] if az else [(0,-1,x0),(0,1,x1)];pt=k.get('pt',.25);hd=h-ri;sp0=None
+        if k.get('hs'): _hs(s,q,E,w,th,xc,zc,y,h,k,az);continue
         for e,(ax,sg,at) in enumerate(E):
             for p in s.panels:
                 if p.kind!='w' or p.ax!=ax or p.sg!=sg or abs(p.at-at)>.01: continue
@@ -190,6 +191,20 @@ def arches(s):
                 break
         if ri:
             sp=sp0 or s.specs[0];g=G();n=12;xx,yy=arcpts(w,hd,ri,n,pt);m=max(2,int(th/1.0)+1);Z=np.linspace(-th/2,th/2,m);P=np.array([[(a,b,z) for a,b in zip(xx,yy)] for z in Z]);l=k.get('il',sp.l);g.sheet(P,l,k.get('it',sp.t));M_=mv(xc,y,zc,ry=0 if az else math.pi/2);s.put(('intr',round(xc,2),round(zc,2),y),lambda:g,M_)
+def _hs(s,q,E,w,th,xc,zc,y,h,k,az):
+    """horseshoe arch of a passage: corners, ring, frame, columns"""
+    import kitoa as K
+    lob=k.get('lob',0);sp0=None;rich=k.get('rich',0);rich=rich if isinstance(rich,(tuple,list)) else (rich,rich);sd=int(k.get('sd',0));b=.17 if w<2.6 else .26 if w<3.6 else .34
+    for e,(ax,sg,at) in enumerate(E):
+        for p in s.panels:
+            if p.kind!='w' or p.ax!=ax or p.sg!=sg or abs(p.at-at)>.01: continue
+            u=(np.array([xc,0,zc])-p.O)@p.R
+            if not(p.us[0]-.01<=u-w/2 and u+w/2<=p.us[-1]+.01 and p.vs[0]-.01<=y+h and p.vs[-1]>=y+h-.01): continue
+            sp=p.s;sp0=sp;R_=rich[e];s.put(('hspan',w,h,lob,sp.l),lambda a,b:K.hspn(w,h,sp.l,a,lob),onw(p,u,y),lm=(p,u,y),pt=(sp.t,W));s.put(('hfrm',w,h,R_,lob,sd%2),lambda:K.hsfrm(w,h,R_,lob,sd),onw(p,u,y),lm=(p,u,y));x=w/2+b+(.42 if R_ else .06);p.det.append((u-x,u+x,y,y+h+b+(.45 if R_ else .08)));_dp(s,p,u,w,y,h,.05);break
+    if sp0 is None: sp0=s.specs[0]
+    l,t=k.get('il',sp0.l),k.get('it',sp0.t);col=k.get('col',1 if w>=2.6 else 0);M_=mv(xc,y,zc,ry=0 if az else math.pi/2);s.put(('hjmb',w,h,round(th,2),l,lob,col,tuple(np.round(np.asarray(hx(t),float),3))),lambda:K.hsjmb(w,h,th,l,t,lob,col),M_)
+    if col:
+        for sg in (-1,1): d=sg*(w/2-.16);s.col.append(dict(x=xc+(d if az else 0),z=zc+(0 if az else d),hx=.16 if az else th/2,hz=th/2 if az else .16,a=0.,y0=y,y1=y+h-.6,m=0,f=3))
 def _dp(s,p,u,w,y,h,d):
     q=chat(p,u,y+h);s.charts[q[4]]['dep']+=[(u-w/2-.28,u-w/2,y,y+h+.2,d),(u+w/2,u+w/2+.28,y,y+h+.2,d),(u-w/2,u+w/2,y+h,y+h+.26,d)]
 def _sp(w,hd,ri,h,pt,l,t): g=G();spandrel(g,w,hd,ri,h,0,l,t,12,pt);return g

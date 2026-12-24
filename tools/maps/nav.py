@@ -29,7 +29,9 @@ def solids(M):
     return O
 def floors(M,x,z):
     """heights of floors above a place"""
-    i=int(np.searchsorted(M.X,x)-1);k=int(np.searchsorted(M.Z,z)-1);c=M.sol[i,:,k];a=M.air_[i,:,k];F=[float(M.Y[j+1]) for j in range(M.ny-1) if c[j] and not c[j+1] and a[j+1]>=0];r=[]
+    i=int(np.searchsorted(M.X,x)-1);k=int(np.searchsorted(M.Z,z)-1)
+    if not(0<=i<M.nx and 0<=k<M.nz): return []
+    c=M.sol[i,:,k];a=M.air_[i,:,k];F=[float(M.Y[j+1]) for j in range(M.ny-1) if c[j] and not c[j+1] and a[j+1]>=0];r=[]
     for q in M.ramps:
         a,b,c,d=q['b']
         if a<=x<=c and b<=z<=d: f=(x-a)/(c-a) if q['ax']=='x' else (z-b)/(d-b);r.append(q['y0']+(q['y1']-q['y0'])*f)

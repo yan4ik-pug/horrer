@@ -126,10 +126,17 @@ def gate(M,p,u,v,key,w,h,d,k):
     for m,D in ((.24,3.4),(.24,2.8),(.22,2.3),(.18,1.8),(.14,1.3)):
         if solidbox(M,O,X,N,w,m,D,d,H):
             front(-d,1.25);frame(1);b=wbox(O,X,N,-w/2-m,w/2+m,0,H,-d-D,-d);R['cl'].append(b);R['box']+=[(b,'closet'),(wbox(O,X,N,-w/2,w/2,0,h,-d,0),'closet')];garage(M,O,X,N,w,h,d,m,D,H,seed,len(R['L']),big);curtain(b);R['log'].append(('garage' if big else 'shop',key[0],D));return True
-    q=thin(M,p,O,X,N,w,v,h);g=O-N*((q[2] if q else 0)+.75)
-    if q and M.free(q[0],q[1]-w/2-.1,q[1]+w/2+.1,max(v,q[0].vs[0]),v+h+.1) and reach(M,g[0],g[2],v):
+    w0=w;why=[]
+    for w in [w0]+[x for x in (2.6,2.4) if big and x<w0-.05]: # a room behind a thin wall; a narrower gate if the room does not go as far as this one
+        q=thin(M,p,O,X,N,w,v,h);g=O-N*((q[2] if q else 0)+.75)
+        if not q: why.append((w,'no room'));continue
+        if not M.free(q[0],q[1]-w/2-.1,q[1]+w/2+.1,max(v,q[0].vs[0]),v+h+.1): why.append((w,'wall taken'));continue
+        if not reach(M,g[0],g[2],v): why.append((w,'no way behind'));continue
+        W=round(w-(.08 if big else .04),3)
         z,u2,dd=q;front(-d,1.25);frame(0);M.put(('gtun',w,h,round(dd,3),d,wl),lambda a,b_:gtun(w,h,dd,d,a,b_,wl),onw(p,u,v),pt=pt);M.inst[-1]['wm']=1;z.holes.append((u2-w/2,u2+w/2,v,v+h));z.det.append((u2-w/2-.1,u2+w/2+.1,v,v+h+.1));R['box'].append((wbox(O,X,N,-w/2,w/2,0,h,-dd,0),'door'));curtain(None);front(-dd-1.05,-dd);R['L'][-1]['th']=dd;R['log'].append(('through',key[0],round(dd,2)));z._bn=getattr(z,'_bn',[])+[(u2-w/2,u2+w/2)];return True
-    R['log'].append(('GATE STAYS',key[0],tuple(np.round(O,1))));return False
+    w=w0;R['log'].append(('NO GATE',key[0],tuple(np.round(O,1)),why))
+    if big and solid_at(M,O-N*.3+np.array([0,1.,0])): M.put(('gblk',w,h,wl,seed%3),lambda a,b_:gblk(w,h,a,b_,wl,seed%3),onw(p,u,v),lm=lm,pt=pt);M.inst[-1]['wm']=1;hole(M,p,u-w/2,u+w/2,v,v+h,.14)
+    return True # nothing that looks like a gate where none can open
 def garage(M,O,X,N,w,h,d,m,D,H,seed,di,big):
     """what is behind a gate: a garage with tools and goods, or a shop"""
     q=CLO[getattr(M,'clo','old')];r=np.random.default_rng(seed+1);A=np.stack([X,np.array([0,1.,0]),N,O-N*d],1);x0,x1=-w/2-m,w/2+m;cw=x1-x0;M.put(('uniq','clo',di),lambda:room(x0,x1,D,H,w,h,q['st'],seed),A,tag='closet');ax=abs(X[0])>.5;b=-D+.012;se=int(r.integers(4))

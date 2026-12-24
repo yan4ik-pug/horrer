@@ -21,6 +21,20 @@ def gfr(w,h,d,c=None,wt=W,wl='brick',big=1,H=.46,roll=1):
     for s in (-1,1): x=s*(w/2-.0);g.box(min(x,x+s*.05),max(x,x+s*.05),h+.02,h+H-.02,z-.21,z+.17,'metal',t)
     if big: g.box(w/2-.62,w/2-.20,y-.10,y+.12,z-.46,z-.16,'metal',hx('c79a2c')*.9,.01)
     return g
+def gblk(w,h,c=None,wt=W,wl='brick',seed=0):
+    """a gate that was walled up long ago: a flat niche with other masonry in it, the old angles and the box of the roll still there"""
+    g=G();c=hx('6f7f86') if c is None else np.asarray(c,float);wt=np.asarray(wt,float);d=.14;reveal(g,w,h,d,wt,wl,True,False)
+    l,t=(('brick',hx('b9a294')) if wl!='brick' else ('brick',wt*np.array([.80,.86,.92]))) if seed<2 else ('plaster',hx('a9a69c'));u0=.37*seed
+    n=6;Y=np.linspace(0,h,n+1)
+    for i in range(n):
+        a,b=[1-.22*max(0,1-y/.9)-.10*max(0,(y-h+.5)/.5) for y in Y[i:i+2]]
+        g.quad((-w/2,Y[i],-d),(w/2,Y[i],-d),(w/2,Y[i+1],-d),(-w/2,Y[i+1],-d),l,np.array([t*a,t*a,t*b,t*b]),uv=[(u0,Y[i]),(u0+w,Y[i]),(u0+w,Y[i+1]),(u0,Y[i+1])])
+    g.quad((-w/2,.006,.02),(w/2,.006,.02),(w/2,.006,-d),(-w/2,.006,-d),'conc',CON*.6,n=(0,1,0),uv=[(-w/2,0),(w/2,0),(w/2,d),(-w/2,d)])
+    for s in (-1,1):
+        x=s*w/2;g.box(min(x,x-s*.07),max(x,x-s*.07),0,h,-d,-.02,'metal',STL*.85,skip='k')
+        g.box(min(x+s*.02,x+s*.16),max(x+s*.02,x+s*.16),0,1.1,-.02,.10,'metal',YEL*.9,skip='k')
+        for y in (.25,.68): g.box(min(x+s*.015,x+s*.165),max(x+s*.015,x+s*.165),y,y+.14,-.02,.105,'metal',DRK,skip='k')
+    g.box(-w/2,w/2,h-.16,h,-d,.03,'metal',STL*.8,.01,skip='k');return g
 def gtun(w,h,th,d,c=None,wt=W,wl='brick'):
     """the rest of the hole of a gate right through a wall, with angles on the far side"""
     g=G();c=hx('6f7f86') if c is None else np.asarray(c,float);Z=np.linspace(-d,-th,3)

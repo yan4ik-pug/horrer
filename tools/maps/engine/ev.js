@@ -1,0 +1,6 @@
+// evaluates a file in the page on a loaded map: node v2/ev.js map file "prefix"
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const S='/tmp/claude-0/s/820588600785/scratchpad';const [,,M,F,PRE]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const p=await b.newPage({viewport:{width:580,height:276},hasTouch:true,isMobile:true});p.on('pageerror',e=>console.log('ERR',e.message));await require('../vt.js')(p);
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(S,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.goto('https://game.test/testA.html');await p.waitForTimeout(1000);await p.evaluate(([M])=>{document.getElementById('giftPop')?.remove();document.getElementById('menu').style.display='grid';document.querySelector(`#mapSel [data-m="${M}"]`).click();_T.R.render=()=>{};_T.R.compile=()=>{}},[M]);await p.waitForFunction(()=>_T.BM.m,null,{timeout:60000,polling:100});
+const r=await p.evaluate((PRE||'')+';'+fs.readFileSync(F,'utf8'));console.log(typeof r=='string'?r:JSON.stringify(r));await b.close()})()

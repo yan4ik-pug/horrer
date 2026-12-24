@@ -2,7 +2,8 @@
 import numpy as np,json,base64,sys,fast_simplification as fs,trimesh
 from PIL import Image
 from scipy.spatial import cKDTree
-TH={'usp':.11,'r870':.07}
+TH={'usp':.11,'r870':.07,'plz':.085,'gdk':.09,'srn':.07,'obr':.08,'jlo':.10,'sps':.06,'srj':.075,'trn':.12,'isk':.14,'rys':.06}
+MN={'plz':.7,'gdk':.7,'srn':.7,'obr':.7,'jlo':.6,'trn':.6,'isk':.6,'srj':.8}
 def go(k,nf):
     lo_=None
     if k=='asn':
@@ -22,7 +23,7 @@ def go(k,nf):
     # every loose part gets its own budget, so thin tubes and sights do not collapse
     L_=[c for c in cc if keep[c[0]]];tri=V[T];A=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)/2;wt=np.array([(A[c].sum())**.6 for c in L_]);wt/=wt.sum();VV=[];FF=[];o=0
     for c,w_ in zip(L_,wt):
-        t=T[c];u,i2=np.unique(t,return_inverse=True);v=V[u];t=i2.reshape(-1,3);e=np.sort(np.ptp(v,axis=0))[::-1];mn_=44 if e[0]>.25 else 30 if e[0]>.1 else 16
+        t=T[c];u,i2=np.unique(t,return_inverse=True);v=V[u];t=i2.reshape(-1,3);e=np.sort(np.ptp(v,axis=0))[::-1];mn_=int((44 if e[0]>.25 else 30 if e[0]>.1 else 16)*MN.get(k,1))
         n_=max(mn_,int(nf*w_))
         if len(t)>n_:
             q=fs.simplify(v.astype(np.float32),t.astype(np.int32),target_count=n_,agg=3)

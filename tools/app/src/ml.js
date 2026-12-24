@@ -50,7 +50,7 @@ function mlTick(){if(ML.on!==1)return;const L=mlNeed(),a=L.filter(n=>AGF[n]&&AGF
  if(m>=1&&(a>=1||t>45000&&L.some(n=>AGF[n]&&AGF[n].m))&&t>900){mlGo();return}setTimeout(mlTick,80)}
 // one heavy thing per frame, so that the bar moves on
 function mlGo(){ML.on=2;$('mlX').style.display='none';mlSay('Готую матч');const fr=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)}),
- Q=[()=>{$('menu').style.display='none';startMatch();state='play';resetRound();roundXP=0;roundKills=0;applyLayout();upd()},
+ Q=[()=>{$('menu').style.display='none';startMatch();state='play';resetRound();if(mode==2)freezeT=99;roundXP=0;roundKills=0;applyLayout();upd()},
   ...bots.map(b=>()=>{if(b.on)lodAll(b)}),()=>{RDM.n===-1&&radar();radar()},...mlNeed().map(n=>()=>{const m=AGF[n]&&AGF[n].m;if(m){R.initTexture(m.map);if(m.normalMap)R.initTexture(m.normalMap)}}),
   ()=>{for(let i=0;i<8&&SKU.length;i++)skUp()},()=>warmFX(),()=>{if(mode==1)tiStart(0)},()=>wuTick()];
  (async()=>{const n=Q.length;for(let i=0;i<n;i++){await fr();if(!ML.on)return;try{Q[i]()}catch(e){console.error(e)}mlBar(.88+.09*(i+1)/n)}
@@ -78,7 +78,7 @@ function tiFind(ref){const C=spots.filter(q=>dst(q,ref)<26&&Math.abs((q.y||0)-(r
  return B}
 const TIW=[[9,10,4,8],[2,3,4,0]];
 function tiStart(half){const s=mySide(),ref=SPW?(defR?SPW.ct:SPW.t):{x:P.x,y:P.y,z:P.z},c=tiFind(ref);if(!c)return 0;
- if(EMO.on)emoStop();const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,myRf(s),1);botPF(EMO.m);
+ const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,myRf(s),1);botPF(EMO.m);
  const L=[{m:EMO.m,g:EMO.g,n:ACC.n||'Ти',me:1}];bots.forEach(b=>{if(b.on&&b.team==0&&b.body&&L.length<5){const k=L.length-1;L.push({m:b,g:b.g,n:b.name,w:b.w,p:b.g.position.clone(),r:b.g.rotation.y});b.ti=1;tiGun(b,TIW[s][k%4]);botLODb(b,0)}else if(b.on)b.g.visible=false});
  const fx=Math.sin(c.a),fz=Math.cos(c.a),rx=fz,rz=-fx,ord=L.length==2?[.5,-.5]:[0,-1,1,-2,2];L.forEach((o,i)=>{const k=ord[i],x=c.x+rx*k*1.06-fx*Math.abs(k)*.52,z=c.z+rz*k*1.06-fz*Math.abs(k)*.52,y=BM.m?floorAt(x,z,c.y+.5):0;o.g.position.set(x,y,z);o.g.rotation.set(0,c.a+Math.PI-k*.13,0);o.k=k;o.ph=i*1.7;tiLit(o)});
  Object.assign(TI,{on:1,T:0,c,L,s,half});document.body.classList.add('tib');
@@ -92,10 +92,10 @@ function tiShow(){TI.T=0;last=performance.now();$('ti').className=TI.cls;sbPlay(
 function tiGun(m,i,me){const w=W[i],k=MKEY[w.m||w.t],a=m.arms;a.children.filter(c=>c.userData.bg).forEach(c=>a.remove(c));m.wt=w.m||w.t;botGun(a,a.userData.side,'n',k);if(me&&GLM[k]){const o=a.children[a.children.length-1].children[0];o.geometry=gG(k);o.material=glSkinMat(k,skinFor(i))}}
 function tiLit(o){const U=o.m._pfU;if(!U)return;const r=probeRaw(o.g.position.x,o.g.position.z,o.g.position.y);if(!r)return;const h=hemi.color,am=hemi.intensity;U.value.set(Math.max(.55,r[4]/(h.r*am)),Math.max(.55,r[5]/(h.g*am)),Math.max(.55,r[6]/(h.b*am)),r[0])}
 function tiCam(dt){if(!ML.on)TI.T+=dt;const c=TI.c,t=TI.T,e=1-Math.pow(1-Math.min(1,t/4.8),2),fx=Math.sin(c.a),fz=Math.cos(c.a),sd=-1.15+1.75*e,r=4.95-.85*e,h=1.02+.26*e;
- cam.position.set(c.x+fx*r+fz*sd,c.y+h,c.z+fz*r-fx*sd);cam.lookAt(c.x+fz*sd*.25,c.y+1.12,c.z-fx*sd*.25);const fv=innerWidth>innerHeight?46:62;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
+ cam.position.set(c.x+fx*r+fz*sd,c.y+h,c.z+fz*r-fx*sd);cam.lookAt(c.x+fz*sd*.25,c.y+1.12,c.z-fx*sd*.25);const fv=SCR.w>SCR.h?46:62;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}
  for(const o of TI.L)agStand(o.m,o.ph+t+(o.me?0:.4),0,0);if(t>4.8&&!TI.e)tiEnd()}
 function tiEnd(){if(!TI.on||TI.e)return;TI.e=1;cut(()=>{tiStop();fightOn()})}
-function tiStop(){if(!TI.on)return;TI.on=TI.e=0;document.body.classList.remove('tib');$('ti').className='';if(EMO.g&&!EMO.on)EMO.g.visible=false;EMO.ai=-1;
+function tiStop(){if(!TI.on)return;TI.on=TI.e=0;document.body.classList.remove('tib');$('ti').className='';if(EMO.g)EMO.g.visible=false;EMO.ai=-1;
  for(const o of TI.L)if(!o.me){const b=o.m;b.ti=0;b.g.position.copy(o.p);b.g.rotation.set(0,o.r,0);emoReset(b);b.arms.userData.gk=null;setBotGun(b)}bots.forEach(b=>{if(b.on)b.g.visible=true});TI.L=null;cam.fov=SET.fov;cam.updateProjectionMatrix()}
 // a short black cut between two pictures
 function cut(f){let e=$('cut');if(!e){e=document.createElement('div');e.id='cut';document.body.append(e)}e.className='on';setTimeout(()=>{try{f()}catch(x){console.error(x)}setTimeout(()=>{e.className=''},90)},230)}

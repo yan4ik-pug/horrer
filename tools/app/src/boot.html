@@ -3,6 +3,15 @@
  <div class="bb"><p><span id="bT">Завантаження</span><b id="bP">0%</b></p><span class="bar"><i id="bB"></i></span></div>
 </div>
 <script>
+// the size of the screen. iOS sends old numbers after a turn of the phone, and an app opened lying gets a page shorter than the screen: so the real size is looked up all the time
+const SCR=(()=>{const d=document.documentElement,S={w:0,h:0,g:0,f:[]};let a=0,b=0,tip=null;
+ const mn=()=>{const m=document.getElementById('menu');return S.menu&&m&&m.style.display!='none'},say=()=>{if(S.g&&!S.ok&&!tip&&mn()){tip=document.createElement('div');tip.id='lptip';tip.textContent='Щоб гра стала на весь екран, поверни телефон вертикально і назад';tip.onclick=()=>{S.ok=1;say()};document.body.append(tip)}else if(tip&&(!S.g||S.ok||!mn())){tip.remove();tip=null}};
+ S.see=()=>{const w=d.clientWidth,h=d.clientHeight;if(w&&h&&(w!==a||h!==b)){a=w;b=h;let g=0;
+  if(window.SITE&&navigator.standalone){const x=Math.min(screen.width,screen.height),y=Math.max(screen.width,screen.height),l=w>h,k=(l?x:y)-h;if(Math.abs((l?y:x)-w)<2&&k>1&&k<90&&l)g=k}
+  S.w=w;S.h=h+g;S.g=g;d.classList.toggle('gap',g>0);for(const [k,v] of [['--sw',w],['--sh',S.h],['--gap',g]])d.style.setProperty(k,v+'px');for(const f of S.f)f()}say()};
+ for(const e of ['resize','orientationchange','pageshow'])addEventListener(e,()=>{S.see();setTimeout(S.see,60)});document.addEventListener('visibilitychange',S.see);
+ addEventListener('touchstart',e=>{if(S.g&&e.touches[0].clientY>b+5)S.ok=1},{capture:true,passive:true});
+ if(window.ResizeObserver)new ResizeObserver(S.see).observe(d);setInterval(S.see,350);S.see();return S})();
 // files of the game: at most six at once, the needed ones first; they stay in the browser, so next time they are there at once
 const FF=(()=>{let db=null,act=0;const Q=[],W=new Map(),
  op=new Promise(r=>{const t=setTimeout(r,900);try{const q=indexedDB.open('sht',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{db=q.result;db.onversionchange=()=>{db.close();db=null};db.onclose=()=>{db=null};clearTimeout(t);r()};q.onerror=q.onblocked=()=>r()}catch(e){r()}}),
@@ -29,7 +38,7 @@ const BOOT=(()=>{const el=i=>document.getElementById(i),A=[__PACKS__],B={D:{},f:
  tick=()=>{if(!on)return;if(!run||run>1){shown+=(want-shown)*.14;if(want-shown<.002)shown=want;put()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
  B.fail=e=>{const d=document.createElement('div');d.className='be';d.innerHTML='<b>Гра не запустилась</b><button>Спробувати ще раз</button>';d.querySelector('button').onclick=()=>location.reload();el('boot').append(d);console.error(e)};
  const go=()=>{if(!B.f||left||run)return;run=1;B.say('Готую гру');const b=el('bB');b.style.transition='transform 2.4s cubic-bezier(.1,.7,.3,1)';shown=want=.86;put();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{B.f(B.D)}catch(e){B.fail(e);throw e}B.D=null;run=2;b.style.transition='';B.say('Готую агентів');const t=performance.now(),w=setInterval(()=>{const n=B.need?B.need():1;want=.86+.14*n;const q=performance.now();if((n<1&&q-t<14000)||q-B.t0<1700)return;clearInterval(w);want=1;setTimeout(()=>{B.end=()=>{el('boot').classList.add('off');setTimeout(()=>{on=0;el('boot').remove();for(const f of B.after)f();B.after={push:f=>f()}},520)};B.then?B.then():B.end()},260)},90)}))};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{try{B.f(B.D)}catch(e){B.fail(e);throw e}B.D=null;run=2;b.style.transition='';B.say('Готую агентів');const t=performance.now(),w=setInterval(()=>{const n=B.need?B.need():1;want=.86+.14*n;const q=performance.now();if((n<1&&q-t<14000)||q-B.t0<1700)return;clearInterval(w);want=1;setTimeout(()=>{B.end=()=>{el('boot').classList.add('off');setTimeout(()=>{on=0;el('boot').remove();for(const f of B.after)f();SCR.menu=1;B.after={push:f=>f()}},520)};B.then?B.then():B.end()},260)},90)}))};
  B.ready=f=>{B.f=f;go()};
  // progress that came along in the address or as a code: ?p=code
  B.dec=async c=>{try{const k=c[0],a=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),t=k=='1'?await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():k=='0'?new TextDecoder().decode(a):'';

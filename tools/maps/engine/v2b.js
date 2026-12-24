@@ -51,7 +51,7 @@ async function v2tex(L,step){const g=GL2,N=1024;if(!V2.tex){V2.tex=g.createTextu
 function v2free(m){if(!m)return;const g=GL2;g.deleteVertexArray(m.vao);g.deleteBuffer(m.vb);g.deleteBuffer(m.ib);g.deleteTexture(m.tl);g.deleteTexture(m.tg);if(m.wn){g.deleteVertexArray(m.wv);g.deleteBuffer(m.wb);g.deleteBuffer(m.wi)}if(m.dr){g.deleteVertexArray(m.dr.va);g.deleteBuffer(m.dr.vb);g.deleteBuffer(m.dr.ib)}m.ok=0}
 // how a corner of 32 bytes is read
 function v2att(){const g=GL2;[[3,g.FLOAT,false,0],[4,g.BYTE,true,12],[2,g.SHORT,false,16],[2,g.UNSIGNED_SHORT,true,20],[4,g.UNSIGNED_BYTE,true,20],[4,g.UNSIGNED_BYTE,true,24],[4,g.UNSIGNED_BYTE,false,28]].forEach(([n,t,z,o],k)=>{g.enableVertexAttribArray(k);g.vertexAttribPointer(k,n,t,z,32,o)})}
-const V2V=[4,2,2,1,1,1,1]; // versions of the files of every map
+const V2V=[5,3,2,1,1,1,1]; // versions of the files of every map
 // brings a map: files, surfaces, corners; the menu lives on meanwhile
 async function v2load(i){let n=0;const st=()=>{n++;if(V2.want===i)V2.pg=n/20},br=(()=>{let t=performance.now();return async()=>{if(performance.now()-t>9){await v2fr();t=performance.now()}}})();const J=v2get('m/'+i+'.json?v='+V2V[i]).then(r=>r.json()),IL=v2img('m/'+i+'l.jpg?v='+V2V[i]),IG=v2img('m/'+i+'g.jpg?v='+V2V[i]);IL.catch(()=>{});IG.catch(()=>{});const o=await J;st();const h=o.h;
  await br();const raw=atob(o.d),Z=new Uint8Array(raw.length);for(let k=0;k<Z.length;k++)Z[k]=raw.charCodeAt(k);await v2fr();const B=new Uint8Array(await new Response(new Blob([Z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());const l=Math.hypot(...h.sun),sun=h.sun.map(v=>v/l),m=v2body(h,B);v2nav(h,B,m);await br();

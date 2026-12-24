@@ -1,0 +1,12 @@
+// the five new cases, one opened, inspect view of some new skins: node cs1.js page tag W H "[ids]"
+const {chromium}=require('playwright');const path=require('path');const [,,PG,TAG,W,H,IDS]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const c=await b.newContext({viewport:{width:+W,height:+H},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push('C '+m.text().slice(0,120))});
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/\w+\.html$/.test(u)||u.startsWith('/n/')?path.join(__dirname,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.addInitScript(I=>{localStorage.setItem('shturm',JSON.stringify({inv:[78,79,...I],equip:[0,1,64,78,136],eqw:{},money:199999,gold:900,gift6:1,gift7:1,gift8:1,gift9:1,xp:4000}))},JSON.parse(IDS));
+await p.goto('https://game.test/'+PG);await p.waitForFunction(()=>window._T&&_T.GNP&&_T.GNP.ok,null,{timeout:60000,polling:200});await p.waitForTimeout(1200);await p.evaluate(()=>document.getElementById('giftPop')?.remove());
+await p.evaluate(()=>{document.querySelector('#tabs [data-p=pCases]').click();document.querySelector('#cases .nwc').scrollIntoView({block:'start'})});await p.waitForTimeout(500);await p.screenshot({path:`qk/${TAG}_cs.jpg`,type:'jpeg',quality:85});
+await p.evaluate(()=>{const b=document.querySelectorAll('#cases .nwc button')[1];b.click()});await p.waitForTimeout(5600);await p.screenshot({path:`qk/${TAG}_op.jpg`,type:'jpeg',quality:85});
+await p.evaluate(()=>{document.querySelector('#tabs [data-p=pInv]').click()});await p.waitForTimeout(500);await p.screenshot({path:`qk/${TAG}_inv.jpg`,type:'jpeg',quality:85});
+const n=await p.evaluate(()=>document.querySelectorAll('#inv .it').length);console.log('items',n);
+for(let i=0;i<JSON.parse(IDS).length;i++){const t=await p.evaluate(async i=>{const q=[...document.querySelectorAll('#inv .it')].filter(e=>!/Спецназ|Бойовики|Стандарт|Рукавиці|Ніж/.test(e.querySelector('small').textContent))[i];if(!q)return 'none';q.click();return q.textContent},i);await p.waitForTimeout(2500);await p.screenshot({path:`qk/${TAG}_i${i}.jpg`,type:'jpeg',quality:85});console.log(t);await p.evaluate(()=>document.getElementById('icl').click());await p.waitForTimeout(200)}
+console.log(JSON.stringify([...new Set(errs)].slice(0,5)));await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,500));process.exit(1)})

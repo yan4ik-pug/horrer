@@ -160,7 +160,7 @@ def scr(w,seed):
     for i in range(150):
         x,y=rg.random(),rg.random()*w.h;t=rg.normal(.25,.5);L=rg.uniform(.01,.06);a.line(poly([(x,y),(x+L*math.cos(t),y+L*math.sin(t))],False),rg.uniform(.0004,.0011),'#fff',rg.uniform(.35,1))
     _SC[w.k]=a.get(w.u,w.v)[0][:,3];return _SC[w.k]
-def save(w,rgb,sf,path,q=84,sz=1024,sz2=512):
+def save(w,rgb,sf,path,q=84,sz=1024,sz2=512,wq=None):
     """fill the gaps between the islands and write both pictures"""
     M=w.M;A=np.zeros((S,S,3),np.float32);B=np.zeros((S,S,3),np.float32);A[M]=rgb;B[M]=sf;m=M.astype(np.float32)
     def pyr(X,m,out):
@@ -176,3 +176,4 @@ def save(w,rgb,sf,path,q=84,sz=1024,sz2=512):
         return r
     a=(np.clip(pyr(A,m,sz),0,1)*255+.5).astype(np.uint8);b=(np.clip(pyr(B,m,sz2),0,1)*255+.5).astype(np.uint8)
     Image.fromarray(a).save(path+'.jpg',quality=q,subsampling=1,optimize=True);Image.fromarray(b).save(path+'_m.jpg',quality=80,subsampling=0,optimize=True)
+    if wq: Image.fromarray(a).save(path+'.webp',quality=wq[0],method=6);Image.fromarray(b).save(path+'_m.webp',quality=wq[1],method=6)

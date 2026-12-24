@@ -53,6 +53,11 @@ def go(k):
     vn=N[I].mean(1);s=np.sign((fn*vn).sum(1));s[s==0]=1;fn=fn*s[:,None]
     for w in ([1/3,1/3,1/3],[.8,.1,.1],[.1,.8,.1],[.1,.1,.8]):
         c=(P[I]*np.array(w)[None,:,None]).sum(1);vis|=occl(sc,c,fn,48,5.,2e-4)>0;vis|=occl(sc,c,-fn,24,5.,2e-4)>0
+    if 'pc' in m:
+        h=np.nonzero(~vis&(ar>1e-9))[0];g=[(i/7,j/7,1-i/7-j/7) for i in range(8) for j in range(8-i)]+[(.97,.015,.015),(.015,.97,.015),(.015,.015,.97),(.49,.49,.02),(.49,.02,.49),(.02,.49,.49)]
+        for w in g:
+            if not len(h): break
+            w=np.clip(np.array(w),.012,None);w=w/w.sum();c=(P[I[h]]*w[None,:,None]).sum(1);q=(occl(sc,c,fn[h],32,5.,2e-4)>0)|(occl(sc,c,-fn[h],16,5.,2e-4)>0);vis[h[q]]=True;h=h[~q]
     vis&=ar>1e-9;big=np.isin(R,[0,1,2,3,4,5]);keep=vis|False
     I=I[keep];R=R[keep];cls=cls[keep];ar=ar[keep]
     # weld for the unwrapper; dull parts get less room in the picture

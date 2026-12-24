@@ -131,12 +131,13 @@ def finish(w,rgb,sf,o):
     if o.get('fin'): out,S_=o['fin'](w,out,S_)
     # wear: bare metal on sharp edges and a few scratches, more on parts that rub
     wr=o.get('wear',.35);P2=w.cls('A'+pc+('K' if o.get('rimk') else ''));nz=fbm(p,60,21,4);big=fbm(p,9,22,3);e=w.ed
+    wm=o.get('wm',1.)
     if wr>0:
-        t=ss(.0,1.,(wr*(.0042+.006*ss(.45,.75,big)))*(.25+1.6*nz)-e*1.0+.0004);t=np.clip((wr*(.0030+.0052*ss(.42,.75,big))*(.2+1.7*nz)-e)/.0006,0,1)*P2
-        sc=scr(w,o.get('seed',1));t=np.maximum(t,sc*ss(.62-.35*wr,.9-.3*wr,big+.25*nz)*P2)
+        t=ss(.0,1.,(wr*(.0042+.006*ss(.45,.75,big)))*(.25+1.6*nz)-e*1.0+.0004);t=np.clip((wr*(.0030+.0052*ss(.42,.75,big))*(.2+1.7*nz)-e)/.0006,0,1)*P2*wm
+        sc=scr(w,o.get('seed',1));t=np.maximum(t,sc*ss(.62-.35*wr,.9-.3*wr,big+.25*nz)*P2*np.clip(wm*1.6,0,1))
         out=mix(out,np.array([.56,.57,.6],np.float32)*(.8+.4*n2[:,None]),t*.9);S_=mix(S_,np.array([.3,1.,0],np.float32),t)
     # a light line along the edges, as in the pictures of the cases
-    hl=o.get('edge',.5);t=np.clip(1-e/.0022,0,1)**1.5*hl*(.6+.8*n1);out=out+(1-out)*np.array([.75,.8,.9])*t[:,None]*np.where(P,.42,.34)[:,None]
+    hl=o.get('edge',.5);t=np.clip(1-e/.0022,0,1)**1.5*hl*(.6+.8*n1)*wm;out=out+(1-out)*np.array([.75,.8,.9])*t[:,None]*np.where(P,.42,.34)[:,None]
     if o.get('rim') is not None:
         rc,rk,rw=o['rim'];t=np.clip(1-e/rw,0,1)*rk*(.55+.9*n1)*P2;out=mix(out,hx(rc)[None],np.clip(t,0,1));S_[:,2]=np.maximum(S_[:,2],t*o.get('rimg',.35))
     # dirt in the corners and shade

@@ -48,6 +48,8 @@ def bayonet():
     return m
 BUILT={'kn4':bayonet}
 CM={}
+# the ten weapons of the winter update: five for each side
+NEW={'plz':('wa','polz'),'gdk':('wa','gadk'),'srn':('wa','saran'),'obr':('wa','obriz'),'jlo':('wa','zhalo'),'sps':('wb','sapsan'),'srj':('wb','stryzh'),'trn':('wb','taran'),'isk':('wb','iskra'),'rys':('wb','rys')}
 def pack(k,m,deg=36):
     V,F,G=m.get()
     for g in np.unique(G):
@@ -57,6 +59,7 @@ def pack(k,m,deg=36):
     raw=np.stack([P[:,2],P[:,1],-P[:,0]],1);rn=np.stack([N[:,2],N[:,1],-N[:,0]],1);return dict(k=k,P=Q,N=N,U=np.zeros((len(P),2)),I=I,mi=np.zeros(len(I),int),T=[None],size=(hi-lo)/L,raw=raw,rawN=rn,part=G[kk])
 def load(k):
     if k=='asn': import hawk;return hawk.load()
+    if k in NEW: import importlib,gk;q=NEW[k];return gk.load(k,getattr(importlib.import_module(q[0]),q[1]))
     return pack(k,BUILT[k]()) if k in BUILT else m4s.load(k)
 if __name__=='__main__':
     import sys

@@ -95,8 +95,8 @@ def _gi(a):
 def lamps(P,N,r,soft=1):
     """light of lamps with shadows"""
     E=np.zeros((len(P),3))
-    for q,c,w in S['lp']:
-        d=q-P;l=np.linalg.norm(d,axis=1);k=np.where(l<w*4.2)[0]
+    for q,c,w,b in S['lp']:
+        d=q-P;l=np.linalg.norm(d,axis=1);k=np.where((l<w*4.2)&((P[:,0]>b[0])&(P[:,0]<b[1])&(P[:,2]>b[4])&(P[:,2]<b[5]) if b is not None else True))[0]
         if not len(k): continue
         dd=d[k]/l[k][:,None];nl=(dd*N[k]).sum(1);f=nl>0;k=k[f];dd=dd[f];nl=nl[f];lk=l[k]
         if not len(k): continue
@@ -134,7 +134,11 @@ LOOK0=dict(sun=np.array([1.,.89,.72])*2.35,zen=np.array([.34,.50,.80])*.95,hor=n
 def setup(M,D,L):
     s=np.array(L['dir'],float);s/=np.linalg.norm(s);S.update(L=L,sun=s);K=D['K'][D['F'][:,0]];sol=D['F'][K<1.5];lf=D['F'][K>=1.5];A=meanlay();S['rt']=RT(D['V'],sol)
     # paint-thin cloth lets a part of the sun through: treated as solid
-    S['rs']=S['rt'];S['rl']=RT(D['V'],lf) if len(lf) else None;S['lf']=lf;S['lu']=D['U'];S['la']=np.load(tfile('atl'))['h'].astype(np.float32)/255;f0=sol[:,0];T=D['T'][sol].mean(1);S['alb']=np.clip(A[D['L'][f0]]*T**2,0,.86).astype(np.float32);g=np.cross(D['V'][sol[:,1]]-D['V'][sol[:,0]],D['V'][sol[:,2]]-D['V'][sol[:,0]]);S['gn']=(g/(np.linalg.norm(g,axis=1)[:,None]+1e-12)).astype(np.float32);S['em']=(D['K'][f0]<0).astype(np.float32)[:,None]*np.array([1.,.75,.45],np.float32);S['lp']=[(np.array(a,float),c,w) for a,c,w in M.lamps]
+    S['rs']=S['rt'];S['rl']=RT(D['V'],lf) if len(lf) else None;S['lf']=lf;S['lu']=D['U'];S['la']=np.load(tfile('atl'))['h'].astype(np.float32)/255;f0=sol[:,0];T=D['T'][sol].mean(1);S['alb']=np.clip(A[D['L'][f0]]*T**2,0,.86).astype(np.float32);g=np.cross(D['V'][sol[:,1]]-D['V'][sol[:,0]],D['V'][sol[:,2]]-D['V'][sol[:,0]]);S['gn']=(g/(np.linalg.norm(g,axis=1)[:,None]+1e-12)).astype(np.float32);S['em']=(D['K'][f0]<0).astype(np.float32)[:,None]*np.array([1.,.75,.45],np.float32);S['lp']=[(np.array(a[0],float),a[1],a[2],a[3] if len(a)>3 else None) for a in M.lamps]
+    # closed doors keep the sun out, but the light of the sky goes on as if they were open
+    if getattr(M,'dor',None):
+        import dor;q=dor.shut(M,D)
+        if q: S['rs']=RT(np.concatenate([D['V'],q[0]]),np.concatenate([sol,q[1]]))
 def fnoise(P,f,seed,oct=4):
     """soft noise at places of the world, about -1..1"""
     r=np.random.default_rng(seed);o=np.zeros(len(P));a=1.;w=0

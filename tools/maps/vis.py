@@ -43,9 +43,9 @@ def _pvs(a):
             if not len(q): continue
             l=np.linalg.norm(d[q],axis=1);u=d[q]/l[:,None];v=~S['rt'].occ((p[q]+u*.02).astype(np.float32),u.astype(np.float32),(l-.03).astype(np.float32));out[ci,O[q[v]]]=True
     return out
-def pvs(V,F,K,chunk,E,cs=4.,n=(40,160,500)):
+def pvs(V,F,K,chunk,E,cs=4.,n=(40,160,500),occ=None):
     """lists of chunks for the cells of the ground plan"""
-    m=chunk.max()+1;o=np.argsort(chunk,kind='stable');P=np.searchsorted(chunk[o],np.arange(m+1));kf=K[F[:,0]];g=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);ar=np.linalg.norm(g,axis=1);g/=ar[:,None]+1e-12;k=np.floor(E[:,[0,2]]/cs).astype(int);u,i=np.unique(k,axis=0,return_inverse=True);i=i.ravel();cell=[E[i==j] for j in range(len(u))];S.update(cw=_cw(V,F,o),V=V,F=F,T=o,P=P,gn=g,rt=RT(V,F[kf<1.5]),two=kf>=1.5,cell=cell);J=[(x,n,j) for j,x in enumerate(np.array_split(np.arange(len(u)),24))]
+    m=chunk.max()+1;o=np.argsort(chunk,kind='stable');P=np.searchsorted(chunk[o],np.arange(m+1));kf=K[F[:,0]];g=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);ar=np.linalg.norm(g,axis=1);g/=ar[:,None]+1e-12;k=np.floor(E[:,[0,2]]/cs).astype(int);u,i=np.unique(k,axis=0,return_inverse=True);i=i.ravel();cell=[E[i==j] for j in range(len(u))];S.update(cw=_cw(V,F,o),V=V,F=F,T=o,P=P,gn=g,rt=occ or RT(V,F[kf<1.5]),two=kf>=1.5,cell=cell);J=[(x,n,j) for j,x in enumerate(np.array_split(np.arange(len(u)),24))]
     with Pool(4) as p: R=np.concatenate(p.map(_pvs,J,chunksize=1))
     # neighbours are added so that nothing pops in at the border
     D={tuple(c):j for j,c in enumerate(u)};Q=R.copy()

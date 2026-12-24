@@ -52,7 +52,7 @@ def unoct(a):
 def addlod(f):
     from mk2 import Out
     o=json.load(open(f));h=o['h'];B=zlib.decompress(base64.b64decode(o['d']),-15);lay=h['lay'];lib=dec(h,B,'lib');P=dec(h,B,'lP');N=unoct(dec(h,B,'lN').astype(float));T=dec(h,B,'lT')/196.;L=dec(h,B,'lM')[:,0];I=dec(h,B,'lI').astype(np.int32);iA=dec(h,B,'iA');iB=dec(h,B,'iB');X=np.zeros_like(I);LAY[:]=['atl' if k[:3]=='atl' else k for k in lay]
-    v0=np.concatenate([[0],np.cumsum(lib[:,0])]);t0=np.concatenate([[0],np.cumsum(lib[:,1]+lib[:,2])]);sc=np.zeros(len(lib));np.maximum.at(sc,iB[:,0],np.cbrt(np.abs(np.linalg.det(iA.reshape(-1,3,4)[:,:,:3]))));A=[]
+    v0=np.concatenate([[0],np.cumsum(lib[:,0])]);t0=np.concatenate([[0],np.cumsum(lib[:,1]+lib[:,2])]);sc=np.zeros(len(lib));np.maximum.at(sc,iB[:,0],np.cbrt(np.abs(np.linalg.det(iA.reshape(-1,3,4)[:,:,:3]))));sc[sc==0]=1;A=[]
     for m in range(len(lib)):
         _idx(I,t0[m],t0[m+1]-t0[m],X);a,b=v0[m],v0[m+1];F=X[t0[m]:t0[m+1]];n=lib[m,1];A.append((P[a:b]/float(lib[m,3]),N[a:b],T[a:b],L[a:b],F[:n],F[n:],max(sc[m],1e-3)))
     R=lods(A);O=Out();O.n=len(B)

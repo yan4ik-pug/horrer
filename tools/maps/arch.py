@@ -280,8 +280,9 @@ def lib_(key,fn):
     return LIBC[k]
 def libsave():
     if LIBN[0]:
-        with open(LIBF+'.t','wb') as f: pickle.dump(LIBC,f)
-        os.replace(LIBF+'.t',LIBF);LIBN[0]=0
+        T_=LIBF+'.t%d'%os.getpid()
+        with open(T_,'wb') as f: pickle.dump(LIBC,f)
+        os.replace(T_,LIBF);LIBN[0]=0
 def lib2(key,fn):
     """shape whose paint (slot 1) and wall colour (slot 2) are given by every copy"""
     k=repr((_lk(),'2',key,_fh(fn)))

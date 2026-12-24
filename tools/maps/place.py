@@ -92,11 +92,16 @@ def chair(seed=0):
 KIND=_k()
 def prop(M,k,x,z,ry=0.,y=None,s=1.,seed=0,col=None,cols=None,rx=0.,top=99.,t=None):
     f,c,m=KIND[k];y=groundy(M,x,z,top,k in('tank','dish','antenna')) if y is None else y;key=(k,col,seed%{'crate':3,'crate2':3,'crateS':3,'crateL':3,'stall':4,'fruit':6,'amph':12,'amphS':12}.get(k.rstrip('*'),12));A=mv(x,y,z,ry=R_(ry),s=s,rx=R_(rx));M.put(key,lambda:f(col,seed),A,t=t)
-    c=c if cols is None else cols
+    c=c if cols is None else cols;i0=len(M.col)
     if c=='box':
         V=M.lib[key].V;V=V[V[:,1]<1.9];lo,hi=np.percentile(V,.5,0),np.percentile(V,99.5,0);c=[((lo[0]+hi[0])/2,(lo[2]+hi[2])/2,(hi[0]-lo[0])/2,(hi[2]-lo[2])/2,0.,float(M.lib[key].V[:,1].max()))]
     ca,sa=math.cos(R_(ry)),math.sin(R_(ry))
     for a,b,p,q,y0,y1 in c: M.col.append(dict(x=x+(a*ca+b*sa)*s,z=z+(-a*sa+b*ca)*s,hx=p*s,hz=q*s,a=R_(ry),y0=y+y0*s,y1=y+y1*s,m=m,f=3))
+    if getattr(M,'dor',None):
+        import dor;d=dor.shift(M,M.col[i0:],(x,z,y))
+        if d:
+            q=M.inst[-1];q['M']=np.array(q['M'],float);q['M'][0,3]+=d[0];q['M'][2,3]+=d[1]
+            for b in M.col[i0:]: b['x']+=d[0];b['z']+=d[1]
     return y
 def world(M,key,fn): M.put(key,fn,mv())
 LK={};GRP={} # more kinds of lamps: (model, off the wall, height, colour); more groups of furniture

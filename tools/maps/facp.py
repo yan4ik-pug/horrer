@@ -27,6 +27,9 @@ def _pipes(s,p,U,gr,H):
         D_=s.__dict__.setdefault('_dp',[]);P_=s.pt(p,u,0.)
         if any(abs(P_[0]-a)+abs(P_[2]-b)<1.2 for a,b in D_): continue
         if yy is not None and H-yy>2.8 and s.free(p,u-.14,u+.14,yy+.05,H-.5): D_.append((P_[0],P_[2]));h=float(round(H-.45-yy,1));wput(s,p,u,yy,('dpipe',h),lambda:downpipe(h),lm=0,li=1);p.det.append((u-.2,u+.2,yy,H-.3))
+def rollC(w,h,d,c,wt,wl,seed,num):
+    """the roller door with the floor of its hole: without it one looks under the wall"""
+    g=rollB(w,h,d,c,wt,wl,seed,num);g.quad((-w/2,.006,.02),(w/2,.006,.02),(w/2,.006,-d-.02),(-w/2,.006,-d-.02),'conc',CON*.62,n=(0,1,0),uv=[(-w/2,0),(w/2,0),(w/2,d),(-w/2,d)]);return g
 def fac_ind(s,p):
     """brick building with pillars and big steel windows"""
     q=_base(s,p)
@@ -54,7 +57,7 @@ def fac_ind(s,p):
                 yy=_flat(gr,u,min(2.2,bw-.8),yb)
                 if yy is None: continue
                 pg,pd,pw=st.pgate if st.pgate is not None else .24,st.pdoor if st.pdoor is not None else .14,st.pwin0 if st.pwin0 is not None else .34;gw=round(min(3.4,bw-1.1),1)
-                if q<pg and gw>=2.2 and H-yy>4.1 and s.free(p,u-gw/2-.3,u+gw/2+.3,yy,yy+3.9) and s.frontfree(p,u,yy,gw): c=int(r.integers(3));m=int(r.integers(1,10));wput(s,p,u,yy,('rollB',gw,m,c,l),lambda a,b:rollB(gw,3.3,.25,a,b,l,0,'d%d'%m),gw,3.3,.25,pt=((hx('6f7f86'),hx('7a6a58'),acc)[c],t));p.det.append((u-gw/2-.3,u+gw/2+.3,yy,yy+4.2));H-yy>4.9 and _lampw(s,p,u,yy+4.15);continue
+                if q<pg and gw>=2.2 and H-yy>4.1 and s.free(p,u-gw/2-.3,u+gw/2+.3,yy,yy+3.9) and s.frontfree(p,u,yy,gw): c=int(r.integers(3));m=int(r.integers(1,10));wput(s,p,u,yy,('rollC',gw,m,c,l),lambda a,b:rollC(gw,3.3,.25,a,b,l,0,'d%d'%m),gw,3.3,.25,pt=((hx('6f7f86'),hx('7a6a58'),acc)[c],t));p.det.append((u-gw/2-.3,u+gw/2+.3,yy,yy+4.2));H-yy>4.9 and _lampw(s,p,u,yy+4.15);continue
                 if q<pg+pd and s.free(p,u-.85,u+.85,yy,yy+2.7) and s.frontfree(p,u,yy,1.1):
                     two=int(r.random()<.3);dw=1.6 if two else 1.;wput(s,p,u,yy,('doorS',dw,two,l),lambda a,b:doorS(dw,2.15,a,b,l,0,.16,two),dw,2.15,.16,pt=(acc,t));p.det.append((u-.95,u+.95,yy,yy+2.6))
                     if r.random()<.5: wput(s,p,u,yy+2.55,('canopy',2.),lambda:canopy(2.,1.1),lm=0)
@@ -96,7 +99,7 @@ def fac_shed(s,p):
         if yy is None: continue
         pg,pd=st.pgate if st.pgate is not None else .34,st.pdoor if st.pdoor is not None else .16;gw=round(min(4.,bw-1.),1);gh=3.6 if H-yy>6.4 else 3.
         if q<pg and gw>=2.4 and H-yy>gh+1.6 and s.free(p,u-gw/2-.3,u+gw/2+.3,yy,yy+gh+.6) and s.frontfree(p,u,yy,gw):
-            m=int(r.integers(1,10));c=int(r.integers(2));wput(s,p,u,yy,('rollB',gw,gh,m,l),lambda a,b:rollB(gw,gh,.25,a,b,l,0,'d%d'%m),gw,gh,.25,pt=((acc,hx('8a9296'))[c],t));p.det.append((u-gw/2-.3,u+gw/2+.3,yy,yy+gh+.7))
+            m=int(r.integers(1,10));c=int(r.integers(2));wput(s,p,u,yy,('rollC',gw,gh,m,l),lambda a,b:rollC(gw,gh,.25,a,b,l,0,'d%d'%m),gw,gh,.25,pt=((acc,hx('8a9296'))[c],t));p.det.append((u-gw/2-.3,u+gw/2+.3,yy,yy+gh+.7))
             if r.random()<.5: wput(s,p,u,yy+gh+.55,('canopy',gw+.6),lambda:canopy(gw+.6,1.6),lm=0)
             else: _lampw(s,p,u,yy+gh+.75,1)
         elif q<pg+pd and s.free(p,u-.8,u+.8,yy,yy+2.7) and s.frontfree(p,u,yy,1.1): wput(s,p,u,yy,('doorS',1.,0,l),lambda a,b:doorS(1.,2.15,a,b,l,0,.12),1.,2.15,.12,pt=(acc,t));p.det.append((u-.9,u+.9,yy,yy+2.6));_lampw(s,p,u,yy+2.7,1)

@@ -43,11 +43,12 @@ async function v2geo(h,B,sun,br){const S=k=>v2sec(h,B,k),Q=k=>h.s[k][1],lib=S('l
    for(let k=ch[3*nc+c],z=k+ch[4*nc+c];k<z;k++){const m=iB[k],o=cv[k],no=lib[nl+m],G=fx<0?LX:FX[fx],T=fx<0?t0[m]+(lf?no:0):FT[fx][m],N=fx<0?lf?lib[2*nl+m]:no:lib[(4+fx)*nl+m];if(cd[k]>0)for(let t=T*3;t<(T+N)*3;t++)IX[q++]=G[t]+o;else for(let t=T*3;t<(T+N)*3;t+=3){IX[q++]=G[t]+o;IX[q++]=G[t+2]+o;IX[q++]=G[t+1]+o}}
    RO[c*10+ro]=s;RO[c*10+ro+1]=q-s}await br()}
  if(!fr)for(let c=0;c<nc;c++)for(let j=0;j<2;j++){RO[c*10+4+j]=RO[c*10+6+j]=RO[c*10+j];RO[c*10+8+j]=RO[c*10+2+j]}
- return{buf,IX,RO,bb,nc,nv,nt}}
+ return{buf,IX,RO,bb,nc,nv,nt,dr:v2doors(h,B,{LV,LN,LB,LU,LX,lT,lM,v0,t0,lib,nl,nL,FX,FT})}}
 // bodies in cells of 4 m: turned boxes and slopes (stairs)
-function v2body(h,B){const bx=v2sec(h,B,'bx'),nb=h.s.bx[1],rp=v2sec(h,B,'rp'),nr=h.s.rp[1],N=nb+nr,BX=new Float32Array(N*12),AB=new Float32Array(N*4),RQ=new Float32Array(nr*3),m={BX,RQ,nb,NL:new Int32Array(4096),S:new Int32Array(N),st:0};let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+function v2body(h,B){const bx=v2sec(h,B,'bx'),nb=h.s.bx[1],rp=v2sec(h,B,'rp'),nr=h.s.rp[1],lv=[];for(const d of h.dor||[])d.k.forEach((_,j)=>lv.push([d,j?-1:1]));const N=nb+nr+lv.length,BX=new Float32Array(N*12),AB=new Float32Array(N*4),RQ=new Float32Array(nr*3),m={BX,RQ,nb,nd:nb+nr,dq:new Uint8Array(lv.length),NL:new Int32Array(4096),S:new Int32Array(N),st:0};let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
  for(let k=0;k<nb;k++){const g=j=>bx[j*nb+k],x=g(0),z=g(1),a=g(2),b=g(3),c=Math.cos(g(4)),s=Math.sin(g(4)),ex=Math.abs(a*c)+Math.abs(b*s),ez=Math.abs(a*s)+Math.abs(b*c);BX.set([x,z,a,b,c,s,g(5),g(6),0,g(7),g(8),0],k*12);AB.set([x-ex,z-ez,x+ex,z+ez],k*4)}
  for(let r=0;r<nr;r++){const g=j=>rp[j*nr+r],k=nb+r,a=g(0),b=g(1),c=g(2),d=g(3),y0=g(4),y1=g(5),z=g(6);BX.set([(a+c)/2,(b+d)/2,(c-a)/2,(d-b)/2,1,0,Math.max(g(7),Math.min(y0,y1)-6),Math.max(y0,y1),1,0,3,0],k*12);AB.set([a,b,c,d],k*4);const q=(y1-y0)/(z?d-b:c-a);RQ.set([y0-q*(z?b:a),z?0:q,z?q:0],r*3)}
+ lv.forEach(([d,e],i)=>{const k=nb+nr+i,x=d.p[0]-e*Math.cos(d.a)*(d.W/2-.03),z=d.p[2]+e*Math.sin(d.a)*(d.W/2-.03),r=d.l+.06;BX.set([x+e*(d.l/2-.028)*Math.cos(d.a),z-e*(d.l/2-.028)*Math.sin(d.a),d.l/2-.002,.03,Math.cos(d.a),Math.sin(d.a),d.p[1],d.p[1]+d.h,0,d.m,3,0],k*12);AB.set([x-r,z-r,x+r,z+r],k*4)});
  for(let k=0;k<N;k++){x0=Math.min(x0,AB[k*4]);z0=Math.min(z0,AB[k*4+1]);x1=Math.max(x1,AB[k*4+2]);z1=Math.max(z1,AB[k*4+3])}
  const X=m.X=Math.floor(x0/4)*4-4,Z=m.Z=Math.floor(z0/4)*4-4,A=m.A=Math.ceil((x1-X)/4)+1,C=m.C=Math.ceil((z1-Z)/4)+1,O=m.CO=new Int32Array(A*C+1),each=f=>{for(let k=0;k<N;k++)for(let i=Math.floor((AB[k*4]-X)/4),i1=Math.floor((AB[k*4+2]-X)/4);i<=i1;i++)for(let j=Math.floor((AB[k*4+1]-Z)/4),j1=Math.floor((AB[k*4+3]-Z)/4);j<=j1;j++)f(i*C+j,k)};each(c=>O[c+1]++);for(let c=0;c<A*C;c++)O[c+1]+=O[c];const w=O.slice(),I=m.CI=new Uint16Array(O[A*C]);each((c,k)=>I[w[c]++]=k);return m}
 // grid of the floor, way points between its cells, light for people

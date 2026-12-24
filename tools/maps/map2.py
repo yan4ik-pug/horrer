@@ -10,6 +10,13 @@ CMDW=spec('plaster','dfe0d6',b='brick',dmg=.3,st='off',acc=['4a6a7a'],pan=1,pdoo
 IWA=spec('plaster','e4e6de',b='brick',dmg=.14,bands=(1.35,'8b9c86','56685a'));IWC=spec('plaster','e8e9e4',b='brick',dmg=.12,bands=(1.35,'92a8b6','52697c'));IWK=spec('brick','e6e3dc',bands=(1.5,'c6ccc4','66766c'),bl='plaster');IWH=spec('corr','c6ced0');IWB=spec('conc','c4c8c8',bands=(1.6,'7d8c82','c8a030'),bl='plaster');IWP=spec('conc','a8acac');IWT=spec('conc','b4b8b6');IWR=spec('metal','a8b4b0')
 CL1=spec('conc','d2d4d0');CL2=spec('conc','dcdcd6',beam='x');CLM=spec('corr','aab4b4');CLB=spec('conc','a8acac',beam='x')
 DISC=[]
+CLO='mil'
+# passages with doors: v 0 window and plate, 1 louvres, 2 ribs, 3 half glazed; st 0 closed, 1/-1 open at the start
+_d=lambda c,v=0,st=0,k='S':dict(c=c,v=v,st=st,k=k)
+_K,_B,_W,_H='4a6a7a','4f6a56','56684e','3f6078'
+DOORS={1:_d(_H,2),2:_d(_H),4:_d(_H),5:_d(_K,3,1),6:_d(_K),7:_d(_K),33:_d(_W),34:_d(_W,0,1),35:_d(_W),45:_d(_B),46:_d(_B),47:_d(_B,3,1),66:_d('8a5a3a',1),19:_d(_K,2),30:_d(_W,2),
+ 8:_d('b8c0bc',3,1),9:_d('b8c0bc',3),10:_d('b8c0bc',3,1),11:_d('8a6a4a',1,0,'W'),12:_d('8a6a4a',1,1,'W'),13:_d('8a6a4a',1,0,'W'),15:_d('b8c0bc',3),16:_d('8a6a4a',1,1,'W'),17:_d('8a6a4a',1,0,'W'),18:_d('8a6a4a',1,1,'W'),
+ 31:_d(_W),36:_d(_W,1),37:_d(_W,2),48:_d('7a8a72',1,0,'W'),49:_d('7a8a72',1,1,'W'),50:_d('7a8a72',1,1,'W'),51:_d('7a8a72',1,0,'W'),52:_d('7a8a72',1,1,'W'),53:_d('7a8a72',1,0,'W'),54:_d('7a8a72',1,0,'W'),55:_d('7a8a72',1,1,'W'),57:_d('7a8a72',1,0,'W'),72:_d('5a6266',2)}
 def near_of(M):
     B=np.array([q['b'] for q in M.play])
     def near(p):
@@ -286,7 +293,7 @@ def props(M):
     P('jet',36.6,-27.4,180,y=0);P('jladder',37.9,-21.7,-90,y=0)
     for q in (('toolc',33.,-24.4,20),('engst',28.6,-30.6,12),('workb',22.5,-25.2,90,0),('workb',22.5,-28.4,90,1),('locker',22.35,-17.4,90,0),('locker',22.35,-31.6 if 0 else -19.2,90,1) if 0 else ('cyl',22.4,-23.2,90,1),('tugc',44.2,-21.6,-150),('mtrol',44.8,-29.6,10),('crate2',47.9,-18.4,3,0),('crate',46.2,-17.7,-6,1),('army',48.7,-20.4,90,0),('drum',49.3,-22.6,90),('barrel',49.2,-29.4,0,0),('barrel',49.4,-30.1,0,1) if 0 else ('cone',42.2,-32.4,0),('cone',31.4,-20.,0),('cone',42.,-21.6,0),('rack',28.6,-36.9,0,0) if 0 else ('rackS',28.6,-37.1,0,0),('rackS',31.6,-37.1,0,2),('crate2',24.2,-36.6,4,2),('crate',42.8,-36.8,3,0),('crate2',44.6,-37.,-3,1),('ibc',46.6,-39.2,0),('gas',23.,-21.4,0) if 0 else ('jerry',30.2,-32.4,40),('bagw',27.6,-19.2,10,0),('bagw',25.2,-19.6,-5,1),('pal1',24.4,-34.,90)): P(q[0],q[1],q[2],q[3],y=0,seed=q[4] if len(q)>4 else 0)
     rails(M,22.,-37.8,48.1,-37.8,4.4);put(('srailH',),lambda:srail(7.2,4.4),mv(48.06,0,-34.2));M.edge(48.0,-37.8,48.1,-30.6,0,5.4)
-    for q in (('crate2',30.4,-39.2,3,0),('crate',32.2,-39.3,-6,1),('army',26.4,-39.5,0,0),('locker',40.4,-39.72,0,1),('cabinet',42.,-39.74,0,0),('crate2',44.4,-39.2,0,2)): P(q[0],q[1],q[2],q[3],y=4.4,seed=q[4] if len(q)>4 else 0)
+    for q in (('crate',30.4,-39.34,1,0),('crateS',31.7,-39.52,-9,1),('army',26.4,-39.5,0,0),('locker',40.4,-39.72,0,1),('cabinet',42.,-39.74,0,0),('crate',44.4,-39.35,0,2)): P(q[0],q[1],q[2],q[3],y=4.4,seed=q[4] if len(q)>4 else 0)
     for x in (28.6,36.,43.4):
         for z in (-35.,-27.,-19.): M.lamp(x,shell_h(x)-.95,z,kind='hall',p=4.4)
     for x,z in ((25.,-38.9),(34.,-38.9),(43.,-38.9)): M.lamp(x,4.2,z,kind='tube',p=2.6)
@@ -297,7 +304,7 @@ def props(M):
     for x in (13.4,21.4):
         for z in (9.2,16.4,24.): M.lamp(x,8.8,z,kind='hall',p=4.)
     for x in (13.,21.): M.lamp(x,4.2,5.1,kind='tube',p=2.4)
-    P('crate2',20.6,5.,3,y=4.4,seed=0);P('crate',18.9,4.9,-5,y=4.4,seed=2)
+    P('crate',20.6,4.66,2,y=4.4,seed=0);P('crateS',22.,4.6,-8,y=4.4,seed=2)
     # bridge
     for x in (8.86,10.94):
         for z in np.arange(-15,3.1,3.): put(('bpost',),lambda:bpost(1.55),mv(x,5.4,z+(.06 if z<-14 else -.06 if z>2.5 else 0)))
@@ -329,7 +336,7 @@ def props(M):
         for z in (-6.6,-1.,4.6): P_col(M,x,z,4.2)
     for x in (-51.6,-46.,-41.6): P_col(M,x,-11.9,4.2)
     for q in (('console',-39.9,11.4,90,0) if 0 else ('crate2',-54.6,8.8,3,0),('crate2',-54.8,10.6,-3,1),('crate',-52.9,9.,10,2),('army',-54.9,13.6,90,0),('bagl',-50.4,11.,4,0),('crate2',-44.2,11.1,-3,2),('drum',-56.4,17.6,90),('drum',-56.4,15.8,86,1),('forklift',-52.4,15.6,-30),('pal1',-56.2,-1.,90),('pal0',-56.2,.6,88),('mtrol',-43.4,14.,95) if 0 else ('ibc',-41.8,18.9,0),('hedge',-45.,5.2,20,1),('crate2',-53.6,4.8,2,1),('crate',-39.,-9.4 if 0 else 7.6,4,1),('crate2',-39.2,5.8,-3,2),('barrel',-36.,-4.6,0,0),('barrel',-36.,-3.8,0,1),('cyl',-35.4,-7.6,-90,1),('crateL',-36.1,7.6 if 0 else 1.2,90,0),('crate2',-53.4,-12.9 if 0 else -2.4,3,2),('bench2',-35.5,-10.8 if 0 else -11.2,-90,0)): P(q[0],q[1],q[2],q[3],y=0,seed=q[4] if len(q)>4 else 0)
-    for q in (('crate2',-36.2,6.4,2,1),('crate',-36.,-7.,4,0),('army',-35.6,-9.6,90,0),('crate2',-44.8,-13.1,3,2),('crate',-52.4,-13.2,-4,1),('locker',-48.2,-13.7,0,0)): P(q[0],q[1],q[2],q[3],y=4.4,seed=q[4] if len(q)>4 else 0)
+    for q in (('crate',-35.67,6.4,2,1),('crateS',-35.46,5.2,-8,2),('crate',-35.67,-7.,1,0),('army',-35.6,-9.6,90,0),('crate',-44.8,-13.34,1,2),('crateS',-43.6,-13.52,12,0),('crate',-52.4,-13.34,-1,1),('locker',-48.2,-13.7,0,0)): P(q[0],q[1],q[2],q[3],y=4.4,seed=q[4] if len(q)>4 else 0)
     for x,z in ((-54.,-1.),(-54.,8.),(-38.6,-10.),(-46.,7.),(-46.,15.),(-54.,16.),(-38.4,2.)): M.lamp(x,10.,z,kind='hall',p=4.8)
     for x,z in ((-52.,-13.),(-46.,-13.),(-40.,-13.),(-36.3,-7.),(-36.3,0.),(-36.3,7.)): M.lamp(x,4.2,z,kind='tube',p=2.7)
     for x,z,a in ((-49.7,24.,0),(-44.3,24.,0)): M.lamp(x,3.4,z,side='e' if x<-47 else 'w',kind='wall',p=3.)

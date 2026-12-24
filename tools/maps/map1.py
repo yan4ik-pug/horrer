@@ -11,6 +11,12 @@ FARP=[spec('plaster',c,st='off',fh=3.1,acc=['5a6a72']) for c in ('dcd8cc','cfd2c
 SHIPB=spec('metal','22324a');SHIPW=spec('metal',WHT*1.05,st='ship');SHIPD=spec('metal','8a4a3a',b='plate');BULW=spec('metal','d8d8d2');HATCH=spec('metal','4f7a68');COAM=spec('metal','c8c8c0')
 ASP=spec('asph','f4f2ee',b='gravel');ASP2=spec('asph','dcdcdc',b='gravel');SLB=spec('slab','ffffff',b='asph');SLB2=spec('slab','eceae4',b='gravel');GRV=spec('gravel','ffffff',b='asph');CNF=spec('conc','d4d0c6');CNF2=spec('conc','bcc0be');QW=spec('conc','a8a49a');RFB=spec('asph','c8c4bc');RFM=spec('corr','a8aeb0');PLT=spec('plate','ffffff');PLTB=spec('metal','5a6468');WDF=spec('wood','b8a894');CBL=spec('conc','dcd8cc')
 IW1=spec('plaster','dfe3dc',b='brick',dmg=.2,bands=(1.35,'7fa09a','4a6a64'));IW2=spec('plaster','e8e2d2',b='brick',dmg=.15,bands=(1.2,'8fa8c0','4a6480'));IW3=spec('brick','e2d8d0',bands=(1.5,'c9cfc8','6a7a72'),bl='plaster');IW4=spec('corr','c8d0d0');IW5=spec('plaster','eef2f2',bands=(1.6,'a8c8d4','4a7a90'));CL1=spec('conc','cfccc4');CL2=spec('conc','d8d5cc',beam='x');CLM=spec('corr','9aa4a4')
+CLO='ind'
+# passages with doors: v 0 window and plate, 1 louvres, 2 ribs, 3 half glazed; st 0 closed, 1/-1 open at the start
+_d=lambda c,v=0,st=0,k='S':dict(c=c,v=v,st=st,k=k)
+_B,_R,_G,_Y,_S,_O='3f6078','7c3c34','4c6a58','a07c30','68727a','8a6a4a'
+DOORS={2:_d(_Y,2),4:_d(_B),9:_d(_B,0,1),10:_d(_B,1),7:_d(_B,0,1),15:_d(_R,2,1),18:_d(_R),20:_d(_R,1),25:_d(_R,3,1),19:_d(_S,3),27:_d(_G,2,1),29:_d(_G),30:_d(_G,3,1),26:_d(_G,3),31:_d(_O,1,0,'W'),32:_d(_O,1,1,'W'),33:_d(_O,1,0,'W'),34:_d(_O,1,1,'W'),
+ 44:_d(_Y),48:_d(_Y,1,1),49:_d(_Y),50:_d(_Y,2,1),46:_d(_S,3),52:_d(_S,0,1)}
 def near_of(M):
     B=np.array([q['b'] for q in M.play])
     def near(p):

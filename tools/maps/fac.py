@@ -9,7 +9,16 @@ def strip(s,p,u0,u1,v0,v1,n0,n1,l,t=W,skip='k',c=0.,b=None,dep=True,**k):
     q=chat(p,(u0+u1)/2,(v0+v1)/2);L=G();L.box(u0,u1,v0,v1,n0,n1,l,t,c,skip=skip,uo=(0,0),**k);L.fin();Mx=np.stack([p.R,p.Up,p.Nn,p.O],1);L.C[:]=q[4];L.Q=L.V[:,:2]-[q[0],q[2]];s.g.join(L,Mx)
     if dep: s.charts[q[4]]['dep'].append((u0,u1,v0,v1,n1))
 def sloped(s,p,u0,u1,a0,a1,h,n1,l,t=W):
-    """plinth whose foot follows the ground from a0 to a1"""
+    """plinth whose foot follows the ground from a0 to a1; made at the end, when the doors are known"""
+    s.plq.append((p,u0,u1,a0,a1,h,n1,l,t))
+def plinths(s):
+    """plinths go round the doors and gates"""
+    for p,u0,u1,a0,a1,h,n1,l,t in s.plq:
+        at=lambda u:a0+(a1-a0)*(u-u0)/max(u1-u0,1e-6);C=[(max(u0,a),min(u1,b)) for a,b,v0,v1 in p.holes if b>u0 and a<u1 and v0<at(min(max((a+b)/2,u0),u1))+h-.08]+[(max(u0,a),min(u1,b)) for a,b in getattr(p,'_pm',[]) if b>u0 and a<u1];U=[(u0,u1)]
+        for a,b in C: U=[q for x,z in U for q in ((x,min(z,a)),(max(x,b),z)) if q[1]-q[0]>.03]
+        for a,b in U: _sloped(s,p,a,b,at(a),at(b),h,n1,l,t)
+    s.plq=[]
+def _sloped(s,p,u0,u1,a0,a1,h,n1,l,t=W):
     q=chat(p,(u0+u1)/2,(a0+a1)/2+.1);L=G();e=.05;P=[(u0,a0-.1,n1),(u1,a1-.1,n1),(u1,a1+h-e,n1),(u0,a0+h-e,n1)];L.quad(*P,l,t,uv=[(x[0],x[1]) for x in P],n=(0,0,1));P=[(u0,a0+h-e,n1),(u1,a1+h-e,n1),(u1,a1+h,0),(u0,a0+h,0)];L.quad(*P,l,np.asarray(t)*1.05,uv=[(x[0],x[1]) for x in P])
     for x,a,sg in ((u0,a0,-1),(u1,a1,1)): P=[(x,a-.1,0),(x,a-.1,n1),(x,a+h-e,n1),(x,a+h,0)];L.quad(*P,l,np.asarray(t)*.95,uv=[(z[2],z[1]) for z in P],n=(sg,0,0))
     L.fin();L.C[:]=q[4];L.Q=L.V[:,:2]-[q[0],q[2]];s.g.join(L,np.stack([p.R,p.Up,p.Nn,p.O],1));s.charts[q[4]]['dep'].append((u0,u1,min(a0,a1),max(a0,a1)+h,n1))
@@ -55,6 +64,10 @@ def runs_top(s,p,H):
 def hole(s,p,u0,u1,v0,v1,d):
     p.holes.append((u0,u1,v0,v1));q=chat(p,(u0+u1)/2,(v0+v1)/2);s.charts[q[4]]['dep'].append((u0,u1,v0,v1,-d+.05))
 def wput(s,p,u,v,key,fn,w=None,h=None,d=0.,n=0.,**k):
+    if key[0]=='door' and key[5]==1 and w: p._pm=getattr(p,'_pm',[])+[(u-w/2-.19,u+w/2+.19)]
+    if key[0] in('door','doorS','doorR','roll','rollC') and getattr(s,'dor',None):
+        import dor
+        if dor.take(s,p,u,v,key,w,h,d,k): return
     if w: hole(s,p,u-w/2,u+w/2,v,v+h,d)
     s.put(key,fn,onw(p,u,v,n),lm=(p,u,v) if k.pop('lm',1) else None,**k);s.inst[-1]['wm']=1
 def outer(s,p,u,sg):
@@ -271,11 +284,13 @@ def bands(s,p):
     h,c,c2=p.s.bands
     for u0,u1,a0,a1,v0,tp in ground(s,p)[0]:
         if abs(a0-a1)>1e-3 or u1-u0<.05: continue
-        y=min(a0+h,tp)
-        if y-a0>.2: strip(s,p,u0,u1,a0,y,0,.006,p.s.bl or p.s.l,hx(c),skip='klrb',dep=False)
-        if a0+h+.05<=tp: strip(s,p,u0,u1,a0+h,a0+h+.045,0,.008,'plain',hx(c2),skip='klr',dep=False)
+        y=min(a0+h,tp);U=[(u0,u1)]
+        for a,b in getattr(p,'_bn',[]): U=[q for x,z in U for q in ((x,min(z,a)),(max(x,b),z)) if q[1]-q[0]>.02]
+        for u0,u1 in U:
+            if y-a0>.2: strip(s,p,u0,u1,a0,y,0,.006,p.s.bl or p.s.l,hx(c),skip='klrb',dep=False)
+            if a0+h+.05<=tp: strip(s,p,u0,u1,a0+h,a0+h+.045,0,.008,'plain',hx(c2),skip='klr',dep=False)
 def dress(s,seed=1):
-    s.seed_=seed;s.wq=[];s.alloc()
+    s.seed_=seed;s.wq=[];s.plq=[];s.alloc()
     for p in s.panels:
         if p.s is None: continue
         p.nr=s.near(p)
@@ -284,12 +299,13 @@ def dress(s,seed=1):
         if p.kind=='w' and p.open and p.s is not None: facade(s,p)
         elif p.kind=='c' and p.s is not None and p.s.beam: beams(s,p,ax=p.s.beam)
         elif p.kind=='w' and not p.open:
-            if p.s is not None and p.s.bands: bands(s,p)
             for q in s.fx:
                 if q['ax']==p.ax and q['sg']==p.sg and abs(q['at']-p.at)<.02:
                     u=(np.array(q['P'])-p.O)@p.R;v=q['P'][1]
                     if p.us[0]-.01<=u<=p.us[-1]+.01 and p.vs[0]-.3<=v<=p.vs[-1]+.3 and not q.get('done'): q['done']=1;q['f'](s,p,u,v)
-    ramps(s)
+    for p in s.panels:
+        if p.kind=='w' and not p.open and p.s is not None and p.s.bands: bands(s,p)
+    plinths(s);ramps(s)
     for p in s.panels: s.emit(p)
     s.flush();libsave()
 def fix(s,x,z,y,side,f):

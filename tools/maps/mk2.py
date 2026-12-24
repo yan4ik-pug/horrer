@@ -1,6 +1,6 @@
 """second half: drops the unseen, bakes the light, makes lists for drawing, packs"""
 import sys,importlib,time,pickle,json,zlib,base64,os,numpy as np,math
-import arch,nav,vis,bake
+import arch,nav,vis,bake,dor
 from geo import *
 from arch import SKY
 t0=time.time();log=lambda *a:print(*a,'|',round(time.time()-t0,1),flush=True)
@@ -24,7 +24,7 @@ def density(M,D):
     m=np.array([c.get('_m',(0.,0.)) for c in M.charts]);D['Q'][k]-=m[C]
 def chunks(M,D):
     """number of the draw list of every triangle of the walls and of every copy"""
-    pl=[q for q in M.ops if q['a']];x0=min(q['b'][0] for q in pl);x1=max(q['b'][2] for q in pl);z0=min(q['b'][1] for q in pl);z1=max(q['b'][3] for q in pl);room=np.array([q['a']==1 and q['y1']<SKY-1 and q['tag']!='door' and (q['b'][2]-q['b'][0])*(q['b'][3]-q['b'][1])>12 for q in M.ops]+[False])
+    pl=[q for q in M.ops if q['a']];x0=min(q['b'][0] for q in pl);x1=max(q['b'][2] for q in pl);z0=min(q['b'][1] for q in pl);z1=max(q['b'][3] for q in pl);room=np.array([q['a']==1 and q['y1']<SKY-1 and q['tag']!='door' and (q['tag']=='closet' or (q['b'][2]-q['b'][0])*(q['b'][3]-q['b'][1])>12) for q in M.ops]+[False])
     def key(P):
         i=np.clip(np.searchsorted(M.X,P[:,0])-1,0,M.nx-1);j=np.clip(np.searchsorted(M.Y,P[:,1])-1,0,M.ny-1);k=np.clip(np.searchsorted(M.Z,P[:,2])-1,0,M.nz-1);a=M.air_[i,j,k];r=room[a]&~M.sol[i,j,k];d=np.maximum(np.maximum(x0-P[:,0],P[:,0]-x1),np.maximum(z0-P[:,2],P[:,2]-z1));far=d>14;g=np.where(far,60.,17.);K=np.floor((P[:,0]+200)/g)*100+np.floor((P[:,2]+200)/g)+np.where(far,50000,0);B=np.array([q['b'] for q in M.ops]+[(0,0,1,1)],float)[a];nx=np.maximum(1,np.round((B[:,2]-B[:,0])/12.5));nz=np.maximum(1,np.round((B[:,3]-B[:,1])/12.5));cx=np.clip(np.floor((P[:,0]-B[:,0])/(B[:,2]-B[:,0])*nx),0,nx-1);cz=np.clip(np.floor((P[:,2]-B[:,1])/(B[:,3]-B[:,1])*nz),0,nz-1);return np.where(r,100000+a*64+cx*8+cz,K).astype(int)
     F=D['F'];na=D['na'];fa=F[F[:,0]<na];b=D['blk'][fa[:,0]];nb=b.max()+1;c=D['V'][fa].mean(1)+D['N'][fa[:,0]]*.12;n=np.bincount(b,minlength=nb);C=np.stack([np.bincount(b,c[:,j],nb)/np.maximum(n,1) for j in range(3)],1);kb=key(C)[b]
@@ -88,6 +88,10 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     keys=[];kid={}
     for q in M.inst:
         if q['k'] not in kid: kid[q['k']]=len(keys);keys.append(q['k'])
+    dr=getattr(M,'dor',None)
+    for q in (dr['L'] if dr else []):
+        for k in q['key']:
+            if k not in kid: kid[k]=len(keys);keys.append(k)
     P=[];lib=[];tot=dict(V=0,F=0)
     LV,LN,LU,LT,LM,LF=[],[],[],[],[],[]
     for k in keys:
@@ -109,7 +113,8 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     O.add('ch',T,0)
     F_=D['F'];E=vis.eyes(N,None);cht=np.zeros(len(F_),int);ma=F_[:,0]<na;cht[ma]=ct;iv=np.zeros(len(D['V']),int)
     for i,q in enumerate(M.inst): iv[q['v0']:q['v0']+q['nv']]=ci[i]
-    cht[~ma]=iv[F_[~ma][:,0]];cells,Q=vis.pvs(D['V'],F_,D['K'],cht,E);tc=np.bincount(cht,minlength=nc);t=Q@tc;log('lists',nc,'cells',len(cells),'triangles in sight: mean',int(t.mean()),'most',int(t.max()),'lists mean',round(Q.sum(1).mean(),1));O.add('pC',cells.astype(np.int16),1);O.add('pV',np.packbits(Q,axis=1,bitorder='little'),0)
+    cht[~ma]=iv[F_[~ma][:,0]];cells,Q=vis.pvs(D['V'],F_,D['K'],cht,E);tc=np.bincount(cht,minlength=nc);t=Q@tc;log('lists',nc,'cells',len(cells),'triangles in sight: mean',int(t.mean()),'most',int(t.max()),'lists mean',round(Q.sum(1).mean(),1));O.add('pC',cells.astype(np.int16),1);Q=np.concatenate([Q,dor.pvs(M,D,E)],1) if dr and dr['L'] else Q;O.add('pV',np.packbits(Q,axis=1,bitorder='little'),0)
+    if dr and dr['L']: dor.pack(M,O,hd,kid,D['dlit'],nc,ci,light8);log('doors',len(dr['L']))
     # ---- ways and bodies
     H=np.where(N['ok'],np.round((N['H']+3)*20)+1,0).astype(np.uint8);L_=[l for l in range(H.shape[2]) if H[...,l].any()];hd['nav']=[N['x0'],N['z0'],N['st'],H.shape[0],H.shape[1],len(L_)]
     O.add('nH',np.concatenate([H[...,l].ravel() for l in L_]),1);O.add('nW',np.concatenate([N['own'][...,l].ravel() for l in L_]),1);O.add('wp',N['W'].astype(np.float32),0);e=np.argwhere(np.triu(N['E'])>0);O.add('we',np.concatenate([e,np.round(N['E'][e[:,0],e[:,1]]*20)[:,None]],1).astype(np.int16),0);O.add('bx',N['box'].astype(np.float32),0);O.add('rp',np.array([[*q['b'],q['y0'],q['y1'],q['ax']=='z',q['k'].get('bot',-9)] for q in M.ramps],np.float32).reshape(-1,8),0)
@@ -131,7 +136,7 @@ def run(name,idx,fast,outdir):
     m=importlib.import_module(name);M,N,D,vo,v,nb=pickle.load(open(f'{name}_1.pk','rb'));M.near=m.near_of(M);log('loaded');pk_=next((a[3:] for a in sys.argv if a.startswith('pk=')),f'{name}_2.pk');only=os.path.exists(pk_) and 'pack' in sys.argv;D=prune(M,D,vo,v,nb) if not only else D;density(M,D) if not only else 0;log('left: corners',len(D['V']),'triangles',len(D['F']));L=getattr(m,'LOOK',bake.LOOK0);
     if only: M,N,D=pickle.load(open(pk_,'rb'));M.near=m.near_of(M)
     else:
-        D=bake.bake(M,L,fast=fast,D=D,gs=16 if fast else 100,log=log);D['prb']=probes(M,N,D,L);log('probes');[M.__dict__.pop(k) for k,x in list(M.__dict__.items()) if callable(x)]
+        D=bake.bake(M,L,fast=fast,D=D,gs=16 if fast else 100,log=log);D['prb']=probes(M,N,D,L);log('probes');D['dlit']=dor.light(M,L,log) if getattr(M,'dor',None) else None;[M.__dict__.pop(k) for k,x in list(M.__dict__.items()) if callable(x)]
         if hasattr(m,'SEA'): D['sea']=water(m)
         pickle.dump((M,N,D),open(f'{name}_2.pk','wb'),protocol=4);M.near=m.near_of(M)
     ct,ci,nc=chunks(M,D);os.makedirs(outdir,exist_ok=True);packit(M,N,D,ct,ci,nc,m,f'{outdir}/{idx}.json',L)

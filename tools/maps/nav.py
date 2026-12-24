@@ -103,6 +103,28 @@ def cover(H,ok,C,P,R):
             if dx*dx+dz*dz>R*R: continue
             O[a,b]=line(H,ok,C[a,0],C[a,1],C[a,2],P[b,0],P[b,1],P[b,2])
     return O
+def track(H,ok,A,G,wd):
+    """the shortest way over the squares from one of A to one of G, off the walls where it can be"""
+    import heapq
+    A=[tuple(int(v) for v in q) for q in A];D={q:0. for q in A};pr={};h=[(0.,q) for q in A];heapq.heapify(h);done=set()
+    while h:
+        c,q=heapq.heappop(h)
+        if q in done: continue
+        done.add(q)
+        if q in G and q not in A:
+            P=[q]
+            while q in pr: q=pr[q];P.append(q)
+            return P[::-1]
+        i,j,l=q;y=H[i,j,l]
+        for a in range(-1,2):
+            for b in range(-1,2):
+                if a==0 and b==0: continue
+                k=near_(H,ok,i+a,j+b,y,.45)
+                if k<0: continue
+                if a and b and (near_(H,ok,i+a,j,y,.5)<0 or near_(H,ok,i,j+b,y,.5)<0): continue
+                w=(i+a,j+b,int(k));e=c+math.hypot(a,b)*(1+.6/max(float(wd[w]),.5))
+                if e<D.get(w,1e9): D[w]=e;pr[w]=q;heapq.heappush(h,(e,w))
+    return None
 def nav(M,start,log=print):
     t=time.time();S=solids(M);bx=[]
     for b in S: bx.append(((b[0]+b[1])/2,(b[4]+b[5])/2,(b[1]-b[0])/2,(b[5]-b[4])/2,0.,b[2],b[3],getattr(M,'gm',0) if b[3]<.01 else 0,3))
@@ -113,10 +135,12 @@ def nav(M,start,log=print):
             F=[f for f in floors(M,x0+(i+.5)*ST,z0+(j+.5)*ST) if f>-2.6 and f<9]
             for l,y in enumerate(F[:L]): H[i,j,l]=y
     ok=_walk(H,q,x0,z0,.36,ST)
+    if getattr(M,'dor',None):
+        import dor;dor.forced(M,H,ok,x0,z0,q)
     def at(x,z,y=None):
         i,j=int((x-x0)/ST),int((z-z0)/ST);b=[l for l in range(L) if ok[i,j,l]]
         return i,j,(b[0] if y is None else min(b,key=lambda l:abs(H[i,j,l]-y))) if b else None
-    s=at(*start);R=flood(H,ok,*s);log('walkable',ok.sum(),'reached',R.sum(),round(time.time()-t,1));ok=R
+    s=at(*start);R=flood(H,ok,*s);log('walkable',ok.sum(),'reached',R.sum(),round(time.time()-t,1));std=ok.copy();ok=R
     # way points
     C=np.argwhere(ok);from scipy import ndimage as ndi
     d=np.zeros(ok.shape)
@@ -155,8 +179,24 @@ def nav(M,start,log=print):
             D=math.hypot(w[0]-W_[b][0],w[1]-W_[b][1])*ST
             if D<17 and line(H,ok,*w,*W_[b]) and line(H,ok,*W_[b],*w): E2[n,b]=E2[b,n]=D+abs(H[w]-H[W_[b]])
         E=E2;v=cover(H,ok,np.array([w],np.int64),CC,17.)[0];d1=dd(w);d1[~v]=1e9;DD=np.vstack([DD,d1])
+    # a part that nobody sees through one cell: along the shortest way over the squares
+    for it in range(30):
+        nc,lb=connected_components(E)
+        if nc<2: break
+        big=np.argmax(np.bincount(lb));sm=[i for i in range(len(W_)) if lb[i]!=big];P=track(H,ok,[W_[i] for i in sm if lb[i]==lb[sm[0]]],{tuple(W_[i]):i for i in range(len(W_)) if lb[i]!=lb[sm[0]]},d)
+        if P is None: log('NOT JOINED',W_[sm[0]]);break
+        k=0;new=[]
+        while k<len(P)-1:
+            j=len(P)-1
+            while j>k+1 and not (math.hypot(P[k][0]-P[j][0],P[k][1]-P[j][1])*ST<16.5 and line(H,ok,*P[k],*P[j]) and line(H,ok,*P[j],*P[k])): j-=1
+            k=j
+            if k<len(P)-1: new.append(P[k])
+        n0=len(W_);W_+=[tuple(int(v) for v in q) for q in new];E2=links(W_)
+        for u_,v_ in zip([P[0]]+new,new+[P[-1]]): # the pieces of the way itself are links for sure
+            a_,b_=W_.index(tuple(u_)),W_.index(tuple(v_));E2[a_,b_]=E2[b_,a_]=max(E2[a_,b_],math.hypot(u_[0]-v_[0],u_[1]-v_[1])*ST+abs(H[tuple(u_)]-H[tuple(v_)]))
+        E=E2;log('joined by',len(new),'points at',[(round(x0+(a+.5)*ST,1),round(float(H[a,b,l]),1),round(z0+(b+.5)*ST,1)) for a,b,l in new[:6]])
     C=np.argwhere(ok);CC=C.astype(np.int64);nc,_=connected_components(E);log('points',len(W_),'links',int((E>0).sum()/2),'parts',nc,round(time.time()-t,1));V=cover(H,ok,np.array(W_,np.int64),CC,17.);PW=np.array(W_,float);DD=np.hypot(PW[:,None,0]-CC[None,:,0],PW[:,None,1]-CC[None,:,1]);DD[~V]=1e9;no,ty=(255,np.uint8) if len(W_)<255 else (65535,np.uint16);own=np.full(ok.shape,no,ty);own[C[:,0],C[:,1],C[:,2]]=np.where(DD.min(0)<1e8,DD.argmin(0),no);log('cells without a point',int((own[ok]==no).sum()))
-    return dict(H=H,ok=ok,x0=x0,z0=z0,st=ST,box=bx,own=own,W=np.array([(x0+(a+.5)*ST,H[a,b,l],z0+(b+.5)*ST) for a,b,l in W_]),E=E,cells=C)
+    return dict(H=H,ok=ok,std=std,x0=x0,z0=z0,st=ST,box=bx,own=own,W=np.array([(x0+(a+.5)*ST,H[a,b,l],z0+(b+.5)*ST) for a,b,l in W_]),E=E,cells=C)
 def reown(N):
     """the nearest seen way point of every cell once more (old files kept it in one byte)"""
     H,ok,W=N['H'],N['ok'],N['W'];C=np.argwhere(ok);PW=[]

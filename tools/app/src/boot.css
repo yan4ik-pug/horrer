@@ -79,3 +79,6 @@ body.tib #hud,body.tib #cross,body.tib #bBuy,body.tib #ctl,body.tib #msg,body.ti
 #cut{position:fixed;inset:0;z-index:240;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}#cut.on{opacity:1}
 /* the agent of each side */
 #agStage .agtag{flex-direction:row!important;align-items:center;gap:10px;left:12px!important}#agStage .agtag b{font-size:16px!important;letter-spacing:0!important;white-space:nowrap}#agsw{display:flex;gap:5px;pointer-events:auto}#agsw button{position:relative;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(9,13,19,.6);color:#cfd8e3;font:15px 'Russo One',sans-serif}#agsw button:after{content:"";position:absolute;inset:-6px -2px}#agsw button.sel{background:#6db4ff;border-color:#6db4ff;color:#0b1017}#agsw button+button.sel{background:#ff9d45;border-color:#ff9d45}
+/* mark of a side */
+.sd{display:inline-block;flex:none;font:12px/20px 'Russo One',sans-serif;min-width:26px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:5px;text-align:center;font-style:normal;color:#0b1017}.sd.s0{background:#6db4ff}.sd.s1{background:#ff9d45}
+.it{position:relative}.it .sd{position:absolute;left:5px;top:5px}#buyS{font-size:15px;line-height:30px;min-width:40px;height:30px;border-radius:7px}

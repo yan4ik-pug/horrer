@@ -3,6 +3,10 @@ const ML={on:0},TI={on:0,T:0};
 const MLF=[
  [0,'Присядь перед пострілом: кулі летять купчастіше.'],
  [0,'Перша куля, коли стоїш на місці, летить майже точно в центр.'],
+ [0,'У СТ і Т різні гвинтівки: у Т «Автомат», у СТ «Вихор», «Тиша» і «Бульдог».'],
+ [0,'«Автомат» вбиває зблизька одним пострілом у голову навіть крізь шолом.'],
+ [0,'СТ починає з тихим пістолетом, Т зі звичайним.'],
+ [0,'Кусачки може купити тільки СТ.'],
  [0,'Кусачки знешкоджують заряд за 5 секунд. Без них треба 10.'],
  [0,'Після закладення заряд вибухає через 40 секунд.'],
  [0,'Дим стоїть 15 секунд. Вороги крізь нього не бачать.'],
@@ -36,7 +40,7 @@ function mlOpen(){if(ML.on)return;let e=$('ml');if(!e){e=document.createElement(
  const i=e.querySelector('.mi');i.style.backgroundImage='url(maps/w'+mapI+'.jpg?v=1),url(data:image/jpeg;base64,'+MBG[mapI]+')';
  $('mlG').textContent=GMN[gm]+(gm==5&&CUP&&cupOpp()!=null?': '+CTM[CUP.t][0]+' проти '+CTM[cupOpp()][0]:'');$('mlN').textContent=MAPS[mapI].n;$('mlX').style.display='';
  MLB=[];mlFact();clearInterval(ML.fi);ML.fi=setInterval(mlFact,4600);
- Object.assign(ML,{on:1,p:0,pt:-1,t0:performance.now(),q:null,n:0});mlNeed().forEach(n=>agGet(n));for(const i of [0,6])glSkinMat(MKEY[W[i].m||W[i].t],skinFor(i));e.className='on';mlSay('Завантажую карту');mlTick()}
+ Object.assign(ML,{on:1,p:0,pt:-1,t0:performance.now(),q:null,n:0});mlNeed().forEach(n=>agGet(n));for(const i of [myRf(0),myRf(1),pst(0),pst(1)])glSkinMat(MKEY[W[i].m||W[i].t],skinFor(i));e.className='on';mlSay('Завантажую карту');mlTick()}
 function mlSay(t){UT('mlT',t)}
 function mlBar(p){ML.p=Math.max(ML.p,p);const n=Math.round(ML.p*100);if(n!==ML.pt){ML.pt=n;$('mlP').textContent=n+'%';$('mlB').style.transform='scaleX('+ML.p+')'}}
 function mlBack(){if(ML.on!==1)return;ML.on=0;clearInterval(ML.fi);$('ml').className='';if(touch&&document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
@@ -72,10 +76,10 @@ function tiFind(ref){const C=spots.filter(q=>dst(q,ref)<26&&Math.abs((q.y||0)-(r
    d.set(-fx,.02,-fz).normalize();const h=wallRay(o.set(q.x-fx*1.6,y+1.7,q.z-fz*1.6),d,60),far=h?h.distance:60;if(far<1.2)continue;
    const w=Math.min(r,4)+Math.min(r2,2)+Math.min(side,1.5)+lit*3+(s.x*fx+s.z*fz)*lit*2.2+Math.min(far,24)*.13-dst(q,ref)*.09;if(w>bs){bs=w;B={x:q.x,y,z:q.z,a}}}}
  return B}
-const TIW=[[6,[9,10,4,8]],[0,[2,3,4,0]]];
+const TIW=[[9,10,4,8],[2,3,4,0]];
 function tiStart(half){const s=mySide(),ref=SPW?(defR?SPW.ct:SPW.t):{x:P.x,y:P.y,z:P.z},c=tiFind(ref);if(!c)return 0;
- if(EMO.on)emoStop();const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,TIW[s][0],1);botPF(EMO.m);
- const L=[{m:EMO.m,g:EMO.g,n:ACC.n||'Ти',me:1}];bots.forEach(b=>{if(b.on&&b.team==0&&b.body&&L.length<5){const k=L.length-1;L.push({m:b,g:b.g,n:b.name,w:b.w,p:b.g.position.clone(),r:b.g.rotation.y});b.ti=1;tiGun(b,TIW[s][1][k%4]);botLODb(b,0)}else if(b.on)b.g.visible=false});
+ if(EMO.on)emoStop();const ai=myAg();if(!EMO.g)EMO.g=new THREE.Group();if(EMO.ai!==ai||!AGF[ai]){EMO.g.clear();EMO.m=buildModel(EMO.g,AG[ai]);EMO.ai=ai}scene.add(EMO.g);EMO.g.visible=true;Object.assign(EMO.m,{g:EMO.g,on:true,alive:true,crv:0,fall:1});TI.me=EMO.m;tiGun(EMO.m,myRf(s),1);botPF(EMO.m);
+ const L=[{m:EMO.m,g:EMO.g,n:ACC.n||'Ти',me:1}];bots.forEach(b=>{if(b.on&&b.team==0&&b.body&&L.length<5){const k=L.length-1;L.push({m:b,g:b.g,n:b.name,w:b.w,p:b.g.position.clone(),r:b.g.rotation.y});b.ti=1;tiGun(b,TIW[s][k%4]);botLODb(b,0)}else if(b.on)b.g.visible=false});
  const fx=Math.sin(c.a),fz=Math.cos(c.a),rx=fz,rz=-fx,ord=L.length==2?[.5,-.5]:[0,-1,1,-2,2];L.forEach((o,i)=>{const k=ord[i],x=c.x+rx*k*1.06-fx*Math.abs(k)*.52,z=c.z+rz*k*1.06-fz*Math.abs(k)*.52,y=BM.m?floorAt(x,z,c.y+.5):0;o.g.position.set(x,y,z);o.g.rotation.set(0,c.a+Math.PI-k*.13,0);o.k=k;o.ph=i*1.7;tiLit(o)});
  Object.assign(TI,{on:1,T:0,c,L,s,half});document.body.classList.add('tib');
  let e=$('ti');if(!e){e=document.createElement('div');e.id='ti';document.body.append(e);e.addEventListener('click',()=>{if(TI.on&&!ML.on&&TI.T>.7)tiEnd()})}

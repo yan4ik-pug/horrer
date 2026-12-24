@@ -1,0 +1,16 @@
+// the way into a match: node mlt.js page tag map mode side W H [js after] -> pictures qk/{tag}_{a load, b load later, c team, d team later, e fight}.png
+const {chromium}=require('playwright');const path=require('path');const S='/tmp/claude-0/s/820588600785/scratchpad';const [,,page='test.html',tag='ml',M='0',G='1',SD_='',W='580',H='276',JS='']=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const c=await b.newContext({viewport:{width:+W,height:+H},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push('C '+m.text())});
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(S,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.addInitScript(()=>localStorage.setItem('shturm',JSON.stringify({inv:[78,79],equip:[0,1,19,78],money:800,gift6:1,gift7:1,gift8:1,gift9:1,set:{q:2,vol:0}})));
+await p.goto('https://game.test/'+page+'?boot');await p.waitForFunction(()=>!document.getElementById('boot')&&window._T,null,{timeout:60000});const t0=Date.now();
+await p.evaluate(([M,G,sd])=>{document.querySelector('#tabs [data-p=pPlay]').click();document.querySelector(`#mapSel [data-m="${M}"]`).click();document.querySelector(`#modeSel [data-g="${G}"]`).click();if(sd!==''){const r=Math.random;window._side=+sd}},[M,G,SD_]);
+await p.waitForTimeout(150);const log=[];const T=()=>Date.now()-t0;
+if(SD_!=='')await p.evaluate(sd=>{window._rnd=Math.random;const T=_T;window.__sd=+sd},SD_);
+await p.evaluate(()=>{const o=Math.random;if(window.__sd!=null){let n=0;Math.random=()=>{const e=new Error().stack;return /startMatch/.test(e)&&!/resetRound|loadout|halfReset/.test(e)?(_T.mySideIs(window.__sd)?0:.999):o()}}document.getElementById('go').click()});
+await p.waitForTimeout(700);await p.screenshot({path:`qk/${tag}_a.png`});log.push(['a',T()]);await p.waitForTimeout(1200);await p.screenshot({path:`qk/${tag}_b.png`});log.push(['b',T()]);
+await p.waitForFunction(()=>{const m=document.getElementById('ml');return !m.className||/off/.test(m.className)},null,{timeout:60000,polling:50});log.push(['open',T()]);
+const ti=await p.evaluate(()=>{const t=document.getElementById('ti');return !!t&&/on/.test(t.className)});
+if(ti){await p.waitForFunction(()=>_T.TI.T>1.1,null,{timeout:60000,polling:50});await p.screenshot({path:`qk/${tag}_c.png`});log.push(['c',T()]);await p.waitForFunction(()=>_T.TI.T>3.4,null,{timeout:60000,polling:50});await p.screenshot({path:`qk/${tag}_d.png`});await p.waitForFunction(()=>!_T.TI.on,null,{timeout:60000,polling:50})}
+await p.waitForTimeout(900);await p.screenshot({path:`qk/${tag}_e.png`});log.push(['e',T()]);if(JS)console.log(JSON.stringify(await p.evaluate(JS)));
+console.log(tag,JSON.stringify(log),'ti',ti,JSON.stringify(await p.evaluate(()=>({st:_T.state,fr:+_T.freezeT.toFixed(1),defR:_T.defR,P:[_T.P.x,_T.P.z].map(v=>+v.toFixed(1)),bots:_T.bots.filter(b=>b.on).map(b=>b.name+(b.g.visible?'':'!')).join(' ')}))),JSON.stringify([...new Set(errs)].slice(0,5)));await b.close()})().catch(e=>{console.log('ERR',tag,e.message.slice(0,500));process.exit(1)});

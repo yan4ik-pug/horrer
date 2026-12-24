@@ -70,7 +70,7 @@ def line(H,ok,i0,j0,l0,i1,j1,l1):
     if n==0: return l0==l1
     y=H[i0,j0,l0]
     for k in range(1,n+1):
-        t=k/n;a=i0+(i1-i0)*t;b=j0+(j1-j0)*t;i=int(math.floor(a+.5));j=int(math.floor(b+.5));l=near_(H,ok,i,j,y,.52)
+        t=k/n;a=i0+(i1-i0)*t;b=j0+(j1-j0)*t;i=int(math.floor(a+.5));j=int(math.floor(b+.5));l=near_(H,ok,i,j,y,.45)
         if l<0: return False
         y=H[i,j,l]
         # corners: do not cut them
@@ -86,7 +86,7 @@ def flood(H,ok,I,J,L_):
         for a in range(-1,2):
             for b in range(-1,2):
                 if a==0 and b==0: continue
-                k=near_(H,ok,i+a,j+b,H[i,j,l],.5)
+                k=near_(H,ok,i+a,j+b,H[i,j,l],.45)
                 if k<0 or S[i+a,j+b,k]: continue
                 if a!=0 and b!=0 and (near_(H,ok,i+a,j,H[i,j,l],.5)<0 or near_(H,ok,i,j+b,H[i,j,l],.5)<0): continue
                 S[i+a,j+b,k]=True;st.append((i+a,j+b,k))
@@ -153,8 +153,13 @@ def nav(M,start,log=print):
             D=math.hypot(w[0]-W_[b][0],w[1]-W_[b][1])*ST
             if D<17 and line(H,ok,*w,*W_[b]) and line(H,ok,*W_[b],*w): E2[n,b]=E2[b,n]=D+abs(H[w]-H[W_[b]])
         E=E2;v=cover(H,ok,np.array([w],np.int64),CC,17.)[0];d1=dd(w);d1[~v]=1e9;DD=np.vstack([DD,d1])
-    C=np.argwhere(ok);CC=C.astype(np.int64);nc,_=connected_components(E);log('points',len(W_),'links',int((E>0).sum()/2),'parts',nc,round(time.time()-t,1));V=cover(H,ok,np.array(W_,np.int64),CC,17.);PW=np.array(W_,float);DD=np.hypot(PW[:,None,0]-CC[None,:,0],PW[:,None,1]-CC[None,:,1]);DD[~V]=1e9;own=np.full(ok.shape,255,np.uint8);own[C[:,0],C[:,1],C[:,2]]=np.where(DD.min(0)<1e8,DD.argmin(0),255);log('cells without a point',int((own[ok]==255).sum()))
+    C=np.argwhere(ok);CC=C.astype(np.int64);nc,_=connected_components(E);log('points',len(W_),'links',int((E>0).sum()/2),'parts',nc,round(time.time()-t,1));V=cover(H,ok,np.array(W_,np.int64),CC,17.);PW=np.array(W_,float);DD=np.hypot(PW[:,None,0]-CC[None,:,0],PW[:,None,1]-CC[None,:,1]);DD[~V]=1e9;no,ty=(255,np.uint8) if len(W_)<255 else (65535,np.uint16);own=np.full(ok.shape,no,ty);own[C[:,0],C[:,1],C[:,2]]=np.where(DD.min(0)<1e8,DD.argmin(0),no);log('cells without a point',int((own[ok]==no).sum()))
     return dict(H=H,ok=ok,x0=x0,z0=z0,st=ST,box=bx,own=own,W=np.array([(x0+(a+.5)*ST,H[a,b,l],z0+(b+.5)*ST) for a,b,l in W_]),E=E,cells=C)
+def reown(N):
+    """the nearest seen way point of every cell once more (old files kept it in one byte)"""
+    H,ok,W=N['H'],N['ok'],N['W'];C=np.argwhere(ok);PW=[]
+    for x,y,z in W: i,j=int(round((x-N['x0'])/ST-.5)),int(round((z-N['z0'])/ST-.5));PW.append((i,j,int(np.argmin(np.where(ok[i,j],abs(H[i,j]-y),1e9)))))
+    PW=np.array(PW,np.int64);V=cover(H,ok,PW,C.astype(np.int64),17.);DD=np.hypot(PW[:,None,0]-C[None,:,0],PW[:,None,1]-C[None,:,1]).astype(float);DD[~V]=1e9;no,ty=(255,np.uint8) if len(W)<255 else (65535,np.uint16);own=np.full(ok.shape,no,ty);own[C[:,0],C[:,1],C[:,2]]=np.where(DD.min(0)<1e8,DD.argmin(0),no);N['own']=own;return N
 def picture(M,N,file,k=6):
     from PIL import Image,ImageDraw
     H,ok=N['H'],N['ok'];A,B,L=H.shape;im=np.full((B,A,3),40,np.uint8)

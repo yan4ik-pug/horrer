@@ -3,6 +3,7 @@ import sys,pickle,numpy as np,time
 import arch,nav,vis,bake
 from rt import RT
 def run(name,n=1500):
+    import importlib;m_=importlib.import_module(name)
     M,N,D,vo,v,nb=pickle.load(open(f'{name}_1.pk','rb'));F=D['F'];K=D['K'][F[:,0]];sol=F[K<1.5];V=D['V'];rt=RT(V,sol);g=np.cross(V[sol[:,1]]-V[sol[:,0]],V[sol[:,2]]-V[sol[:,0]]);g/=np.linalg.norm(g,axis=1)[:,None]+1e-12;ob=vo[sol[:,0]]
     H,ok=N['H'],N['ok'];C=np.argwhere(ok);r=np.random.default_rng(3);C=C[r.choice(len(C),min(900,len(C)),False)];E=np.stack([N['x0']+(C[:,0]+.5)*N['st'],H[C[:,0],C[:,1],C[:,2]]+1.62,N['z0']+(C[:,1]+.5)*N['st']],1);R={};void={}
     names=lambda o:('wall',) if o<nb else M.inst[o-nb]['k']
@@ -19,7 +20,7 @@ def run(name,n=1500):
     for k,q in L[:40]: print(q[0],round(q[1],2),k,'at',np.round(q[2],1).tolist(),'from',np.round(q[3],1).tolist())
     print('nothing below the horizon:',sorted(((a,b[0],np.round(b[1],2).tolist()) for a,b in void.items()),key=lambda x:-x[1])[:12])
     # things in the air
-    hang={'Lhang','Lbulb','Llantern','uniq','intr','vault','dome','minaret','badgir','laundry','viga','span','vous','beam'};out=[]
+    hang=set(getattr(m_,'SOFT',()))|{'cname','stan','crail','track','fender','kerb','Ltube','Lhall','Lwall','lampw','cleaf','Lhang','Lbulb','Llantern','uniq','intr','vault','dome','minaret','badgir','laundry','viga','span','vous','beam'};out=[]
     for i,q in enumerate(M.inst):
         if q['lm'] or q.get('wm') or q['k'][0] in hang or q['tag']=='hang': continue
         P=V[q['v0']:q['v0']+q['nv']];lo=P[:,1].min();c=P.mean(0)

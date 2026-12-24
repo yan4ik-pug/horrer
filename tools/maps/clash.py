@@ -5,16 +5,17 @@ from fac import solid_at
 def pts(m,n=160):
     """places on the surface of a model"""
     F=m.F;V=m.V;a=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)+1e-9;r=np.random.default_rng(1);i=r.choice(len(F),n,p=a/a.sum());u=r.random((n,2));k=u.sum(1)>1;u[k]=1-u[k];return V[F[i,0]]+(V[F[i,1]]-V[F[i,0]])*u[:,:1]+(V[F[i,2]]-V[F[i,0]])*u[:,1:]
+SOFT_={'cname','stan','crail','track','fender','kerb','Ltube','Lhall','Lwall','lampw','cleaf'}
 SOFT={'bush','agave','tuft','palm','palmS','uniq','hills','laundry','intr','vault','Lhang','potL','planter','viga'}
 def run(name,wall=1):
-    m,M=model(name);I=[]
+    m,M=model(name);I=[];SOFT.update(getattr(m,'SOFT',()))
     for k,m_ in M.lib.items():
         m_.fin()
         if not np.isfinite(m_.V).all() or not len(m_.F): print('BAD',k,len(m_.F),int((~np.isfinite(m_.V)).sum()));m_.V=np.nan_to_num(m_.V)
         m_._p=pts(m_) if len(m_.F) else np.zeros((1,3));m_._b=(m_.V.min(0),m_.V.max(0)) if len(m_.V) else (np.zeros(3),np.zeros(3))
     for i,q in enumerate(M.inst):
         n=q['k'][0]
-        if n in SOFT: continue
+        if n in SOFT or n in SOFT_ or q['lm']: continue
         L=M.lib[q['k']];A=q['M'];P=L._p@A[:,:3].T+A[:,3]
         if M.near_xz(P[:,0].mean(),P[:,2].mean())>9: continue
         I.append((i,q,P,P.min(0),P.max(0),L))

@@ -26,7 +26,7 @@ def chunks(M,D):
     """number of the draw list of every triangle of the walls and of every copy"""
     pl=[q for q in M.ops if q['a']];x0=min(q['b'][0] for q in pl);x1=max(q['b'][2] for q in pl);z0=min(q['b'][1] for q in pl);z1=max(q['b'][3] for q in pl);room=np.array([q['a']==1 and q['y1']<SKY-1 and q['tag']!='door' and (q['b'][2]-q['b'][0])*(q['b'][3]-q['b'][1])>12 for q in M.ops]+[False])
     def key(P):
-        i=np.clip(np.searchsorted(M.X,P[:,0])-1,0,M.nx-1);j=np.clip(np.searchsorted(M.Y,P[:,1])-1,0,M.ny-1);k=np.clip(np.searchsorted(M.Z,P[:,2])-1,0,M.nz-1);a=M.air_[i,j,k];r=room[a]&~M.sol[i,j,k];d=np.maximum(np.maximum(x0-P[:,0],P[:,0]-x1),np.maximum(z0-P[:,2],P[:,2]-z1));far=d>14;g=np.where(far,60.,17.);K=np.floor((P[:,0]+200)/g)*100+np.floor((P[:,2]+200)/g)+np.where(far,50000,0);return np.where(r,100000+a,K).astype(int)
+        i=np.clip(np.searchsorted(M.X,P[:,0])-1,0,M.nx-1);j=np.clip(np.searchsorted(M.Y,P[:,1])-1,0,M.ny-1);k=np.clip(np.searchsorted(M.Z,P[:,2])-1,0,M.nz-1);a=M.air_[i,j,k];r=room[a]&~M.sol[i,j,k];d=np.maximum(np.maximum(x0-P[:,0],P[:,0]-x1),np.maximum(z0-P[:,2],P[:,2]-z1));far=d>14;g=np.where(far,60.,17.);K=np.floor((P[:,0]+200)/g)*100+np.floor((P[:,2]+200)/g)+np.where(far,50000,0);B=np.array([q['b'] for q in M.ops]+[(0,0,1,1)],float)[a];nx=np.maximum(1,np.round((B[:,2]-B[:,0])/12.5));nz=np.maximum(1,np.round((B[:,3]-B[:,1])/12.5));cx=np.clip(np.floor((P[:,0]-B[:,0])/(B[:,2]-B[:,0])*nx),0,nx-1);cz=np.clip(np.floor((P[:,2]-B[:,1])/(B[:,3]-B[:,1])*nz),0,nz-1);return np.where(r,100000+a*64+cx*8+cz,K).astype(int)
     F=D['F'];na=D['na'];fa=F[F[:,0]<na];b=D['blk'][fa[:,0]];nb=b.max()+1;c=D['V'][fa].mean(1)+D['N'][fa[:,0]]*.12;n=np.bincount(b,minlength=nb);C=np.stack([np.bincount(b,c[:,j],nb)/np.maximum(n,1) for j in range(3)],1);kb=key(C)[b]
     # big outer walls are cut by their triangles
     I=[]
@@ -64,6 +64,19 @@ def wrapuv(U,F,L,n):
     for j in range(2):
         lo=np.full(m,1e9);np.minimum.at(lo,lab,U[:,j]);t=T if j==0 else T;tt=np.zeros(m);tt[lab]=t;k=np.floor(lo/tt)*tt;U[:,j]-=k[lab]
     return U
+def water(m):
+    """net of the sea: places, sun, open sky, foam at the walls; m.SEA=dict(y, X lines, Z lines, on(x,z) -> is there water)"""
+    W_=m.SEA;y=W_['y'];X=np.array(W_['X'],float);Z=np.array(W_['Z'],float);cx,cz=np.meshgrid((X[:-1]+X[1:])/2,(Z[:-1]+Z[1:])/2,indexing='ij');on=W_['on'](cx,cz);nx,nz=len(X),len(Z);idx=np.arange(nx*nz).reshape(nx,nz);c=np.argwhere(on);q=np.stack([idx[c[:,0],c[:,1]],idx[c[:,0],c[:,1]+1],idx[c[:,0]+1,c[:,1]+1],idx[c[:,0]+1,c[:,1]]],1);F=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]);u,I=np.unique(F,return_inverse=True);I=I.reshape(-1);P=np.stack([X[u//nz],np.full(len(u),y+.03),Z[u%nz]],1)
+    # samples lie a little inside the water
+    s=np.zeros((len(u),2));k=np.zeros(len(u));C=np.stack([cx[c[:,0],c[:,1]],cz[c[:,0],c[:,1]]],1);iv=np.full(nx*nz,-1);iv[u]=np.arange(len(u))
+    for j in range(4): np.add.at(s,iv[q[:,j]],C);np.add.at(k,iv[q[:,j]],1)
+    d=s/k[:,None]-P[:,[0,2]];l=np.linalg.norm(d,axis=1)[:,None]+1e-9;P2=P.copy();P2[:,[0,2]]+=d/l*np.minimum(l,.22)
+    r=np.random.default_rng(5);n=len(P2);S=bake.S;sv=np.zeros(n);op=np.zeros(n);up=np.tile([0,1.,0],(n,1))
+    for i in range(16): o=P2+np.c_[r.normal(size=n)*.22,np.zeros(n),r.normal(size=n)*.22];o[l[:,0]<.5]=P2[l[:,0]<.5];sv+=bake.sunray(o.astype(np.float32),np.tile(S['sun'],(n,1)).astype(np.float32))/16
+    for i in range(100): op+=~S['rt'].occ(P2.astype(np.float32),bake.cosd(up,r,i,10).astype(np.float32))/100
+    di=np.full(n,9.)
+    for a in np.linspace(0,2*np.pi,16,endpoint=False): p,t,_,_=S['rt'].hit((P+[0,.12,0]).astype(np.float32) if 0 else (P2+[0,.12,0]).astype(np.float32),np.tile([math.cos(a),0,math.sin(a)],(n,1)).astype(np.float32));di=np.where(p>=0,np.minimum(di,t),di)
+    A=np.stack([sv,op,np.clip(1-di/1.1,0,1),np.zeros(n)],1);return P,np.round(np.clip(A,0,1)*255).astype(np.uint8),I
 def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     O=Out();S={};na=D['na'];F=D['F'];hd={}
     # ---- walls: corners sorted by their draw list
@@ -100,9 +113,10 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     # ---- ways and bodies
     H=np.where(N['ok'],np.round((N['H']+3)*20)+1,0).astype(np.uint8);L_=[l for l in range(H.shape[2]) if H[...,l].any()];hd['nav']=[N['x0'],N['z0'],N['st'],H.shape[0],H.shape[1],len(L_)]
     O.add('nH',np.concatenate([H[...,l].ravel() for l in L_]),1);O.add('nW',np.concatenate([N['own'][...,l].ravel() for l in L_]),1);O.add('wp',N['W'].astype(np.float32),0);e=np.argwhere(np.triu(N['E'])>0);O.add('we',np.concatenate([e,np.round(N['E'][e[:,0],e[:,1]]*20)[:,None]],1).astype(np.int16),0);O.add('bx',N['box'].astype(np.float32),0);O.add('rp',np.array([[*q['b'],q['y0'],q['y1'],q['ax']=='z',q['k'].get('bot',-9)] for q in M.ramps],np.float32).reshape(-1,8),0)
+    if hasattr(m,'SEA'): P_,A_,I_=D['sea'];O.add('wP',np.round(P_[:,[0,2]]*64).astype(np.int16),0);O.add('wA',A_,0);O.add('wI',I_.astype(np.uint16),0);log('sea',len(P_),len(I_)//3)
     C,Eg,s=D['prb'];g=np.zeros((H.shape[0]//2+1,H.shape[1]//2+1,len(L_),4),np.uint8)
     for (i,j,l),e,a in zip(C,Eg,s): g[i//2,j//2,l]=[*np.maximum(1,np.clip(np.round(np.sqrt(e/2)*255),0,255)),round(a*255)]
-    O.add('pb',g.reshape(-1,4),1);hd['pb']=list(g.shape);hd['s']=O.h;hd['gs']=2.;hd['lay']=list(LAY);hd['tile']=[TILE[k] for k in LAY];hd['sc']=[round(float(v),4) for v in L['sun']];hd.update(m.head(M,N));b=b''.join(O.b);z=zlib.compress(b,9)[2:-4];hd['n']=len(b);J=json.dumps(dict(h=hd,d=base64.b64encode(z).decode()),separators=(',',':'),default=float);open(out,'w').write(J);log('file',len(J)//1024,'KB raw',len(b)//1024,'corners',len(X('V')),'+',sum(lib[kid[q['k']]][0] for q in I),{k:v//1024 for k,v in sz.items()})
+    O.add('pb',g.reshape(-1,4),1);hd['pb']=list(g.shape);hd['s']=O.h;hd['gs']=2.;hd['lay']=[FILE.get(k,k) for k in LAY];hd['tile']=[TILE[k] for k in LAY];hd['sc']=[round(float(v),4) for v in L['sun']];hd.update(m.head(M,N));b=b''.join(O.b);z=zlib.compress(b,9)[2:-4];hd['n']=len(b);J=json.dumps(dict(h=hd,d=base64.b64encode(z).decode()),separators=(',',':'),default=float);open(out,'w').write(J);import lod;log('far versions',lod.addlod(out));log('file',len(J)//1024,'KB raw',len(b)//1024,'corners',len(X('V')),'+',sum(lib[kid[q['k']]][0] for q in I),{k:v//1024 for k,v in sz.items()})
 def light8(l):
     e=np.sqrt(np.clip(l[:,:3]/2.,0,1))*255;return np.concatenate([np.round(e/6)*6,np.round(l[:,3:]*15)*17],1).clip(0,255).astype(np.uint8)
 def flag(K,own): return (np.where(K<0,64,0)+np.where(K>1.5,128,0)+np.where((K>0)&(K<1.5),np.round(np.clip(K,0,1)*15),0)+np.where(own,32,0)).astype(np.uint8)
@@ -114,7 +128,13 @@ def lmtrans(M,q):
     if c['rot']: r=np.array([*b,*a,.5,h-.5,.5,w-.5])
     r[3]+=x;r[7]+=y;r[8]+=x;r[9]+=x;r[10]+=y;r[11]+=y;return r/2048
 def run(name,idx,fast,outdir):
-    m=importlib.import_module(name);M,N,D,vo,v,nb=pickle.load(open(f'{name}_1.pk','rb'));M.near=m.near_of(M);log('loaded');D=prune(M,D,vo,v,nb);density(M,D);log('left: corners',len(D['V']),'triangles',len(D['F']));L=getattr(m,'LOOK',bake.LOOK0);D=bake.bake(M,L,fast=fast,D=D,gs=36 if fast else 100,log=log);D['prb']=probes(M,N,D,L);log('probes');ct,ci,nc=chunks(M,D);os.makedirs(outdir,exist_ok=True);packit(M,N,D,ct,ci,nc,m,f'{outdir}/{idx}.json',L)
+    m=importlib.import_module(name);M,N,D,vo,v,nb=pickle.load(open(f'{name}_1.pk','rb'));M.near=m.near_of(M);log('loaded');pk_=next((a[3:] for a in sys.argv if a.startswith('pk=')),f'{name}_2.pk');only=os.path.exists(pk_) and 'pack' in sys.argv;D=prune(M,D,vo,v,nb) if not only else D;density(M,D) if not only else 0;log('left: corners',len(D['V']),'triangles',len(D['F']));L=getattr(m,'LOOK',bake.LOOK0);
+    if only: M,N,D=pickle.load(open(pk_,'rb'));M.near=m.near_of(M)
+    else:
+        D=bake.bake(M,L,fast=fast,D=D,gs=16 if fast else 100,log=log);D['prb']=probes(M,N,D,L);log('probes');[M.__dict__.pop(k) for k,x in list(M.__dict__.items()) if callable(x)]
+        if hasattr(m,'SEA'): D['sea']=water(m)
+        pickle.dump((M,N,D),open(f'{name}_2.pk','wb'),protocol=4);M.near=m.near_of(M)
+    ct,ci,nc=chunks(M,D);os.makedirs(outdir,exist_ok=True);packit(M,N,D,ct,ci,nc,m,f'{outdir}/{idx}.json',L)
     from PIL import Image
     Image.fromarray((np.clip(D['im'],0,1)*255).astype(np.uint8)).save(f'{outdir}/{idx}l.jpg',quality=84,subsampling=0,optimize=True);Image.fromarray((np.sqrt(np.clip(D['gi']/2.,0,1))*255).astype(np.uint8)).save(f'{outdir}/{idx}g.jpg',quality=90,subsampling=0,optimize=True);log('pictures',[os.path.getsize(f'{outdir}/{idx}{k}')//1024 for k in ('.json','l.jpg','g.jpg')])
 if __name__=='__main__': run(sys.argv[1],sys.argv[2],len(sys.argv)>4,sys.argv[3])

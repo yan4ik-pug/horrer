@@ -12,7 +12,7 @@ HOT=spec('plaster','e6b99a',b='brick',dmg=.3,st='house',plinth=('ashlar',.9,STO)
 PAL=spec('ashlar','f6ead2',st='stone',plinth=('ashlar',.9,STO2),top='cren',lint='stone',kinds=['grille'],acc=['3f8f92'],parch=1.,pwin=.75,pdoor=.25,win=(1.1,1.7),fh=3.9)
 FAR=[spec('plaster',c,st='far',top='plain',plinth=None) for c in ('ecd2a2','e2bd8c','f1e4c8','d9a57a','e9c795','f4ead6')]
 G1=spec('pave','f0e2c8',b='sand');G2=spec('dirt','e8d4ae',b='sand');G3=spec('sand','ffffff');G4=spec('ashlar','f2e6d0',b='sand');G5=spec('pave','dcc8a8',b='sand');RF=spec('dirt','e9d2a6');ST=spec('ashlar','eadcc0',b='sand')
-I1=spec('plaster','efe0c4',b='brick',dmg=.25,bands=[(0,1.0,'7fa3a0')]);I2=spec('plaster','e6cfa6',b='brick',dmg=.35,bands=[(0,1.05,'b77c58')]);I3=spec('brick','cdb79c');I4=spec('rubble','dcccb0');I5=spec('plaster','ead6b0',b='brick',dmg=.4)
+I1=spec('plaster','efe0c4',b='brick',dmg=.25);I2=spec('plaster','e6cfa6',b='brick',dmg=.35);I3=spec('brick','cdb79c');I4=spec('rubble','dcccb0');I5=spec('plaster','ead6b0',b='brick',dmg=.4)
 FT=spec('tiles','e9e4da');FW=spec('wood','d6c8b6');CW_=spec('wood','c0ae98',beam='x');CP=spec('plaster','e8d8ba');CPb=spec('plaster','e8d8ba',beam='x');CZ=spec('wood','b8a690',beam='y')
 def near_of(M):
     B=np.array([q['b'] for q in M.play])

@@ -8,7 +8,7 @@ TX={}
 def texs(q=2):
     for k in LAY:
         if k not in TX:
-            d=np.load(f'tex/{k}.npz');c=np.asarray(Image.fromarray(d['c']).resize((1024//q,1024//q),Image.BOX)).astype(np.float32)/255;h=np.asarray(Image.fromarray(d['h']).resize((1024//q,1024//q),Image.BOX)).astype(np.float32)/255;TX[k]=(c,h)
+            d=np.load(tfile(k));c=np.asarray(Image.fromarray(d['c']).resize((1024//q,1024//q),Image.BOX)).astype(np.float32)/255;h=np.asarray(Image.fromarray(d['h']).resize((1024//q,1024//q),Image.BOX)).astype(np.float32)/255;TX[k]=(c,h)
 S={}
 def shade(a):
     o,d=a;g,rt,sun,sky=S['g'],S['rt'],S['sun'],S['sky'];p,t,u,v=rt.hit(o,d);n=len(o);out=sky(d);h=np.where(p>=0)[0]
@@ -58,5 +58,5 @@ def sheet(items,file,wall=True,cols=6,size=260,yaw=28,pitch=12,ao=6):
             else: R=[(a,b,y0,y1)]
             for u0,u1,v0,v1 in R: g.quad((u0,v0,0),(u1,v0,0),(u1,v1,0),(u0,v1,0),'plaster',hx('e6cda0'),uv=[(u0,v0),(u1,v0),(u1,v1),(u0,v1)])
         x+=max(w/2,1.5)+4
-    if not wall: g.quad((-20,0,30),(x+20,0,30),(x+20,0,-30),(-20,0,-30),'pave',W)
+    if not wall: g.quad((-20,0,30),(x+20,0,30),(x+20,0,-30),(-20,0,-30),'pave' if 'pave' in LI else 'slab',W)
     init(g,ao=ao);shots(L,size,size,cols,file)

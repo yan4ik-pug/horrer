@@ -42,7 +42,7 @@ class Map:
                 sol[a]=False;air[a]=k
                 # ground under the air
                 b=(a[0],slice(0,iy(q['y0'])),a[2])
-                if q['k'].get('fill',1): t=~sol[b]&(air[b]<0);sol[b]|=t
+                if q['k'].get('fill',1): t=~sol[b]&(air[b]<0);sol[b]|=t;assert (own[b][t]>=0).all(),('no zone under the air',k,q['b'])
             else: sol[a]=True;own[a]=1000+k
         s.sol,s.own,s.air_,s.zn=sol,own,air,zn;s.nx,s.ny,s.nz=nx,ny,nz;s.ix,s.iy,s.iz=ix,iy,iz
         s._faces();return s
@@ -175,7 +175,11 @@ def emit(s,p):
     for q in p.ch:
         k=m&(((uc>q[0])&(uc<q[1]))[:,None]&((vc>q[2])&(vc<q[3]))[None]);m&=~k
         for i,a,j,b in greedy(k):
-            u0,u1,v0,v1=us[i],us[a],vs[j],vs[b];P=[s.pt(p,u0,v0),s.pt(p,u1,v0),s.pt(p,u1,v1),s.pt(p,u0,v1)];s.wq.append((P,p,q[4],[(u0-q[0],v0-q[2]),(u1-q[0],v0-q[2]),(u1-q[0],v1-q[2]),(u0-q[0],v1-q[2])]))
+            # no piece longer than 50 m: texture places must stay small
+            au,av=us[i:a+1],vs[j:b+1];cut=lambda w,x0,x1:np.round(np.linspace(x0,x1,max(1,math.ceil((x1-x0)/50.-1e-6))+1),4)
+            U,V=cut(au,us[i],us[a]),cut(av,vs[j],vs[b])
+            for u0,u1 in zip(U[:-1],U[1:]):
+                for v0,v1 in zip(V[:-1],V[1:]): P=[s.pt(p,u0,v0),s.pt(p,u1,v0),s.pt(p,u1,v1),s.pt(p,u0,v1)];s.wq.append((P,p,q[4],[(u0-q[0],v0-q[2]),(u1-q[0],v0-q[2]),(u1-q[0],v1-q[2]),(u0-q[0],v1-q[2])]))
 def wuv(P,n):
     """metres of texture by the place in the world: walls run along, floors by x and z"""
     P=np.asarray(P);n=np.asarray(n)
@@ -214,18 +218,40 @@ def flush(s):
                 if not ok: break
             if len(I)==3: F.append(tuple(I))
         s.g.add(R,np.tile(p.Nn,(n,1)),uv,F,sp.l,sp.t,b=sp.b if sp.b else 255,m=1. if sp.b else 0.,c=c,q=Q,k=sp.gl or 0.)
-import pickle,hashlib,os
-LIBH=hashlib.md5(b''.join(open(f,'rb').read() for f in ('geo.py','kit1.py','kit2.py','kit3.py'))).hexdigest()[:10];LIBF='cache_lib_%s.pk'%LIBH;LIBC=pickle.load(open(LIBF,'rb')) if os.path.exists(LIBF) else {};LIBN=[0]
+import pickle,hashlib,os,types
+KITF=('geo.py','kit1.py','kit2.py','kit3.py','kitp.py','kitq.py','kitr.py');KITM={f[:-3] for f in KITF}
+LIBH=hashlib.md5(b''.join(open(f,'rb').read() for f in KITF)).hexdigest()[:10];LIBF='cache_lib_%s.pk'%LIBH;LIBC=pickle.load(open(LIBF,'rb')) if os.path.exists(LIBF) else {};LIBN=[0]
+def _lk(): return hashlib.md5(repr((LAY,FILE)).encode()).hexdigest()[:6]
+def _fh(f,seen=None):
+    """code of a function and of its helpers that are not in the kits: a changed model is made again"""
+    seen=set() if seen is None else seen
+    if not isinstance(f,types.FunctionType) or f in seen: return ''
+    seen.add(f);o=[]
+    def code(c):
+        o.append(c.co_code.hex());o.extend(repr(q) for q in c.co_consts if not isinstance(q,types.CodeType))
+        for n in c.co_names:
+            g=f.__globals__.get(n)
+            if isinstance(g,types.FunctionType) and g.__module__ not in KITM: o.append(_fh(g,seen))
+            elif isinstance(g,(int,float,str,tuple)): o.append(repr(g))
+        for q in c.co_consts:
+            if isinstance(q,types.CodeType): code(q)
+    code(f.__code__);o.append(repr(f.__defaults__));return hashlib.md5('|'.join(o).encode()).hexdigest()[:8]
+def fin_(g):
+    g=g.fin()
+    if hasattr(g,'_half'): del g._half
+    return g
 def lib_(key,fn):
-    if key[0] in('intr','vault','uniq'): return fn().fin()
-    k=repr(key)
-    if k not in LIBC: LIBC[k]=fn().fin();LIBN[0]+=1
+    if key[0] in('intr','vault','uniq'): return fin_(fn())
+    k=repr((_lk(),key,_fh(fn)))
+    if k not in LIBC: LIBC[k]=fin_(fn());LIBN[0]+=1
     return LIBC[k]
 def libsave():
-    if LIBN[0]: pickle.dump(LIBC,open(LIBF,'wb'));LIBN[0]=0
+    if LIBN[0]:
+        with open(LIBF+'.t','wb') as f: pickle.dump(LIBC,f)
+        os.replace(LIBF+'.t',LIBF);LIBN[0]=0
 def lib2(key,fn):
     """shape whose paint (slot 1) and wall colour (slot 2) are given by every copy"""
-    k=repr(('2',key))
+    k=repr((_lk(),'2',key,_fh(fn)))
     if k not in LIBC:
         A=fn(W,W).fin();B=fn(W*.5,W).fin();C=fn(W,W*.5).fin();S=np.zeros(len(A.V),int)
         if len(B.V)==len(A.V): S[(np.abs(B.T-A.T*.5)<.02).all(1)]=1

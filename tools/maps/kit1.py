@@ -2,6 +2,10 @@
 from geo import *
 import json
 CELL=json.load(open('cell.json'))
+def theme(L,T,files={},cells=None):
+    """surfaces of another map: list of layers, sizes of tiles, own pictures, own sheet of small pictures"""
+    setlay(L,T);FILE.clear();FILE.update(files)
+    if cells: CELL.clear();CELL.update(json.load(open(cells)))
 def atl(k,x=0,y=0,w=1,h=1,rot=0):
     """corner uvs of a picture (metres = share of the 1024 sheet); order: left low, right low, right high, left high"""
     a,b,c,d=CELL[k];a,b,c,d=a+1.5,b+1.5,c-3,d-3;u0,u1=(a+c*x)/1024,(a+c*(x+w))/1024;v0,v1=1-(b+d*(1-y))/1024,1-(b+d*(1-y-h))/1024;q=np.array([(u0,v0),(u1,v0),(u1,v1),(u0,v1)]);return np.roll(q,-rot,0) if rot else q

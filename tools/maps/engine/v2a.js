@@ -3,13 +3,13 @@
 const GL2=R.capabilities.isWebGL2&&'DecompressionStream' in window?R.getContext():null,V2={m:null,want:-1,lay:[],pg:0,bad:{},pr:null};
 const V2T={i1:Int8Array,u1:Uint8Array,i2:Int16Array,u2:Uint16Array,i4:Int32Array,u4:Uint32Array,f4:Float32Array};
 // depth of the relief of every surface in metres
-const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004};
+const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0};
 const V2F=[.12,400,60,330];
 function v2sec(h,B,k){const [o,r,c,t,d]=h.s[k],n=r*c,A=new V2T[t](n),w=A.BYTES_PER_ELEMENT,U=new Uint8Array(A.buffer);for(let p=0;p<w;p++){const q=o+p*n;for(let e=0,j=p;e<n;e++,j+=w)U[j]=B[q+e]}
  if(d)for(let i=0;i<c;i++)for(let e=i*r+1,z=(i+1)*r;e<z;e++)A[e]+=A[e-1];return A}
 function v2idx(A,r,t0,n,O,o){let m=0;for(let t=t0;t<t0+n;t++)for(let c=0;c<3;c++){const x=m+A[c*r+t];if(x>m)m=x;O[o++]=x}}
 // corners and triangles of the whole map in two buffers, 32 bytes a corner; triangles lie by the lists they are drawn with
-async function v2geo(h,B,sun,br){const S=k=>v2sec(h,B,k),Q=k=>h.s[k][1],lib=S('lib'),nl=Q('lib'),iB=S('iB'),ni=Q('iB'),nA=Q('aP'),tA=Q('aI');let nv=nA,nt=tA;for(let k=0;k<ni;k++){const m=iB[k];nv+=lib[m];nt+=lib[nl+m]+lib[2*nl+m]}
+async function v2geo(h,B,sun,br){const S=k=>v2sec(h,B,k),Q=k=>h.s[k][1],lib=S('lib'),nl=Q('lib'),iB=S('iB'),ni=Q('iB'),nA=Q('aP'),tA=Q('aI');let nv=nA,nt=tA;const fr=h.s.lib[2]>4,ch0=S('ch'),nc0=Q('ch');for(let k=0;k<ni;k++){const m=iB[k];nv+=lib[m];nt+=lib[nl+m]+lib[2*nl+m]+(fr?lib[4*nl+m]+lib[5*nl+m]+lib[6*nl+m]:0)}if(fr)for(let c=0;c<nc0;c++)nt+=ch0[nc0+c]*2+ch0[2*nc0+c];
  const buf=new ArrayBuffer(nv*32),F=new Float32Array(buf),I8=new Int8Array(buf),U8=new Uint8Array(buf),I16=new Int16Array(buf),U16=new Uint16Array(buf),IX=new Uint32Array(nt*3),[sx,sy,sz]=sun;await br();
  const ch=S('ch'),nc=Q('ch'),bb=new Float32Array(nc*6);for(let c=0;c<nc;c++)for(let j=0;j<6;j++)bb[c*6+j]=j<3?1e9:-1e9;
  {const P=S('aP'),N=S('aN'),U=S('aU'),L=S('aL'),T=S('aT'),M=S('aM');for(let v=0;v<nA;v++){const f=v*8,b=v*32,s=v*16,l=M[v];F[f]=P[v]/128;F[f+1]=P[nA+v]/128;F[f+2]=P[2*nA+v]/128;I8[b+12]=N[v];I8[b+13]=N[nA+v];I16[s+8]=U[v];I16[s+9]=U[nA+v];U16[s+10]=L[v];U16[s+11]=L[nA+v];U8[b+24]=T[v];U8[b+25]=T[nA+v];U8[b+26]=T[2*nA+v];U8[b+27]=T[3*nA+v];U8[b+28]=l;U8[b+29]=M[nA+v]==255?l:M[nA+v];U8[b+30]=M[2*nA+v]}}
@@ -37,10 +37,12 @@ async function v2geo(h,B,sun,br){const S=k=>v2sec(h,B,k),Q=k=>h.s[k][1],lib=S('l
    else{U8[B_+20]=i1[o1];U8[B_+21]=i1[n1+o1];U8[B_+22]=i1[2*n1+o1];U8[B_+23]=i1[3*n1+o1]}
    const j=lM[nL+l]*3;U8[B_+24]=Math.min(255,lT[l]*tc[j]);U8[B_+25]=Math.min(255,lT[nL+l]*tc[j+1]);U8[B_+26]=Math.min(255,lT[2*nL+l]*tc[j+2]);U8[B_+28]=U8[B_+29]=lM[l];U8[B_+30]=lM[2*nL+l]|(C?0:32)}
   if(mode==2)o1++;if((k&15)==0)await br()}
- // triangles list by list: first all solid ones, then all leaves
- const RO=new Int32Array(nc*4);let q=0;for(let lf=0;lf<2;lf++){for(let c=0;c<nc;c++){const s=q,a=ch[c]+(lf?ch[nc+c]:0),n=ch[(lf?2:1)*nc+c];for(let t=a*3;t<(a+n)*3;t++){const v=WI[t],f=v*8,b=c*6;IX[q++]=v;for(let j=0;j<3;j++){const p=F[f+j];if(p<bb[b+j])bb[b+j]=p;if(p>bb[b+3+j])bb[b+3+j]=p}}
-   for(let k=ch[3*nc+c],z=k+ch[4*nc+c];k<z;k++){const m=iB[k],o=cv[k],no=lib[nl+m],T=t0[m]+(lf?no:0),N=lf?lib[2*nl+m]:no;if(cd[k]>0)for(let t=T*3;t<(T+N)*3;t++)IX[q++]=LX[t]+o;else for(let t=T*3;t<(T+N)*3;t+=3){IX[q++]=LX[t]+o;IX[q++]=LX[t+2]+o;IX[q++]=LX[t+1]+o}}
-   RO[c*4+lf*2]=s;RO[c*4+lf*2+1]=q-s}await br()}
+ // triangles list by list: all solid ones, simpler solid ones for the middle and the far distance, all leaves, leaves for the far distance
+ const pre=(a)=>{const p=new Int32Array(nl+1);for(let m=0;m<nl;m++)p[m+1]=p[m]+a(m);return p},FT=fr?[4,5,6].map(j=>pre(m=>lib[j*nl+m])):null,FX=fr?['lJ1','lJ2','lJ3'].map((k,j)=>{const A=S(k),X=new Uint32Array(A.length),p=FT[j];for(let m=0;m<nl;m++)for(let t=p[m]*3,z=p[m+1]*3,x=0;t<z;t++)X[t]=x+=A[t];return X}):null;await br();
+ const RO=new Int32Array(nc*10);let q=0;for(const [lf,ro,fx] of fr?[[0,0,-1],[0,4,0],[0,6,1],[1,2,-1],[1,8,2]]:[[0,0,-1],[1,2,-1]]){for(let c=0;c<nc;c++){const s=q,a=ch[c]+(lf?ch[nc+c]:0),n=ch[(lf?2:1)*nc+c];for(let t=a*3;t<(a+n)*3;t++){const v=WI[t],f=v*8,b=c*6;IX[q++]=v;for(let j=0;j<3;j++){const p=F[f+j];if(p<bb[b+j])bb[b+j]=p;if(p>bb[b+3+j])bb[b+3+j]=p}}
+   for(let k=ch[3*nc+c],z=k+ch[4*nc+c];k<z;k++){const m=iB[k],o=cv[k],no=lib[nl+m],G=fx<0?LX:FX[fx],T=fx<0?t0[m]+(lf?no:0):FT[fx][m],N=fx<0?lf?lib[2*nl+m]:no:lib[(4+fx)*nl+m];if(cd[k]>0)for(let t=T*3;t<(T+N)*3;t++)IX[q++]=G[t]+o;else for(let t=T*3;t<(T+N)*3;t+=3){IX[q++]=G[t]+o;IX[q++]=G[t+2]+o;IX[q++]=G[t+1]+o}}
+   RO[c*10+ro]=s;RO[c*10+ro+1]=q-s}await br()}
+ if(!fr)for(let c=0;c<nc;c++)for(let j=0;j<2;j++){RO[c*10+4+j]=RO[c*10+6+j]=RO[c*10+j];RO[c*10+8+j]=RO[c*10+2+j]}
  return{buf,IX,RO,bb,nc,nv,nt}}
 // bodies in cells of 4 m: turned boxes and slopes (stairs)
 function v2body(h,B){const bx=v2sec(h,B,'bx'),nb=h.s.bx[1],rp=v2sec(h,B,'rp'),nr=h.s.rp[1],N=nb+nr,BX=new Float32Array(N*12),AB=new Float32Array(N*4),RQ=new Float32Array(nr*3),m={BX,RQ,nb,NL:new Int32Array(4096),S:new Int32Array(N),st:0};let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;

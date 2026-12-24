@@ -9,7 +9,7 @@ S={}
 def meanlay():
     f='laymean_%d.npz'%(hash(tuple(LAY))&0xffff)
     A=np.zeros((len(LAY),3))
-    for i,k in enumerate(LAY): c=np.load(f'tex/{k}.npz')['c'];A[i]=((c[::8,::8].astype(float)/255)**2).reshape(-1,3).mean(0)
+    for i,k in enumerate(LAY): c=np.load(tfile(k))['c'];A[i]=((c[::8,::8].astype(float)/255)**2).reshape(-1,3).mean(0)
     return A
 def gather(M):
     """one big mesh with all copies; every corner knows its chart or that its light is its own"""
@@ -134,7 +134,7 @@ LOOK0=dict(sun=np.array([1.,.89,.72])*2.35,zen=np.array([.34,.50,.80])*.95,hor=n
 def setup(M,D,L):
     s=np.array(L['dir'],float);s/=np.linalg.norm(s);S.update(L=L,sun=s);K=D['K'][D['F'][:,0]];sol=D['F'][K<1.5];lf=D['F'][K>=1.5];A=meanlay();S['rt']=RT(D['V'],sol)
     # paint-thin cloth lets a part of the sun through: treated as solid
-    S['rs']=S['rt'];S['rl']=RT(D['V'],lf) if len(lf) else None;S['lf']=lf;S['lu']=D['U'];S['la']=np.load('tex/atl.npz')['h'].astype(np.float32)/255;f0=sol[:,0];T=D['T'][sol].mean(1);S['alb']=np.clip(A[D['L'][f0]]*T**2,0,.86).astype(np.float32);g=np.cross(D['V'][sol[:,1]]-D['V'][sol[:,0]],D['V'][sol[:,2]]-D['V'][sol[:,0]]);S['gn']=(g/(np.linalg.norm(g,axis=1)[:,None]+1e-12)).astype(np.float32);S['em']=(D['K'][f0]<0).astype(np.float32)[:,None]*np.array([1.,.75,.45],np.float32);S['lp']=[(np.array(a,float),c,w) for a,c,w in M.lamps]
+    S['rs']=S['rt'];S['rl']=RT(D['V'],lf) if len(lf) else None;S['lf']=lf;S['lu']=D['U'];S['la']=np.load(tfile('atl'))['h'].astype(np.float32)/255;f0=sol[:,0];T=D['T'][sol].mean(1);S['alb']=np.clip(A[D['L'][f0]]*T**2,0,.86).astype(np.float32);g=np.cross(D['V'][sol[:,1]]-D['V'][sol[:,0]],D['V'][sol[:,2]]-D['V'][sol[:,0]]);S['gn']=(g/(np.linalg.norm(g,axis=1)[:,None]+1e-12)).astype(np.float32);S['em']=(D['K'][f0]<0).astype(np.float32)[:,None]*np.array([1.,.75,.45],np.float32);S['lp']=[(np.array(a,float),c,w) for a,c,w in M.lamps]
 def fnoise(P,f,seed,oct=4):
     """soft noise at places of the world, about -1..1"""
     r=np.random.default_rng(seed);o=np.zeros(len(P));a=1.;w=0
@@ -163,8 +163,8 @@ def bake(M,L=LOOK0,q=11.,gs=81,log=print,fast=0,D=None):
         q*=.96
     log('texels/m',round(q,2),'used height',h,'charts',len(M.charts));setup(M,D,L);D['X']=lmuv(M,D['C'],D['Q'],2048)
     P,A,ok,ch,UV=texels(M,1);c=M.charts;N=np.array([x['N'] for x in c])[ch];R=np.array([x['R'] for x in c])[ch];U=np.array([x['U'] for x in c])[ch];sz=np.array([1/x['d'] for x in c])[ch];I=np.where(ok)[0];log('full texels',len(I),round(time.time()-t0,1))
-    sun=np.zeros(len(P));sun[I]=par(_sun,len(I),lambda a,b,i:(P[I[a:b]],R[I[a:b]],U[I[a:b]],N[I[a:b]],sz[I[a:b]],i,9 if fast else 16));log('sun',round(time.time()-t0,1))
-    ao=np.ones(len(P));ao[I]=par(_ao,len(I),lambda a,b,i:(P[I[a:b]],N[I[a:b]],9 if fast else 16,.7,i+999));log('contact',round(time.time()-t0,1))
+    sun=np.zeros(len(P));sun[I]=par(_sun,len(I),lambda a,b,i:(P[I[a:b]],R[I[a:b]],U[I[a:b]],N[I[a:b]],sz[I[a:b]],i,4 if fast else 16));log('sun',round(time.time()-t0,1))
+    ao=np.ones(len(P));ao[I]=par(_ao,len(I),lambda a,b,i:(P[I[a:b]],N[I[a:b]],4 if fast else 16,.7,i+999));log('contact',round(time.time()-t0,1))
     kd=np.array([dict(f=0,c=2,w=1)[x['kind']] for x in c]);dm=np.array([(x['s'].dmg or 0) if x['s'] else 0 for x in c],float);ha=np.array([1. if x['s'] and x['s'].b else 0. for x in c]);tp=np.array([x['p'].H if x['kind']=='w' and x['p'].H else x['v1'] for x in c],float);ft=np.array([x['v0'] for x in c],float)
     # distance to the walls for the floor: from the solid grid
     far=walld(M,P,kd[ch]==0);J=par(_mask,len(P),lambda a,b,i:(P[a:b],N[a:b],kd[ch[a:b]],tp[ch[a:b]],ft[ch[a:b]],dm[ch[a:b]],ha[ch[a:b]],ao[a:b],far[a:b]));log('blend',round(time.time()-t0,1))
@@ -176,9 +176,13 @@ def bake(M,L=LOOK0,q=11.,gs=81,log=print,fast=0,D=None):
     for j in range(3): np.add.at(cs,D['F'][:,j],cen);np.add.at(cn,D['F'][:,j],1)
     cs/=np.maximum(cn,1)[:,None];NN=D['N'].copy();lf=D['K']>1.5;NN[lf]=NN[lf]*.3+[0,.7,0];NN/=np.linalg.norm(NN,axis=1)[:,None]+1e-9;pv=V+(cs-V)*.10+NN*.025
     # equal corners are counted once
-    key=np.round(np.concatenate([pv[own]*50,NN[own]*8],1)).astype(np.int64);_,f,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();o=own[f];log('corners',len(own),'->',len(o))
-    e,bad=par(_gi,len(o),lambda a,b,i:(pv[o[a:b]],NN[o[a:b]],25 if fast else 36,3,i+5000),20000);e+=par(_lam,len(o),lambda a,b,i:(pv[o[a:b]],NN[o[a:b]]));z=np.zeros(3);s=par(_sun,len(o),lambda a,b,i:(pv[o[a:b]],np.tile(z,(b-a,1)),np.tile(z,(b-a,1)),np.where(lf[o[a:b],None],S['sun'],NN[o[a:b]]),np.zeros(b-a),i+7000,9))
-    e=lift(e,L);lit=np.zeros((len(V),4));lit[own,:3]=e[inv];lit[own,3]=s[inv];bd=np.zeros(len(V));bd[own]=bad[inv]
+    def same(p,n):
+        k=np.round(np.concatenate([pv[own]*p,NN[own]*n],1)).astype(np.int64);k-=k.min(0);w=k.max(0)+1;h=k[:,0].copy()
+        for j in range(1,6): h=h*w[j]+k[:,j]
+        _,f,inv=np.unique(h,return_index=True,return_inverse=True);return own[f],inv.ravel()
+    # soft light changes slowly: neighbours share it; the edge of the sun does not
+    o,gv=same(*((5,3) if fast else (12,4)));e,bad=par(_gi,len(o),lambda a,b,i:(pv[o[a:b]],NN[o[a:b]],16 if fast else 36,3,i+5000),20000);e+=par(_lam,len(o),lambda a,b,i:(pv[o[a:b]],NN[o[a:b]]));e=e[gv];bad=bad[gv];ng=len(o);o,inv=same(50,8);log('corners',len(own),'->',ng,len(o));z=np.zeros(3);s=par(_sun,len(o),lambda a,b,i:(pv[o[a:b]],np.tile(z,(b-a,1)),np.tile(z,(b-a,1)),np.where(lf[o[a:b],None],S['sun'],NN[o[a:b]]),np.zeros(b-a),i+7000,9))
+    e=lift(e,L);lit=np.zeros((len(V),4));lit[own,:3]=e;lit[own,3]=s[inv];bd=np.zeros(len(V));bd[own]=bad
     for j in M.inst:
         if j['lm']: continue
         a,b=j['v0'],j['v0']+j['nv'];x=bd[a:b]>.45

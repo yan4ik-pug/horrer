@@ -1,0 +1,9 @@
+// which draw lists make a view heavy: node v2/t8.js map x y z yawDeg
+const {chromium}=require('playwright');const path=require('path');const S='/tmp/claude-0/s/820588600785/scratchpad';const [M,X,Y,Z,W]=process.argv.slice(2).map(Number);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const p=await b.newPage({viewport:{width:580,height:276}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(S,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.goto('https://game.test/testA.html');await p.waitForTimeout(500);await p.evaluate(m=>{_T.R.render=()=>{};document.getElementById('giftPop')?.remove();document.getElementById('menu').style.display='grid';document.querySelector(`#mapSel [data-m="${m}"]`).click()},M);await p.waitForFunction(m=>_T.BM.m&&_T.BM.m.i==m,M,{timeout:60000,polling:100});
+const o=await p.evaluate(([x,y,z,w])=>{const T=_T,m=T.BM.m,c=T.cam.clone();c.aspect=2.1;c.updateProjectionMatrix();c.position.set(x,y+1.6,z);c.rotation.set(0,w*Math.PI/180,0,'YXZ');c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert();const O=[];const bb=m.bb,RO=m.RO;
+ T.v2see(m,c);let tot=0;for(let i=0;i<m.n0;i+=2)tot+=m.R0[i+1]/3;
+ const see=new Set();for(let i=0;i<m.n0;i+=2){for(let q=0;q<m.nc;q++)for(const k of [0,4,6]){const s=RO[q*10+k],n=RO[q*10+k+1];if(n&&s>=m.R0[i]&&s+n<=m.R0[i]+m.R0[i+1])O.push([Math.round(n/3),q,k==0?'near':k==4?'mid':'far',RO[q*10+1]/3|0,[0,1,2,3,4,5].map(j=>Math.round(bb[q*6+j])).join(',')])}}
+ O.sort((a,b)=>b[0]-a[0]);return[Math.round(tot),O.slice(0,26)]},[X,Y,Z,W]);console.log(o[0]);o[1].forEach(q=>console.log(q.join('  ')));await b.close()})()

@@ -60,9 +60,17 @@ def wput(s,p,u,v,key,fn,w=None,h=None,d=0.,n=0.,**k):
 def outer(s,p,u,sg):
     """does the wall end with an outer corner there"""
     P=s.pt(p,u+sg*.05,(p.vs[0]+p.vs[-1])/2,-.05);return not solid_at(s,P)
+STY={}
+def marks(s,p):
+    for q in s.fx:
+        if q['ax']==p.ax and q['sg']==p.sg and abs(q['at']-p.at)<.02:
+            u=(np.array(q['P'])-p.O)@p.R;v=q['P'][1]
+            if p.us[0]-.01<=u<=p.us[-1]+.01 and p.vs[0]-.3<=v<=p.vs[-1]+.3 and not q.get('done'): q['done']=1;q['f'](s,p,u,v)
 def facade(s,p):
     st=p.s
-    if st is None or not st.st: return
+    if st is None: return
+    if st.st in STY: return STY[st.st](s,p)
+    if not st.st: marks(s,p);return
     r=np.random.default_rng(H_(round(p.at,2),p.ax,p.sg,round(float(p.O[0]+p.O[2]),2),s.seed_));H=p.H;t=st.t;gr,ov=ground(s,p);w=p.w
     if not gr and not ov: return
     yb=float(np.median([q[2] for q in gr])) if gr else p.vs[0];fh=st.fh or 3.3;acc=st.acc or [TEAL];ac=hx(acc[H_(p.o,s.seed_)%len(acc)]);kc=tuple(np.round(ac,3));wt=tuple(np.round(t,3));top=runs_top(s,p,H)
@@ -176,6 +184,7 @@ def arches(s):
                 if ri: s.put(('span',w,hd,ri,pt,sp.l),lambda a,b:_sp(w,hd,ri,h,pt,sp.l,a),onw(p,u,y),lm=(p,u,y),pt=(sp.t,W))
                 fr=k.get('fr',1);fr=fr[e] if isinstance(fr,(tuple,list)) else fr
                 if fr==1: s.put(('vous',w,hd,ri,pt,k.get('fl_','ashlar')),lambda:_vo(w,hd,ri,pt,k.get('fl_','ashlar')),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.4,u+w/2+.4,y,y+h+.45));_dp(s,p,u,w,y,h,.05)
+                elif fr==3: s.put(('fst',w,h),lambda:_fst(w,h),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.4))
                 elif fr==2: s.put(('beam',w),lambda:_be(w),onw(p,u,y+h),lm=(p,u,y+h));p.det.append((u-w/2-.4,u+w/2+.4,y,y+h+.4))
                 else: p.det.append((u-w/2-.2,u+w/2+.2,y,y+h+.2))
                 break
@@ -189,6 +198,11 @@ def _vo(w,hd,ri,pt,l):
     if ri: voussoir(g,w,hd,ri,0,.055,.26,max(9,int(w*4)|1),pt,l,STO,hd,seed=int(w*10))
     else: voussoir(g,w,hd,0,0,.05,.2,1,0,l,STO,hd,seed=int(w*10));g.box(-w/2-.26,w/2+.26,hd,hd+.24,-.02,.07,l,STO,.014,skip='k')
     return g
+def _fst(w,h):
+    """steel angles and a concrete beam round an opening"""
+    g=G();c=hx('8a8f8c');g.box(-w/2-.22,w/2+.22,h,h+.28,-.03,.03,'conc',hx('c9c6bd'),skip='k')
+    for x in (-w/2,w/2): e=1 if x>0 else -1;g.box(min(x-e*.012,x+e*.10),max(x-e*.012,x+e*.10),0,h,-.02,.016,'metal',c,skip='ktb');g.box(min(x-e*.012,x+e*.012),max(x-e*.012,x+e*.012),0,h,-.14,.016,'metal',c*.9,skip='ktb')
+    g.box(-w/2,w/2,h-.014,h+.10,-.02,.016,'metal',c,skip='k');return g
 def _be(w): g=G();g.box(-w/2-.28,w/2+.28,-.02,.24,-.05,.06,'wood',WDK*1.2,.015,skip='k');return g
 def ramps(s):
     for q in s.ramps:
@@ -237,6 +251,14 @@ def beams(s,p,step=.8,l='wood',t=WDK*1.1,h=.16,w=.15,ax='x'):
     else:
         n=max(1,int((b-a)/step))
         for i in range(n): u=a+(b-a)*(i+.5)/n;strip(s,p,u-w/2,u+w/2,c,d,0,h,l,t,skip='ktb',grain='y')
+def bands(s,p):
+    """lower part of the walls of a room painted in another colour, a line on top"""
+    h,c,c2=p.s.bands
+    for u0,u1,a0,a1,v0,tp in ground(s,p)[0]:
+        if abs(a0-a1)>1e-3 or u1-u0<.05: continue
+        y=min(a0+h,tp)
+        if y-a0>.2: strip(s,p,u0,u1,a0,y,0,.006,p.s.bl or p.s.l,hx(c),skip='klrb',dep=False)
+        if a0+h+.05<=tp: strip(s,p,u0,u1,a0+h,a0+h+.045,0,.008,'plain',hx(c2),skip='klr',dep=False)
 def dress(s,seed=1):
     s.seed_=seed;s.wq=[];s.alloc()
     for p in s.panels:
@@ -247,6 +269,7 @@ def dress(s,seed=1):
         if p.kind=='w' and p.open and p.s is not None: facade(s,p)
         elif p.kind=='c' and p.s is not None and p.s.beam: beams(s,p,ax=p.s.beam)
         elif p.kind=='w' and not p.open:
+            if p.s is not None and p.s.bands: bands(s,p)
             for q in s.fx:
                 if q['ax']==p.ax and q['sg']==p.sg and abs(q['at']-p.at)<.02:
                     u=(np.array(q['P'])-p.O)@p.R;v=q['P'][1]

@@ -99,10 +99,11 @@ def prop(M,k,x,z,ry=0.,y=None,s=1.,seed=0,col=None,cols=None,rx=0.,top=99.,t=Non
     for a,b,p,q,y0,y1 in c: M.col.append(dict(x=x+(a*ca+b*sa)*s,z=z+(-a*sa+b*ca)*s,hx=p*s,hz=q*s,a=R_(ry),y0=y+y0*s,y1=y+y1*s,m=m,f=3))
     return y
 def world(M,key,fn): M.put(key,fn,mv())
-def lamp(M,x,y,z,side=None,kind='bulb',c=(1.,.72,.42),p=2.2):
+LK={};GRP={} # more kinds of lamps: (model, off the wall, height, colour); more groups of furniture
+def lamp(M,x,y,z,side=None,kind='bulb',c=None,p=2.2,ry=0):
     """lamp on a wall (side = where the wall looks) or on a chain, with its light"""
-    a={'s':0,'e':90,'n':180,'w':270}.get(side,0);d={'s':(0,1),'e':(1,0),'n':(0,-1),'w':(-1,0)}.get(side,(0,0));M.put(('L'+kind,),dict(bulb=bulb,lantern=lantern,hang=hanglamp)[kind],mv(x,y,z,ry=R_(a)))
-    o=dict(bulb=.22,lantern=.42,hang=0)[kind];M.lamps.append(((x+d[0]*o,y+(-.85 if kind=='hang' else -.05),z+d[1]*o),c,p))
+    a={'s':0,'e':90,'n':180,'w':270}.get(side,0);d={'s':(0,1),'e':(1,0),'n':(0,-1),'w':(-1,0)}.get(side,(0,0));q=LK.get(kind);M.put(('L'+kind,),q[0] if q else dict(bulb=bulb,lantern=lantern,hang=hanglamp)[kind],mv(x,y,z,ry=R_(a if side else ry)))
+    o,dy=q[1:3] if q else (dict(bulb=.22,lantern=.42,hang=0)[kind],-.85 if kind=='hang' else -.05);M.lamps.append(((x+d[0]*o,y+dy,z+d[1]*o),q[3] if q and c is None else (1.,.72,.42) if c is None else c,p))
 Map.prop=prop;Map.world=world;Map.lamp=lamp
 _i0=Map.__init__
 def _in(s,*a,**k): _i0(s,*a,**k);s.lamps=[]
@@ -126,6 +127,7 @@ Map.near_xz=near_xz
 # kind -> half width, half depth, how far the model reaches back; several: things of one group with their offsets
 FURN_D=[('shelf',.82,.24),('shelf',.82,.24),('crate2',.84,.84),('crate+',.66,.66),('crateL',.78,.78),('barrel2',.62,.36),('sacks',.62,.36),('amph2',.66,.38),('table+',.75,.50),('bench',.82,.22),('basket2',.62,.34),('wbarrel2',.64,.36),('potL',.40,.40),('hay2',.52,.36),('planksW',1.3,.45)]
 def group(M,k,x,z,a,y,r,cols=None):
+    if k in GRP: return GRP[k](M,x,z,a,y,r)
     c,s=math.cos(R_(a)),math.sin(R_(a));A=lambda dx,dz:(x+dx*c+dz*s,z-dx*s+dz*c);P=M.prop;j=lambda v=6:float(r.uniform(-v,v));n=int(r.integers(6))
     if k=='crate+': P('crate',x,z,a+j(5),y=y,seed=n);r.random()<.6 and P('crateS',x,z,a+j(25),y=y+1.25,seed=n+1)
     elif k=='barrel2': [P('barrel',*A(d,j(.02)),j(180),y=y,col=(None,'4a6a72','b89a3a')[(n+i)%3]) for i,d in enumerate((-.32,.32))]
@@ -144,6 +146,7 @@ def _hit(M,x,z,hw,hd,a,y):
         d=W_-[q['x'],q['z']];cc,ss=math.cos(q['a']),math.sin(q['a']);u=d[:,0]*cc-d[:,1]*ss;v=d[:,0]*ss+d[:,1]*cc
         if ((np.abs(u)<q['hx']+.06)&(np.abs(v)<q['hz']+.06)).any(): return True
     return False
+LOWR={'rack':'rackS'} # things for low rooms
 def furnish(M,L=None,seed=7,dens=.75,skip=(),lampd=6.5,lp=2.6,lamp='hang',gap=(.15,1.3),wall=None):
     r=np.random.default_rng(seed);L=L or FURN_D;D_=[q for q in M.ops if q['a'] and q['tag']=='door'];n=0
     for i,q in enumerate(M.ops):
@@ -153,7 +156,7 @@ def furnish(M,L=None,seed=7,dens=.75,skip=(),lampd=6.5,lp=2.6,lamp='hang',gap=(.
         for nx,nz,ln,ax in ((0,1,x1-x0,0),(0,-1,x1-x0,0),(1,0,z1-z0,1),(-1,0,z1-z0,1)):
             a=math.atan2(nx,nz);t=.12+r.random()*.6
             while t<ln-.5:
-                k,hw,hd=L[r.integers(len(L))];t0=t
+                k,hw,hd=L[r.integers(len(L))];t0=t;k=LOWR.get(k,k) if q['y1']-y<4.9 else k
                 if r.random()>dens: t+=r.uniform(.6,1.8);continue
                 if t+2*hw>ln-.08: t+=.4;continue
                 m=t+hw;e=hd+.03
@@ -173,6 +176,7 @@ def furnish(M,L=None,seed=7,dens=.75,skip=(),lampd=6.5,lp=2.6,lamp='hang',gap=(.
                         b=d['b'];far=max(b[0]-x,x-b[2],0),max(b[1]-z,z-b[3],0)
                         if math.hypot(*far)<1.0+max(hw,hd) and min(d['y0'],d['y1'])-.5<y<max(d['y0'],d['y1'])+.5: ok=False;break
                 if ok and _hit(M,x,z,hw,hd,a,y): ok=False
+                if ok and k.startswith('desk') and _hit(M,x+nx*(hd+.55),z+nz*(hd+.55),.42,.36,a,y): ok=False
                 if not ok: t+=.3;continue
                 group(M,k,x,z,math.degrees(a),y,r);n+=1;t+=2*hw+r.uniform(*gap)
         # light

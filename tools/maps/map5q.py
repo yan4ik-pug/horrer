@@ -453,6 +453,7 @@ def props(M):
     run(M, 29.6, 24.6, 24.8, 24.6, 4.4, 'w')
     run(M, 32.0, 25.4, 29.6, 25.4, 4.4, 'w')
     run(M, 29.6, 25.4, 29.6, 24.6, 4.4, 'w')
+    run(M, 32.0, 26.96, 32.0, 25.4, 4.4, 'w')
     # corner yard of the smith, yard behind the armoury
     pm(M, [('woodst', 23.5, 24.6, -90, 1), ('cartf', 20.6, 20.4, 30, 1), ('crate2', 14.2, 19.6, 6, 1), ('wbarrel', 23.2, 19.4), ('wbarrel', 23.3, 20.2), ('crate', 15.9, 19.2, -6, 0), ('auttS', 13.4, 24.2, 0, 1) if 0 else ('bushF', 13.2, 24.8, 0, 0), ('mantl', 18.0, 23.4, 20, 0), ('lantp', 22.8, 18.6, 0, 1)], y=0)
     pm(M, [('hayrk', 41.6, 20.4, 0, 0), ('crate2', 36.2, 20.0, 4, 2), ('crate', 36.4, 21.8, -8, 0), ('cartf', 39.6, 28.6, -70, 0), ('woodst', 35.75, 26.4, 90, 2), ('chopK', 37.4, 26.0, 0, 1), ('wbarrel', 42.5, 25.4), ('wbarrel', 42.6, 26.2), ('auttS', 42.0, 30.0, 0, 3), ('pumpk', 36.0, 34.6, 0, 1), ('sheaf', 42.6, 23.2, 0, 0), ('tabr', 38.4, 33.2, 0, 2), ('lantp', 38.0, 19.0, 0, 0), ('wellr', 38.8, 23.6, 0, 1)], y=0)
@@ -631,6 +632,11 @@ def props(M):
         LW(x, y, z, s, 2.2)
     bushes5(M, r)
 
+def indoor5(M, x, y, z):
+    """inside a room of a house"""
+    return y > -1 and any(q['a'] and q['y1'] < 20 and q['b'][0] - .2 < x < q['b'][2] + .2 and q['b'][1] - .2 < z < q['b'][3] + .2 and q['y0'] - .3 < y + .1 < q['y1'] for q in M.ops)
+
+
 def bushes5(M, r):
     """grass, flowers and leaves on the ground"""
     n = 0
@@ -640,7 +646,7 @@ def bushes5(M, r):
             if m <= 0:
                 break
             x, z = (float(r.uniform(x0, x1)), float(r.uniform(z0, z1)))
-            if not solid_(M, x, y, z):
+            if not solid_(M, x, y, z) or indoor5(M, x, y, z):
                 continue
             k = ('grasf', 'grasf', 'flowf', 'fernf', 'grasf', 'leaff')[I(r, 6)]
             if k == 'leaff':

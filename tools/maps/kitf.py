@@ -36,10 +36,10 @@ def rtow(R=3.2,H=10.,seed=0,roof=1,foot=.45,lo=-1.,flag='8c1f1c',n=22,hh=None,vi
         g.join(cone_(R+.62,hh or R*2.1,H+.10,seed,flag=(flag,1.1) if flag else None,n=n));return g
     # corbels and parapet
     m=max(10,int(6.283*R/.62));y1=H-.85
-    for i in range(m): L=G();L.box(-.13,.13,y1-.58,y1-.30,-.05,.20,'ashlar',CST*(.9+.1*r.random()),.02,skip='kt');L.box(-.13,.13,y1-.30,y1,-.05,.42,'ashlar',CST*(.9+.1*r.random()),.02,skip='kt');onr(g,L,R,6.283*(i+.5)/m)
+    for i in range(m): L=G();L.box(-.13,.13,y1-.58,y1-.30,-.05,.20,'ashlar',CST*(.9+.1*r.random()),.0,skip='kt');L.box(-.13,.13,y1-.30,y1,-.05,.42,'ashlar',CST*(.9+.1*r.random()),.0,skip='kt');onr(g,L,R,6.283*(i+.5)/m)
     Ro,Ri=R+.46,R+.04;g.lathe([(R,y1,t*.6),(Ro,y1,t*.7)],'castle',t,n);g.lathe([(Ro,y1,t*.95),(Ro,H,t)],'castle',t,n);g.lathe([(Ro,H),(Ri,H)],'ashlar',CST,n);g.lathe([(Ri,H,t*.9),(Ri,y1+.12,t*.7)][::1],'castle',t,n);g.lathe([(Ri,y1+.12),(0,y1+.12)],'cobble',W*.9,n)
     m=max(7,round(6.283*Ro/1.62));w=2*Ro*math.sin(6.283/m*.29)
-    for i in range(m): L=G();L.box(-w/2,w/2,0,.80,-.40,.0,'castle',t*(.94+.08*r.random()),.02,skip='b');L.box(-w/2-.05,w/2+.05,.80,.92,-.46,.06,'ashlar',CST*1.02,.02);onr(g,L,Ro-.005,6.283*(i+.5)/m,H)
+    for i in range(m): L=G();L.box(-w/2,w/2,0,.80,-.40,.0,'castle',t*(.94+.08*r.random()),.0,skip='b');L.box(-w/2-.05,w/2+.05,.80,.92,-.46,.06,'ashlar',CST*1.02,.0);onr(g,L,Ro-.005,6.283*(i+.5)/m,H)
     if roof==1:
         Rd=R-.45;hd=2.3;g.lathe([(Rd,y1+.1),(Rd,H+hd-1.0)],'plaster',PLC*.96,n);k=max(6,int(6.283*Rd/1.5))
         for i in range(k): L=G();L.box(-.08,.08,0,hd-.15,-.02,.05,'wood',BEA*(.9+.2*r.random()),skip='ktb');onr(g,L,Rd,6.283*i/k,y1+.1)
@@ -60,8 +60,8 @@ def cren(L=3.4,seed=0,d=.46,low=.98,hi=.86,band=1,lp=1):
         if lp: g.quad(*[(x+a,low+b,.014) for a,b in ((-.035,-.42),(.035,-.42),(.035,.46),(-.035,.46))],'plain',hx('0e0d0b'),n=(0,0,1));g.quad(*[(x+a,low+b,.014) for a,b in ((-.12,.02),(.12,.02),(.12,.10),(-.12,.10))],'plain',hx('0e0d0b'),n=(0,0,1))
     for i in range(n+1):
         x0,x1=max(-L/2,-L/2+p*(i-.5)+.98/2*p/1.7),min(L/2,-L/2+p*(i+.5)-.98/2*p/1.7)
-        if x1-x0>.05: g.box(x0,x1,low,low+.06,-d-.04,.05,'ashlar',var(CST,r,.05),.012,skip='b')
-    if band: g.box(-L/2,L/2,-.24,-.06,-.02,.085,'ashlar',CST*.96,.015,skip='k'+('' if band==2 else 'lr'))
+        if x1-x0>.05: g.box(x0,x1,low,low+.06,-d-.04,.05,'ashlar',var(CST,r,.05),.0,skip='b')
+    if band: g.box(-L/2,L/2,-.24,-.06,-.02,.085,'ashlar',CST*.96,.0,skip='k'+('' if band==2 else 'lr'))
     return g
 def crenc(L,d=.46,low=.98,hi=.86):
     """bodies of the parapet: (x,z,hx,hz,y0,y1)"""
@@ -94,7 +94,7 @@ def tslope(g,w,z0,y0,z1,y1,sg,t=TIL,r=None,hip0=0.,hip1=0.,l='rooft'):
     g.sheet(np.array(P),l,np.array(C),uv=np.array(U),flip=sg<0)
 def ridge_(g,w,y,z=0.,t=TIL,x0=None,rot=0):
     """round tiles on the ridge"""
-    n=max(1,round(w/.38));a=np.linspace(-1.75,1.75,6);L=G()
+    n=max(1,round(w/.55));a=np.linspace(-1.70,1.70,5);L=G()
     for i in range(n):
         x=-w/2+w*i/n;P=np.array([[(xx,.15*math.cos(q)*k-.05,.17*math.sin(q)*k) for q in a] for xx,k in ((x,1.10),(x+w/n+.015,.94))]);L.sheet(P,'rooft',np.asarray(t)*(.86+.10*((i*7)%3)),uv=np.array([[(q*.17,v) for q in a] for v in (.02,.20)]),flip=False)
     g.join(L,mv(0,y,z))

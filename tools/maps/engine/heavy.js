@@ -1,0 +1,9 @@
+// what is drawn from everywhere, by lists and far versions: node v2/heavy.js map > file.json (then mk/heavy.py)
+const {chromium}=require('playwright');const path=require('path');const S=path.join(__dirname,'..');const M=+process.argv[2],PG='testA.html';
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--disable-gpu-vsync']});const p=await b.newPage({viewport:{width:290,height:138},deviceScaleFactor:1});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(S,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.goto('https://game.test/'+PG);await p.waitForFunction(()=>window._T&&_T.BM,null,{timeout:40000});await p.evaluate(M=>{window.__hold=1;document.getElementById('giftPop')?.remove();document.getElementById('menu').style.display='grid';document.querySelector(`#mapSel [data-m="${M}"]`).click();document.querySelector('#modeSel [data-g="1"]').click();document.getElementById('go').click()},M);
+await p.waitForFunction(()=>_T.BM.m,null,{timeout:60000,polling:100});await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>{const T=_T,m=T.BM.m,c=T.cam;c.aspect=580/276;c.fov=74;c.updateProjectionMatrix();c.rotation.order='YXZ';const W=m.W.filter((_,k)=>k%2==0),C=new Float64Array(m.nc*5),O=m.RO;let n=0;const has=(A,k,s)=>{for(let i=0;i<k;i+=2)if(s>=A[i]&&s<A[i]+A[i+1])return 1;return 0};
+ for(const w of W)for(let a=0;a<8;a++){c.position.set(w.x,(w.y||0)+1.6,w.z);c.rotation.set(0,a*Math.PI/4,0);c.updateMatrixWorld(true);T.v2see(m,c);n++;for(let k=0;k<m.nc;k++){const q=k*10;[0,4,6].forEach((o,l)=>{if(O[q+o+1]&&has(m.R0,m.n0,O[q+o]))C[k*5+l]++});[2,8].forEach((o,l)=>{if(O[q+o+1]&&has(m.R1,m.n1,O[q+o]))C[k*5+3+l]++})}}
+ return JSON.stringify({n,nc:m.nc,C:[...C],O:[...O]})}));await b.close()})()

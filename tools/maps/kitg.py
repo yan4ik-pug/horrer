@@ -15,11 +15,14 @@ G.tube=_tb
 def B_(g,a,b,w=.12,h=None,t=None,r=None,l='wood',n=1,up=(0,1,0)): bar(g,a,b,w,h or w,l,var(BEA if t is None else t,r,.10) if r is not None else (BEA if t is None else t),n=n,up=up)
 def swheel(R=.6,w=.07,n=10,t=BEA):
     """spoked wheel, lies in the plane y=0"""
-    L=G();L.lathe([(R-.09,-w/2),(R,-w/2),(R,w/2),(R-.09,w/2),(R-.09,-w/2)],'wood',t*.95,20);L.lathe([(R+.001,-w/2+.006),(R+.014,-w/2+.006),(R+.014,w/2-.006),(R+.001,w/2-.006)],'metal',FER,20);L.lathe([(0,-w*1.5),(R*.16,-w*1.5),(R*.19,0),(R*.16,w*1.5),(0,w*1.5)],'wood',t*.8,10)
-    for i in range(n): a=i*2*math.pi/n;L.tube([(math.cos(a)*R*.14,0,math.sin(a)*R*.14),(math.cos(a)*(R-.06),0,math.sin(a)*(R-.06))],[.034,.024],'wood',t*.95,5)
+    L=G();L.lathe([(R,w/2),(R-.09,w/2),(R-.09,-w/2),(R,-w/2)],'wood',t*.95,18);L.lathe([(R+.010,-w/2),(R+.010,w/2)],'metal',FER,18);L.lathe([(0,-w*1.5),(R*.17,-w*1.5),(R*.17,w*1.5),(0,w*1.5)],'wood',t*.8,8)
+    for i in range(n): a=i*2*math.pi/n;L.tube([(math.cos(a)*R*.14,0,math.sin(a)*R*.14),(math.cos(a)*(R-.06),0,math.sin(a)*(R-.06))],[.034,.024],'wood',t*.95,4,cap=False)
     return L
+def ballo(R,l,t,p):
+    """small ball: 6 x 4"""
+    g=G();g.lathe([(R*math.cos(a),R*math.sin(a)) for a in np.linspace(-1.35,1.5708,5)],l,t,7);g.fin();g.V[:]=g.V+np.array(p);return g
 def ball_(R,l,t,p=(0,0,0),s=1,sub=1): m=trimesh.creation.icosphere(subdivisions=sub,radius=R);g=G();g.add(m.vertices*[1,s,1]+p,m.vertices/R,m.vertices[:,[0,2]]*1.3+m.vertices[:,1:2]*.7,m.faces,l,t);return g
-def bandr(g,R,y,h=.05,c=(0,0),t=FER,n=14): g.lathe([(R,y),(R+.012,y),(R+.012,y+h),(R,y+h)],'metal',t,n,c=c)
+def bandr(g,R,y,h=.05,c=(0,0),t=FER,n=14): g.lathe([(R+.012,y),(R+.012,y+h),(R-.004,y+h)],'metal',t,n,c=c)
 # --------------------------------------------------------- siege gear
 def treb(seed=0):
     """trebuchet, loaded: long arm pulled down to -x"""
@@ -83,7 +86,7 @@ def balls(n=4,R=.075,seed=0):
         for i in range(m):
             for j in range(m):
                 if k==0 and 0<i<m-1 and 0<j<m-1 and m>2: continue
-                g.join(ball_(R,'metal',hx('3a3c3e'),((i-(m-1)/2)*s,R+k*s*.71,(j-(m-1)/2)*s)))
+                g.join(ballo(R,'metal',hx('3a3c3e'),((i-(m-1)/2)*s,R+k*s*.71,(j-(m-1)/2)*s)))
     return g
 def palis(L=3.,h=2.6,seed=0):
     """fence of pointed logs"""
@@ -251,7 +254,7 @@ def basf(seed=0,h=1.25):
     """iron fire basket on three legs"""
     g=G();r=rnd(seed+15);R=.27
     for i in range(3): a=i*2.094+.3;c,s=math.cos(a),math.sin(a);g.tube([(c*.42,0,s*.42),(c*.12,h*.55,s*.12),(c*.24,h-.2,s*.24)],.022,'metal',FER,5)
-    for y,q in ((h-.38,.17),(h-.18,.245),(h,.29)): g.lathe([(q,y-.018),(q+.02,y-.018),(q+.02,y+.018),(q,y+.018),(q,y-.018)],'metal',FER,12)
+    for y,q in ((h-.38,.17),(h-.18,.245),(h,.29)): g.lathe([(q+.02,y-.018),(q+.02,y+.018),(q,y+.018),(q,y-.018)],'metal',FER,10)
     for i in range(9): a=i*.698;c,s=math.cos(a),math.sin(a);g.tube([(c*.14,h-.44,s*.14),(c*.25,h-.18,s*.25),(c*.31,h+.05,s*.31)],.013,'metal',FER,4)
     g.lathe([(0,h-.42),(.17,h-.40)][::-1],'metal',FER,10);q=G()
     for i in range(7): a=i*2.4;d=.17*math.sqrt(i/7);q.join(rockm(.09+.03*r.random(),seed+i,(1,.7,1),'plain',(hx('241c18'),hx('5a2a14'))[i%2],36),mv(d*math.cos(a),h-.18+.03*(i%3),d*math.sin(a)))
@@ -553,8 +556,8 @@ def woodst(L=2.6,h=1.5,seed=0):
     g=G();r=rnd(seed+35);n=int(L/.17);m=int(h/.15);d=.42
     for j in range(m):
         for i in range(n):
-            x=-L/2+.10+(L-.2)*(i+.5*(j%2))/n;y=.10+j*.148;q=.074+.012*r.random();t=var(hx('a88a68'),r,.2);c=np.array([x,y,0]);z=d*(.94+.1*r.random());Q=G();a=np.linspace(0,6.283,7)[:-1]+r.random();P=[(x+q*math.cos(b),y+q*math.sin(b)) for b in a]
-            for sg in (1,-1): V=[(p[0],p[1],sg*z) for p in P];g.add(V,np.tile([0,0,float(sg)],(6,1)),[(p[0]*.5+r.random()*.0,p[1]*.5) for p in P],[((0,k,k+1) if sg>0 else (0,k+1,k)) for k in range(1,5)],'wood',t*1.35)
+            x=-L/2+.10+(L-.2)*(i+.5*(j%2))/n;y=.10+j*.148;q=.074+.012*r.random();t=var(hx('a88a68'),r,.2);c=np.array([x,y,0]);z=d*(.94+.1*r.random());Q=G();a=np.linspace(0,6.283,6)[:-1]+r.random();P=[(x+q*math.cos(b),y+q*math.sin(b)) for b in a]
+            for sg in (1,-1): V=[(p[0],p[1],sg*z) for p in P];g.add(V,np.tile([0,0,float(sg)],(5,1)),[(p[0]*.5+r.random()*.0,p[1]*.5) for p in P],[((0,k,k+1) if sg>0 else (0,k+1,k)) for k in range(1,4)],'wood',t*1.35)
             if j==m-1 or i in (0,n-1): g.tube([(x,y,-z),(x,y,z)],q,'wood',t*.7,6)
     g.box(-L/2+.05,L/2-.05,.02,h-.06,-d*.8,d*.8,'plain',hx('1c1510'),skip='tb')
     for sg in (1,-1): B_(g,(sg*L/2,0,-.3),(sg*L/2,h+.55,-.3),.11,.11,None,r);B_(g,(sg*L/2,0,.3),(sg*L/2,h+.25,.3),.11,.11,None,r)
@@ -579,3 +582,12 @@ def fenw(L=3.,h=1.05,seed=0,kind=0):
     if kind==0: u=atl('wattle');[g.quad(*[(a,b,s*.045) for a,b in ((-L/2,0),(L/2,0),(L/2,h),(-L/2,h))][::s],'atl',W,uv=[(u[:,0].min()+(u[:,0].max()-u[:,0].min())*(a+L/2)/L,u[:,1].min()+(u[:,1].max()-u[:,1].min())*b/h) for a,b in ((-L/2,0),(L/2,0),(L/2,h),(-L/2,h))][::s],n=(0,0,float(s))) for s in (1,-1)] if 0 else [g.tube([(-L/2+L*k/(4*n),y+.012*math.sin(k*3.1),.045*math.cos(k*math.pi/2+(j%2)*math.pi)) for k in range(4*n+1)],.026,'wood',var(hx('9a8260'),r,.16),4) for j,y in enumerate(np.arange(.08,h,.085))]
     else: [g.tube([(-L/2-.1,y+.03*(r.random()-.5),.05),(L/2+.1,y+.03*(r.random()-.5),.05)],.042,'wood',var(hx('9a8468'),r,.12),6) for y in (.40,.78,h+.02)]
     return g
+
+def wbarL(seed=0,r0=.30,h=.9):
+    """wooden barrel with iron hoops, light"""
+    g=G();r=rnd(seed);n=14;ys=np.linspace(0,h,5);R=lambda y:r0*(1+.17*(1-((y-h/2)/(h/2))**2))
+    for i in range(n):
+        a0,a1=2*np.pi*i/n,2*np.pi*(i+1)/n;t=WD*(.72+.22*r.random());row=r.integers(8)*.2;off=r.random()*1.6;P=np.array([[(R(y)*math.sin(a),y,R(y)*math.cos(a)) for a in (a0,a1)] for y in ys]);uv=np.array([[(y+off,row+.03+.14*k) for k in (0,1)] for y in ys]);m=(a0+a1)/2;N=np.array([[(math.sin(a)*.6+math.sin(m)*.4,0,math.cos(a)*.6+math.cos(m)*.4) for a in (a0,a1)] for y in ys]).reshape(-1,3)
+        g.add(P.reshape(-1,3),N,uv.reshape(-1,2),[f for q in range(4) for f in ((2*q,2*q+1,2*q+3),(2*q,2*q+3,2*q+2))],'wood',t)
+    for y in (.07,.24,h-.24,h-.07): g.lathe([(R(y-.024)+.009,y-.024),(R(y+.024)+.009,y+.024)],'metal',IRON*1.35,n)
+    g.lathe([(R(h),h),(R(h)-.03,h),(R(h)-.03,h-.04)],'wood',WD*.8,n);a=np.linspace(0,2*np.pi,n+1)[:-1];V=[((r0-.02)*math.sin(q),h-.041,(r0-.02)*math.cos(q)) for q in a];g.add(V,np.tile((0,1.,0),(n,1)),np.array(V)[:,[0,2]],[(0,i,i+1) for i in range(1,n-1)],'wood',WD*.72);return g

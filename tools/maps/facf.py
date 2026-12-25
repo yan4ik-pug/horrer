@@ -89,9 +89,8 @@ def fac_timb(s,p):
         return
     marks(s,p);n=max(1,round(w/1.45));b=w/n;X=[p.us[0]+b*i for i in range(n+1)];wp=st.pwin if st.pwin is not None else .55
     for a,(ya,yc) in enumerate(zip(R[:-1],R[1:])):
-        if a==2: continue
         for x in X:
-            c=min(max(x,p.us[0]+.08),p.us[-1]-.08);s.free(p,c-.08,c+.08,ya+.1,yc) and _sol(s,p,c-.07,c+.07,(ya+yc)/2) and strip(s,p,c-.08,c+.08,ya+.16,yc,0,.055,'wood',V(),skip='ktb',dep=False)
+            c=min(max(x,p.us[0]+.08),p.us[-1]-.08);s.free(p,c-.08,c+.08,ya+.1,yc) and _sol(s,p,c-.07,c+.07,(ya+yc)/2) and strip(s,p,c-.08,c+.08,ya+(0 if a%2 else .16),yc,0,.055,'wood',V(),skip='ktb',dep=False)
     hb(R[0],.19,.075);hb(R[-1],.17,.075)
     if hi>=4.6: hb(R[2],.18,.065);hb(R[2]-.32,.16,.065) if 0 else None
     done=set()
@@ -165,7 +164,7 @@ def wbars(w=1.,h=1.4,seed=0):
 b_=lambda *a:[a]
 def tentc(R,h,n=16): return [(R*math.sin(a),R*math.cos(a),.42*R/2.4,.42*R/2.4,0,h) for a in (2*math.pi*(i+.5)/n for i in range(n)) if min(a,2*math.pi-a)>.42]
 C1=lambda a,b,h:b_(0,0,a,b,0,h)
-add('treb',lambda q,s:treb(s%2),[(-.2,0,3.1,1.25,0,.36),(0,1.02,1.1,.18,.3,2.4),(0,-1.02,1.1,.18,.3,2.4),(-2.55,0,.35,1.2,.3,1.3)],1);add('cann',lambda q,s:cann(s%2,0),[(0,.0,.62,.80,0,1.25),(0,1.35,.30,.9,0,.95)],2);add('cannI',lambda q,s:cann(s%2,1),[(0,.18,.46,1.0,0,1.0)],2);add('ballsC',lambda q,s:balls(4,.075,s),C1(.36,.36,.42),2)
+add('wbarrel',lambda q,s:wbarL(s%2));add('treb',lambda q,s:treb(s%2),[(-.2,0,3.1,1.25,0,.36),(0,1.02,1.1,.18,.3,2.4),(0,-1.02,1.1,.18,.3,2.4),(-2.55,0,.35,1.2,.3,1.3)],1);add('cann',lambda q,s:cann(s%2,0),[(0,.0,.62,.80,0,1.25),(0,1.35,.30,.9,0,.95)],2);add('cannI',lambda q,s:cann(s%2,1),[(0,.18,.46,1.0,0,1.0)],2);add('ballsC',lambda q,s:balls(4,.075,s),C1(.36,.36,.42),2)
 add('palis',lambda q,s:palis(3.,2.6,s%4),C1(1.5,.17,2.6),1);add('chev',lambda q,s:chev(2.6,s%3),C1(1.3,.45,1.05),1);add('mantl',lambda q,s:mantl(s%2),[(0,0,1.06,.10,0,2.05),(0,.6,.8,.6,0,.45)],1);add('tentR',lambda q,s:tentR(2.4,2.1,4.4,s%3,('8c2420','2a5a70','3c5a34')[s%3],'e4d6b4'),tentc(2.3,2.2),1)
 add('tentRs',lambda q,s:tentR(1.75,2.0,3.5,s%3,('2a5a70','8c2420','a8803c')[s%3],'e4d6b4'),tentc(1.65,2.1,12),1);add('wagonc',lambda q,s:wagonc(s%2),[(0,0,1.62,.80,0,2.3)],1);add('cartf',lambda q,s:cart(s%4,s%2),[(.0,0,1.0,.74,0,1.05)],1);add('flagp',lambda q,s:flagp(7.,'ban%d'%(s%3),s%3),C1(.14,.14,7.),1)
 add('wellr',lambda q,s:wellr(s%2),[(0,0,1.02,1.02,0,1.02),(0.97,0,.10,.10,1,2.6),(-.97,0,.10,.10,1,2.6)],0);add('noticeb',lambda q,s:noticeb(s),[(0,0,.84,.09,0,2.1)],1);add('stocks',lambda q,s:stocks(s),[(0,0,1.05,.70,0,.27),(0,0,.85,.10,.27,1.7)],1)

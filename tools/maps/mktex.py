@@ -15,6 +15,7 @@ if __name__=='__main__':
     L+=[('tx5',k) for k in 'zel carv roofg grass terra'.split()]
     L+=[('tx6',k) for k in 'moss later relief pavem mud bark thatch'.split()]
     L+=[('tx7',k) for k in 'castle cobble rooft oak'.split()]
+    L+=[('tx8',k) for k in 'rivet glz gblk clink'.split()]
     if len(sys.argv)>1: L=[x for x in L if x[1] in sys.argv[1].split(',')]
     with Pool(4) as p: print(p.map(one,sorted(L,key=lambda x:-('wood' in x[1])),chunksize=1))
     if len(sys.argv)<2 or 'atl' in sys.argv[1]:

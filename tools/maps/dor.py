@@ -51,6 +51,15 @@ def style(key,pt,name):
     """leaf and frame of a decorative door"""
     if key[0]=='doorS': return 'S'
     return 'W' if key[0]=='door' else 'R'
+def stairs(M,O,X,N,w,v,k0,k1):
+    """is the body of a stair in the way between k0 and k1 in front of (behind: negative) a door"""
+    b=wbox(O,X,N,-w/2+.08,w/2-.08,0,1,k0,k1)
+    for r in M.ramps:
+        x0,z0,x1,z1=r['b'];lo=(max(x0,b[0]),max(z0,b[4]));hi=(min(x1,b[1]),min(z1,b[5]))
+        if lo[0]>=hi[0]-.05 or lo[1]>=hi[1]-.05: continue
+        i=1 if r['ax']=='z' else 0;a0,a1=(z0,z1) if i else (x0,x1);y=[r['y0']+(r['y1']-r['y0'])*(q[i]-a0)/(a1-a0) for q in (lo,hi)]
+        if max(y)>v+.6 and max(r['k'].get('bot',-9),min(r['y0'],r['y1'])-6)<v+1.6: return True
+    return False
 def take(M,p,u,v,key,w,h,d,k):
     """a decorative door of a facade -> leaves on hinges with a closet behind; False = the closed model stays"""
     if key[0] in('roll','rollC'): return gate(M,p,u,v,key,w,h,d,k)
@@ -98,6 +107,7 @@ def take(M,p,u,v,key,w,h,d,k):
             u2=float((O-z.O)@z.R)
             if z.us[0]<=u2-w/2 and u2+w/2<=z.us[-1] and z.vs[0]-.01<=v and v+hd<=z.vs[-1]: q=(z,u2,dd)
         g=O-N*(th+.75)
+        if q and stairs(M,O,X,N,w,v,-q[2]-1.3,-q[2]): q=None;R['log'].append(('stair behind',key[0],tuple(np.round(O,1))))
         if q and M.free(q[0],q[1]-w/2-.15,q[1]+w/2+.15,max(v,q[0].vs[0]),v+hd+.2) and reach(M,g[0],g[2],v) and all(M.sol[cells_(M,wbox(O,X,N,-w/2-.1,w/2+.1,0,h+.1,-q[2]+.001,-.001))].all() for _ in (0,)) and M.sol[cells_(M,wbox(O,X,N,-w/2,w/2,-.1,0,-q[2]-.6,-q[2]))].all():
             z,u2,dd=q;hh=h if S else hd;M.put(('dtun',w,hh,round(dd,3),key[3] if S else wl_,S),lambda a,b_:tun(w,hh,dd,d,a,b_,key[3] if S else wl_,S),onw(p,u,v),pt=pt);M.inst[-1]['wm']=1
             if not S: frame()

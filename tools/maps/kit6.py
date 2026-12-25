@@ -2,7 +2,10 @@
 from kitz import *
 from kitf import autt
 from kitp import dec
-def tree6(seed=0,h=6.,crown=2.1): return autt(2,seed,h,crown)
+def tree6(seed=0,h=6.,crown=2.1):
+    import kitf;L=kitf.LEA;kitf.LEA=L[:2]+((L[2][0],np.array([1.30,1.38,.62]),L[2][2]),)+L[3:]
+    try: return autt(2,seed,h,crown)
+    finally: kitf.LEA=L
 def skyl(w=3.2,L=26.,seed=0):
     """frame of a glass roof over a slit, along z, y=0 the roof; some panes are left"""
     g=G();r=rnd(seed);c=GRE*.9;n=round(L/2.);h=.95
@@ -30,7 +33,7 @@ def kiosk(seed=0):
     g.box(-1.45,1.45,2.35,2.50,-1.2,1.45,'metal',hx('d8962e'),.03);g.box(-1.1,1.1,2.5,2.95,.9,.98,'metal',hx('b8482c'));dec(g,'s_zup',-.0,2.52,.60,.40,.985);return g
 def honorb(seed=0):
     """board of honour in a yard, 4.6 m, front +z"""
-    g=G();[g.box(x-.12,x+.12,0,2.95,-.12,.12,'conc',hx('d8ccb4'),.01) for x in (-2.4,2.4)];g.box(-2.3,2.3,.85,2.62,-.06,.06,'metal',RED_*.7);g.quad((-2.2,.92,.065),(2.2,.92,.065),(2.2,2.56,.065),(-2.2,2.56,.065),'atl',W,uv=atl('honor'));g.box(-2.7,2.7,2.86,3.06,-.35,.5,'metal',hx('d8962e'),.03);g.box(-2.3,2.3,0,.36,-.35,.35,'conc',hx('b8ae9c'),.02);return g
+    g=G();[g.box(x-.12,x+.12,0,2.95,-.12,.12,'conc',hx('d8ccb4'),.01) for x in (-2.4,2.4)];g.box(-2.3,2.3,.85,2.62,-.06,.06,'metal',RED_*.7);g.quad((-2.2,.92,.065),(2.2,.92,.065),(2.2,2.56,.065),(-2.2,2.56,.065),'atl',W,uv=atl('honor'));g.box(-2.7,2.7,2.86,3.06,-.35,.5,'metal',hx('d8962e'),.03);dec(g,'post1',-1.15,1.0,1.05,1.5,-.066,W,'z',-1);dec(g,'post2',.25,1.0,1.05,1.5,-.066,W,'z',-1);dec(g,'s_kask',1.55,1.25,1.1,.83,-.066,W,'z',-1);g.box(-2.3,2.3,0,.36,-.35,.35,'conc',hx('b8ae9c'),.02);return g
 def monum(seed=0):
     """ladle of the first melt on a base of stone"""
     g=G();g.box(-2.3,2.3,0,.35,-2.3,2.3,'conc',hx('b8a898'),.04,skip='b');g.box(-1.7,1.7,.35,1.35,-1.7,1.7,'conc',hx('8a4a40'),.05,skip='b');[g.box(s*2.0-.22,s*2.0+.22,1.3,3.1,-.35,.35,'conc',hx('8a4a40'),.03) for s in (-1,1)];L=ladle(3,0).fin();g.join(L,mv(0,1.4,0));dec(g,'num07',0,.45,.9,.9,1.705,hx('f0d8a0'));dec(g,'num12',0,.45,1.2,.8,-1.705,hx('f0d8a0'),'z',-1);return g

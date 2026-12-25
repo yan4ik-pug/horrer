@@ -4,12 +4,18 @@ from kitj import flames,alive
 from kitr import lattice as _lat
 from kitq import lattice
 CTW=hx('cfc8b8')
-def steam(R=9.,H=34.,seed=0,sun=(-.72,.35,.6),hot='ffd9ac',cold='a99fb6',lean=(.55,.0,-.35)):
-    """cloud over a cooling tower: smooth heaps with painted evening light"""
-    g=G();r=rnd(seed);n=9;S=np.array(sun)/np.linalg.norm(sun);a,b=hx(hot),hx(cold)
+def steam(R=9.,H=34.,seed=0,sun=(-.58,.46,.52),hot='ffdcb4',cold='8f86a8',lean=(.55,.0,-.35),n=8,wd=.62,grow=(.72,.62),pf=1):
+    """cloud over a cooling tower or a chimney: round heaps with painted evening light, darker where they meet"""
+    import trimesh
+    g=G();r=rnd(seed);S=np.array(sun)/np.linalg.norm(sun);a,b=hx(hot),hx(cold);E=[]
     for i in range(n):
-        t=i/(n-1);q=R*(.62+.75*t)*(.8+.35*r.random());c=np.array([lean[0]*H*t**1.5+R*.35*(r.random()-.5),H*t,lean[2]*H*t**1.5+R*.35*(r.random()-.5)]);V,F=blob(q,seed*20+i,2,.20,(1.,.82,1.));V=np.asarray(V)
-        N_=V/np.array([1.,.7,1.]);N_/=np.linalg.norm(N_,axis=1)[:,None];l=np.clip(N_@S*.5+.5,0,1)**1.3;u=np.clip(N_[:,1]*.5+.5,0,1);T=b[None]*(.72+.30*u[:,None])*(1-l[:,None])+a[None]*l[:,None];g.add(V+c,N_,V[:,:2]*.1,F,'plain',T,k=-1.)
+        t=i/(n-1);q=R*(grow[0]+grow[1]*t)*(.92+.16*r.random());c=np.array([lean[0]*H*t**1.5,H*t,lean[2]*H*t**1.5]);e=0. if i==0 else (.10 if pf else .42)*q;c=c+r.normal(size=3)*e;q=q*(1. if pf or i==0 else .80+.55*r.random());E.append((c,q,2 if pf else 1));m=(6 if i>1 else 3) if pf else 2;o=r.random()*6.28
+        for k in range(m): an=o+k*6.283/m+.7*r.random();d=q*(wd+.34*r.random());s=q*(.26+.42*r.random()**1.4);E.append((c+np.array([math.cos(an)*d,(r.random()-.32)*q*.9,math.sin(an)*d]),s,2 if s>.46*q and pf else 1))
+    for i,(c,q,u) in enumerate(E):
+        m=trimesh.creation.icosphere(subdivisions=u,radius=1.);v=np.asarray(m.vertices);w=1+.05*np.sin(v@np.array([3.1,2.3,4.1])+i)+.035*np.sin(v@np.array([-5.3,6.1,4.7])+2*i);V=v*w[:,None]*q*np.array([1.,.92,1.])+c
+        D=np.min([np.linalg.norm((V-e)/np.array([1.,.92,1.]),axis=1)/p for j,(e,p,_) in enumerate(E) if j!=i],0);F=np.asarray(m.faces);F=F[(D[F]>.96).any(1)]
+        if not len(F): continue
+        k=np.clip((D-.96)/.50,0,1);k=k*k*(3-2*k);l=np.clip(v@S*.60+.48,0,1)**1.1*(.50+.50*k);h=np.clip(v[:,1]*.5+.5,0,1);T=(b[None]*(.70+.34*h[:,None])*(1-l[:,None])+a[None]*l[:,None])*(.80+.20*k[:,None]);g.add(V,v,V[:,:2]*.1,F,'plain',T,k=-1.)
     return g
 def ctower(H=48.,R=19.,seed=0,st=1):
     """cooling tower: thin shell on slanted legs, rings of the shuttering, stripes, steam"""
@@ -20,7 +26,7 @@ def ctower(H=48.,R=19.,seed=0,st=1):
     for i in range(n):
         a0,a1=i*6.283/n,(i+1)*6.283/n;p=lambda a,y,q:(q*math.cos(a),y,q*math.sin(a));bar(g,p(a0,0,R*1.03),p(a1,y0,f(y0)),.42,.42,'conc',CTW*.85,cap=False);bar(g,p(a1,0,R*1.03),p(a0,y0,f(y0)),.42,.42,'conc',CTW*.85,cap=False)
     for i in range(0,14): y=y0+1.5+i*2.8;q=f(y)+.35;bar(g,(-.30,y,q),(-.30,y+2.8,f(y+2.8)+.35),.08,.08,'metal',GRF,cap=False);bar(g,(.30,y,q),(.30,y+2.8,f(y+2.8)+.35),.08,.08,'metal',GRF,cap=False) if y+2.8<H else None
-    if st: g.join(steam(f(H)*.80,H*.72,seed+4),mv(0,H-2.,0))
+    if st: g.join(steam(f(H)*.74,H*.74,seed+4),mv(0,H-2.,0))
     return g
 def plat(g,R,y,x=0.,z=0.,w=1.1,n=18,c=None):
     """round platform with a rail"""

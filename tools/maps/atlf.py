@@ -23,7 +23,7 @@ def plan(w=192,h=128,s=9):
     return np.asarray(im.resize((w,h),Image.LANCZOS))/255.
 def slogan(w=320,h=96):
     """faded words painted on the bricks"""
-    return text(w,h,'ПРАЦЯ І СТАЛЬ',133,1.5,.8)
+    return text(w,h,'ПРАЦЯ І СТАЛЬ',133,.92,.8)
 def make():
     B,al,C0=atlp.make();I={};keep='A B haz line liney arrow stop code mesh grate glass glassO post1 post2 num07 num12 grass s_smoke crown'.split()+['d%d'%i for i in range(10)]
     for k in keep: x,y,w,h=C0[k];I[k]=(B[y:y+h,x:x+w],al[y:y+h,x:x+w])

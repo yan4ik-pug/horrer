@@ -17,8 +17,8 @@ FARP=[spec('plaster',c,st='off',fh=3.1,acc=['5a6a72']) for c in ('dcd8cc','cfd2c
 # ---- floors
 ASP=spec('asph','f6f1ea',b='gravel');ASP2=spec('asph','e2dcd6',b='gravel');SLB=spec('slab','fff8ee',b='asph');GRV=spec('gravel','d8cabc',b='asph');GRR=spec('gravel','b89a86',b='asph');GRS=spec('gravel','8a9468');CLK=spec('clink','ffffff',b='asph');CNF=spec('conc','d2ccc0');CNK=spec('conc','aaa59a');PLT=spec('plate','ffffff');PLTB=spec('metal','5a6468');RIVF=spec('plate','d8ccc0');TLF=spec('glz','c4b498');TLB=spec('glz','a8bcc0');TLD=spec('glz','8fa4a8');WDF=spec('wood','c2a68c');LIN=spec('conc','b8a088')
 # ---- rooms
-IWA=spec('conc','b4aca0',st='inn',b='brick',dmg=0.,bands=(1.5,'7a5a4a','4a3a34'));IWB=spec('conc','bcc0ba',st='inn',bands=(1.5,'5f7a7c','3a5054'));IWM=spec('glz','e2e6dc',st='inn',tall=1);IWS=spec('corr','c2ccca');IWP=spec('plaster','dfe4da',b='brick',dmg=.35,bands=(1.35,'7fa09a','4a6a64'));IWO=spec('plaster','ece2cc',b='brick',dmg=.3,bands=(1.2,'8fa8a0','4a6a62'));IWC=spec('glz','f0ece0');IWK=spec('glz','f2f2ec');IWW=spec('glz','d2e2e2');IWR=spec('brick','dccfc6',bands=(1.5,'c9cfc8','6a7a72'),bl='plaster');IWT=spec('conc','a8a498');IWX=spec('metal','6d7f7c');CNS=spec('conc','9a948a');CL1=spec('conc','cfccc4');CL2=spec('conc','d8d5cc',beam='x');CL3=spec('conc','d2cdc2',beam='y');CLM=spec('corr','8f9898')
-TF=dict()
+IWA=spec('conc','cfc8bc',st='inn',b='brick',dmg=0.,bands=(1.5,'7a5a4a','4a3a34'));IWB=spec('conc','d0d4ce',st='inn',bands=(1.5,'5f7a7c','3a5054'));IWM=spec('glz','e2e6dc',st='inn',tall=1);IWS=spec('corr','c2ccca');IWP=spec('plaster','dfe4da',b='brick',dmg=.35,bands=(1.35,'7fa09a','4a6a64'));IWO=spec('plaster','ece2cc',b='brick',dmg=.3,bands=(1.2,'8fa8a0','4a6a62'));IWC=spec('glz','f0ece0');IWK=spec('glz','f2f2ec');IWW=spec('glz','d2e2e2');IWR=spec('brick','dccfc6',bands=(1.5,'c9cfc8','6a7a72'),bl='plaster');IWT=spec('conc','a8a498');IWX=spec('metal','6d7f7c');CNS=spec('conc','9a948a');CL1=spec('plaster','f2efe8');CL2=spec('plaster','f0ece2',beam='x');CL3=spec('conc','ece8de',beam='y');CLM=spec('corr','b4bcbc')
+TF=dict(brick=(1.05,1.22,1.24),clink=(1.20,1.24,1.24))
 def near_of(M):
     B=np.array([q['b'] for q in M.play])
     def near(p):
@@ -27,7 +27,7 @@ def near_of(M):
 WIN=[];ROOF=[]
 _B,_R,_G,_Y,_S,_O='3f6078','7c3c34','4c6a58','a07c30','68727a','8a6a4a'
 def layout():
-    M=Map(41,base=-4.);Z=M.zone;A=M.air;S=M.solid;DOORS.clear();WIN.clear();ROOF.clear()
+    M=Map(41,base=-4.);Z=M.zone;A=M.air;S=M.solid;DOORS.clear();WIN.clear();ROOF.clear();late=[]
     def D(x0,z0,x1,z1,y,h,fl=CNF,wl=None,**k): k.setdefault('fr',3);return M.door(x0,z0,x1,z1,y,h,fl,wl,**k)
     def DW(x0,z0,x1,z1,y,h,c=_S,v=0,st=0,k='S',fl=CNF,**kw): kw.setdefault('fr',3);M.door(x0,z0,x1,z1,y,h,fl,None,**kw);DOORS[len(M.arches)-1]=dict(k=k,c=c,v=v,st=st)
     def WN(x0,z0,x1,z1,y,h,fr=0,gl=1,lit=0): M.door(x0,z0,x1,z1,y,h,CNF,None,arch=0.,pt=0.,win=1,fr=fr);WIN.append((x0,z0,x1,z1,y,h,gl,lit))
@@ -54,7 +54,7 @@ def layout():
     A(-33,-30,-25,-22,-2.5,0,CNK,CNS,None,tag='pit',bare=1);M.ramp(-33,-23.6,-28.6,-22,0.,-2.5,'x',CNF,steps=1,side=CNS)
     D(-37,-32,-33.4,-31,0,3.6,CNF);DW(-24,-32,-22.4,-31,0,2.4,_B,0,1);D(-20,-14,-19,-9,0,4.05,CNF);DW(-20,1.4,-19,3.2,0,2.4,_G,3);D(-46,5,-41,6,0,4.6,CNF);DW(-26,5,-24.2,6,0,2.4,_R,0,1)
     D(-20,-21,-19,-19.2,4.4,2.4,PLT);D(-33.4,-32,-31.6,-31,4.4,2.4,PLT)
-    S(-34,-36,-31,-32,4.12,4.4,PLTB,PLT,PLTB);S(-34,-36,-33.88,-32,4.4,5.4,PLTB);S(-31.12,-36,-31,-32,4.4,5.4,PLTB)
+    late.append(lambda:(S(-34,-36,-31,-32,4.12,4.4,PLTB,PLT,PLTB),S(-34,-36,-33.88,-32,4.4,5.4,PLTB),S(-31.12,-36,-31,-32,4.4,5.4,PLTB)))
     # ================================================================ rolling mill, place B
     Z(19,-32,56,6,13.4,HB,RFM);A(20,-31,55,5,0,12.4,SLB,IWB,CLM,tag='B')
     for x in (26.,37.5,49.): A(x-1.6,-26,x+1.6,0,12.4,None,None,CL1,fill=0);ROOF.append((x,-13.,26.,13.4))
@@ -64,11 +64,11 @@ def layout():
     # bridge over the line of rolls
     ST(37,-24.6,39.2,-21.8,0.,1.3,'z',PLT,PLTB,1,0);S(37,-21.8,39.2,-18.2,0,1.3,PLTB,PLT);ST(37,-18.2,39.2,-15.4,1.3,0.,'z',PLT,PLTB,1,0)
     D(19,-6,20,-1,0,4.05,CNF);DW(19,-25,20,-23.2,0,2.4,_G,0,1);D(19,-21,20,-19.2,4.4,2.4,PLT);DW(23.4,-32,25.2,-31,0,2.4,_B,0,1);D(38,-32,42,-31,0,3.6,CNF);DW(28.4,5,30.2,6,0,2.4,_R,3,1);D(44,5,48,6,0,4.05,CNF);D(50.6,5,52.4,6,4.4,2.4,PLT);D(51.4,-32,53.2,-31,4.4,2.4,PLT)
-    S(50.8,-36,53.8,-32,4.12,4.4,PLTB,PLT,PLTB);S(50.8,-36,50.92,-32,4.4,5.4,PLTB);S(53.68,-36,53.8,-32,4.4,5.4,PLTB);S(50.,6,53.,10,4.12,4.4,PLTB,PLT,PLTB);S(50.,6,50.12,10,4.4,5.4,PLTB);S(52.88,6,53.,10,4.4,5.4,PLTB)
+    late.append(lambda:(S(50.8,-36,53.8,-32,4.12,4.4,PLTB,PLT,PLTB),S(50.8,-36,50.92,-32,4.4,5.4,PLTB),S(53.68,-36,53.8,-32,4.4,5.4,PLTB),S(50.,6,53.,10,4.12,4.4,PLTB,PLT,PLTB),S(50.,6,50.12,10,4.4,5.4,PLTB),S(52.88,6,53.,10,4.4,5.4,PLTB)))
     # ================================================================ middle yard, pipe bridge
     A(-19,-32,19,6,0,None,ASP);A(-28,6,25,12,0,None,ASP);A(-19,-13.4,19,-9.6,0,None,GRV);A(-15.6,-5.4,19,-1.6,0,None,GRV)
     S(-19,-21.4,19,-18.8,4.12,4.4,PLTB,PLT,PLTB);S(2,-23.6,4,-21.4,4.2,4.4,PLTB,PLT,PLTB);ST(4,-23.6,11.4,-21.4,4.4,0.,'x')
-    S(-28.4,6,-28,12,0,3.4,CBL);DW(-28.4,8.,-28,9.8,0,2.4,_G,0,fr=0)
+    late.append(lambda:(S(-28.4,6,-28,12,0,3.4,CBL),DW(-28.4,8.,-28,9.8,0,2.4,_G,0,fr=0)))
     A(25,6,56,10,0,None,ASP2);S(56,6,56.4,10,0,3.4,CBL)
     # ================================================================ pump station, cellar, tunnel to the foundry, the mill and the house in the middle
     Z(-12,-43,12,-32,5.4,PMB,RFB);A(-11,-42,11,-33,0,4.7,TLD,IWP,CL2,tag='pump')
@@ -79,15 +79,15 @@ def layout():
     A(24.4,-29.6,28.7,-27.4,-2.5,0,CNF,IWT,None,tag='can',bare=1);M.ramp(24.4,-29.6,28.7,-27.4,-2.5,0.,'x',CNF,steps=1,side=CNS)
     # ================================================================ house of the dispatcher
     Z(-8,12,8,25,9.2,DSB,RFB);A(-7,13,7,24,0,4.,LIN,IWO,CL1,tag='dsp');A(-7,13,7,24,4.4,8.4,LIN,IWO,CL1,tag='dsp2')
-    A(4.8,14,7,24,0,8.4,LIN,IWO,CL1,tag='st',bare=1);ST(4.8,14,7,21.4,4.4,0.,'z',CNF,IWO);S(4.8,13,7,14,4.,4.4,CL1,LIN,CL1)
+    A(4.8,14.4,7,24,0,8.4,LIN,IWO,CL1,tag='st',bare=1);ST(4.8,14.4,7,21.8,4.4,0.,'z',CNF,IWO);S(4.8,13,7,14.4,4.,4.4,CL1,LIN,CL1)
     S(-2.2,13,-2.,24,0,4.,IWO);S(2.4,13,2.6,24,0,4.,IWO);D(-2.2,20.2,-2.,21.9,0,2.3,LIN,fr=0);D(2.4,20.2,2.6,21.9,0,2.3,LIN,fr=0)
     S(-1.6,13,-1.2,19,0,.95,IWO,CNF) if 0 else None
     A(-1.2,14.4,1.2,18.8,-2.5,0,CNF,IWT,None,tag='can',bare=1);M.ramp(-1.2,14.4,1.2,18.8,-2.5,0.,'z',CNF,steps=1,side=CNS)
     S(-2.,18.2,-1.86,24,4.4,8.4,IWO);D(-2.,21.,-1.86,22.6,4.4,2.3,LIN,fr=0)
-    DW(-.9,24,.9,25,0,2.5,_G,3,1);DW(-8,14.2,-7,16,0,2.4,_G,3);DW(7,22,8,23.8,0,2.4,_G,3,1);DW(-6.,12,-4.2,13,0,2.4,_G,3,1) if 0 else DW(3.,12,4.7,13,0,2.4,_G,3,1)
+    DW(-.9,24,.9,25,0,2.5,_G,3,1);DW(7,22,8,23.8,0,2.4,_G,3,1);DW(-6.,12,-4.2,13,0,2.4,_G,3,1) if 0 else DW(3.,12,4.7,13,0,2.4,_G,3,1)
     for x in (-5.8,-2.2,1.4): WN(x,12,x+1.9,13,5.3,1.5,gl=2)
     WN(7,16.4,8,18.3,5.3,1.5,gl=2) if 0 else None;WN(-5.6,24,-3.7,25,5.3,1.5,gl=2);WN(.6,24,2.5,25,5.3,1.5,gl=2);WN(-8,14.4,-7,16.2,5.3,1.5,gl=2);WN(-6.,24,-3.6,25,1.0,1.7,gl=2);WN(-6.2,12,-3.8,13,1.0,1.7,gl=2)
-    D(-8,21.4,-7,23.2,4.4,2.4,LIN);S(-10.,21.2,-8,23.6,4.2,4.4,PLTB,PLT,PLTB);ST(-10.,13.8,-8,21.2,0.,4.4,'z')
+    D(-8,21.4,-7,23.2,4.4,2.4,LIN);late.append(lambda:(S(-10.,21.2,-8,23.6,4.2,4.4,PLTB,PLT,PLTB),ST(-10.,13.8,-8,21.2,0.,4.4,'z')))
     # ================================================================ repair shop
     Z(-28,12,-13,36.6,8.6,RPB,RFB);A(-27,13,-14,35.6,0,7.8,CLK,IWR,CLM,tag='rep');S(-27,28.2,-14,35.6,4.2,4.4,CL3,CNF,CL3);ST(-27,20.8,-25,28.2,0.,4.4,'z')
     A(-22.4,16,-18.6,24,7.8,None,None,CL1,fill=0);ROOF.append((-20.5,20.,8.,8.6))
@@ -98,7 +98,7 @@ def layout():
     # ================================================================ lanes and yards in the middle of the south
     A(-13,12,-8,36.6,0,None,ASP2);A(-8,25,8,36.6,0,None,SLB);A(8,12,25,41,0,None,ASP);A(-28,36.6,25,41,0,None,ASP);S(-28.4,36.6,-28,41,0,3.4,CBL);DW(-28.4,38.7,-28,40.4,0,2.4,_G,0,1,fr=0)
     # laboratory in the middle of the east street
-    Z(12.6,15,21.4,28,4.9,LBB,RFB);A(13.5,15.9,20.5,27.1,0,4.,TLF,IWK,CL1,tag='lab');S(13.5,21.4,20.5,21.6,0,4.,IWK);D(16.2,21.4,17.9,21.6,0,2.3,TLF,fr=0);DW(12.6,17.,13.5,18.8,0,2.4,_B,3,1);DW(20.5,24.,21.4,25.8,0,2.4,_B,3,1);WN(15.2,15,18.8,15.9,1.1,1.7,gl=2);WN(15.2,27.1,18.8,28,1.1,1.7,gl=2)
+    Z(12.6,15,21.4,28,4.9,LBB,RFB);A(13.5,15.9,20.5,27.1,0,4.,TLF,IWK,CL1,tag='lab');S(13.5,21.4,20.5,21.6,0,4.,IWK);D(19.,21.4,20.4,21.6,0,2.3,TLF,fr=0);DW(12.6,17.,13.5,18.8,0,2.4,_B,3,1);DW(20.5,24.,21.4,25.8,0,2.4,_B,3,1);WN(15.2,15,18.8,15.9,1.1,1.7,gl=2);WN(15.2,27.1,18.8,28,1.1,1.7,gl=2)
     # ================================================================ canteen, kitchen, changing rooms, showers, rooms above
     Z(25,10,56,40,8.8,CNB,RFB);A(26,11,43,25,0,4.,TLF,IWC,CL2,tag='can1');A(43.6,11,55,21,0,4.,TLF,IWK,CL1,tag='kit');A(43.6,21.6,55,25,0,4.,TLF,IWC,CL1,tag='sto');A(26,25.6,46.2,28,0,4.,TLF,IWC,CL1,tag='cor');A(26,28.6,40,39,0,4.,TLF,IWW,CL1,tag='chg');A(40.6,28.6,55,39,0,4.,TLB,IWW,CL1,tag='shw');S(48.1,31.,48.3,37.,0,2.1,IWW)
     A(46.2,25.6,55,28,0,8.,TLF,IWC,CL1,tag='st',bare=1);ST(46.2,25.6,53.6,28,0.,4.4,'x',CNF,IWC);S(53.6,25.6,55,28,4.,4.4,CL1,TLF,CL1);S(46.2,25.6,53.54,28,0,0,IWC) if 0 else None
@@ -127,10 +127,11 @@ def layout():
     S(50,-46,55,-37,4.2,4.4,PLTB,PLT,PLTB);ST(52.8,-53.4,55,-46,0.,4.4,'z')
     D(20,-50.6,21,-47.,0,3.6);D(38.6,-37,42.2,-36,0,3.5);DW(27,-37,28.8,-36,0,2.4,_R,0,1);D(51.4,-37,53.2,-36,4.4,2.4,PLT)
     A(-20,-61,20,-43,0,None,ASP);A(-20,-43,-12,-32,0,None,ASP2);A(12,-43,20,-32,0,None,ASP2);S(-20.4,-61,-20,-58,0,3.4,CBL);S(20,-61,20.4,-58,0,3.4,CBL)
+    [q() for q in late]
     M.play=[q for q in M.ops if q['a'] and q['y1']>=SKY and not (q['f']<0)];M.near=near_of(M);M.far=lambda p:p.kind=='w' and M.near(p)<-3
     return M
 START=(3.,56.)
 def head(M,N): return dict(st=dict(A=[-33.,0.,-12.,8.5],B=[36.,0.,-6.,8.5]),sp=dict(T=[[-8.,53.6],[-4.,55.],[0.,54.],[4.,55.2],[8.,53.8],[-10.,57.],[-5.,58.2],[0.,57.4],[5.,58.4],[10.,57.]],CT=[[-8.,-50.],[-4.,-48.8],[0.,-50.],[4.,-48.8],[8.,-50.],[-10.,-54.],[-5.,-54.8],[0.,-54.],[5.,-54.8],[10.,-54.]]),bz=dict(T=[-26,48,26,62],CT=[-20,-61,20,-43]),sun=LOOK['dir'])
-LOOK=dict(sun=np.array([1.,.72,.44])*3.0,zen=np.array([.26,.38,.64])*1.,hor=np.array([.98,.74,.56])*.95,gnd=np.array([.40,.30,.24])*.7,amb=np.array([.12,.105,.10]),dir=(-.58,.46,.52),lt=(1.,.78,.52))
+LOOK=dict(sun=np.array([1.,.72,.44])*3.0,zen=np.array([.27,.38,.62])*1.1,hor=np.array([.98,.75,.58])*1.02,gnd=np.array([.42,.33,.27])*.78,amb=np.array([.155,.142,.135]),dir=(-.58,.46,.52),lt=(1.,.78,.52))
 if __name__=='__main__':
     import time;t=time.time();M=layout();M.build();print('build',round(time.time()-t,2),len(M.panels),M.sol.shape,'arches',len(M.arches));pre(M);M.dress(3);print('dress',round(time.time()-t,2),'inst',len(M.inst),'charts',len(M.charts));props(M);print('props',round(time.time()-t,2));M.g.fin();import arch;arch.libsave()

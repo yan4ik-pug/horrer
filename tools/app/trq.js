@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const m=+process.argv[2],Q=JSON.parse(process.argv[3]);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--disable-gpu-vsync']});const p=await b.newPage({viewport:{width:480,height:240}});
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(__dirname,'..',u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.goto('https://game.test/testA.html');await p.waitForFunction(()=>window._T&&_T.BM,null,{timeout:40000});await p.evaluate(m=>{window.__hold=1;document.querySelector(`#mapSel [data-m="${m}"]`).click();document.querySelector('#modeSel [data-g="1"]').click();document.getElementById('go').click()},m);
+await p.waitForFunction(()=>_T.BM.want<0||_T.BM.m,null,{timeout:60000,polling:100});
+const d=await p.evaluate(Q=>Q.map(q=>{const T=_T,t=T.v2tri(...q,0,60),{k,f}=T.V2HI,m=T.BM.m.tr,V=k<0?m.WV:m.LV,I=k<0?m.WI:m.LX,o=k<0?0:m.v0[m.iB[k]];const P=[0,1,2].map(j=>[0,1,2].map(i=>+V[(I[f+j]+o)*3+i].toFixed(4)));return{t,k,f,P}}),Q);console.log(d.map(x=>JSON.stringify(x)).join('\n'));await b.close()})()

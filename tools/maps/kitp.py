@@ -152,10 +152,10 @@ def lampmast(h=12.,seed=0,n=4):
     g.box(-.12,.12,1.2,1.65,.12,.22,'metal',c*.9);return g
 def lampwall(seed=0):
     """goose-neck lamp over a gate; origin on the wall"""
-    g=G();c=hx('2f4a46') if seed%2 else hx('3a3d40');g.box(-.05,.05,-.09,.09,0,.03,'metal',c);a=np.linspace(0,1,7);g.tube([(0,.04+.26*math.sin(q*math.pi*.9),.03+.62*q) for q in a],.016,'metal',c,6);L=G();L.lathe([(0,.10),(.05,.10),(.07,.05),(.20,-.05),(.215,-.08)],'metal',c,12);L.lathe([(.20,-.075),(.05,.04),(0,.05)],'plain',hx('e9e4d2'),12);L.lathe([(.055,-.02),(.055,-.07),(0,-.10)],'plain',hx('ffd9a0'),8,k=-1.);g.join(L,mv(0,.03,.65));return g
+    g=G();c=hx('2f4a46') if seed%2 else hx('3a3d40');g.box(-.05,.05,-.09,.09,0,.03,'metal',c);a=np.linspace(0,1,7);g.tube([(0,.04+.26*math.sin(q*math.pi*.9),.03+.62*q) for q in a],.016,'metal',c,6);L=G();L.lathe([(.215,-.08),(.20,-.05),(.07,.05),(.05,.10),(0,.10)],'metal',c,12);L.lathe([(0,.045),(.05,.035),(.207,-.078)],'plain',hx('e9e4d2'),12);L.lathe([(.055,-.02),(.055,-.07),(0,-.10)],'plain',hx('ffd9a0'),8,k=-1.);g.join(L,mv(0,.03,.65));return g
 def lamphall(seed=0,dn=.7):
     """bell lamp of a hall on a rod; origin at the ceiling"""
-    g=G();g.tube([(0,0,0),(0,-dn,0)],.012,'metal',DRK*1.4,4);L=G();L.lathe([(0,-dn+.02),(.06,-dn),(.08,-dn-.14),(.25,-dn-.30),(.27,-dn-.34)],'metal',hx('4a5a56'),12);L.lathe([(.26,-dn-.335),(.07,-dn-.15),(0,-dn-.13)],'plain',hx('eae6d8'),12);L.lathe([(.07,-dn-.18),(.08,-dn-.28),(0,-dn-.33)],'plain',hx('fff0cf'),8,k=-1.);g.join(L);return g
+    g=G();g.tube([(0,0,0),(0,-dn,0)],.012,'metal',DRK*1.4,4);L=G();L.lathe([(.27,-dn-.34),(.25,-dn-.30),(.08,-dn-.14),(.06,-dn),(0,-dn+.02)],'metal',hx('4a5a56'),12);L.lathe([(0,-dn-.135),(.07,-dn-.155),(.262,-dn-.338)],'plain',hx('eae6d8'),12);L.lathe([(.07,-dn-.18),(.08,-dn-.28),(0,-dn-.33)],'plain',hx('fff0cf'),8,k=-1.);g.join(L);return g
 def tubelamp(seed=0,L=1.3):
     """white tubes under a ceiling; origin at the ceiling"""
     g=G();g.box(-L/2,L/2,-.07,0,-.09,.09,'metal',hx('d2d5d2'),skip='t')

@@ -18,7 +18,7 @@ async function appOpen(){if(!SITE){const q=sheet('appS','<h2>Постав гру
 let urlT=0;const urlKeep=()=>{if(!SITE||ALONE)return;clearTimeout(urlT);urlT=setTimeout(async()=>{const c=await progCode();try{localStorage.setItem('shtImp',c);history.replaceState(null,'','?p='+c+progTail())}catch(e){}},1200)};BOOT.kept=urlKeep;
 function appCard(){const b=$('appC');if(!b)return;if(SITE&&ALONE){b.style.display='none';return}b.style.display='';b.querySelector('b').textContent=SITE?'Додай гру на екран':'Постав гру на телефон';b.onclick=appOpen}
 // all files on the phone: the app then works without internet
-const FVR=p=>p[0]=='m'?V2V[+p[2]]:p.startsWith('t2/')?V2TV[p.slice(3,-5)]||1:p=='sk/gl.jpg'?1:p.startsWith('sk/')?2:p=='th/5.webp'?3:p=='th/0.webp'?2:p[0]=='l'?6:p[0]=='t'&&p[1]=='x'&&!/fx|door/.test(p)?2:1;
+const FVR=p=>p[0]=='m'?V2V[+p[2]]:p.startsWith('t2/')?V2TV[p.slice(3,-5)]||1:p=='sk/gl.jpg'?1:p.startsWith('sk/')?2:p=='th/5.webp'?3:p=='th/0.webp'?2:p[0]=='l'?6:p[0]=='t'&&p[1]=='x'&&!/door/.test(p)?2:1;
 const DLA={on:0,n:0,z:0,got:0,ok:0,err:0};
 async function dlAll(){if(!SITE||DLA.on)return;DLA.on=1;DLA.err=0;dlUI();try{const L=await fetch('files.json').then(r=>r.json()),own=new Set(['19',...inv.map(String)]),K=new Set(await FF.keys()),T=[];DLA.z=DLA.got=0;
   for(const p in L){{const m=/^sk\/(\d+)\.jpg$/.exec(p);if(m&&!own.has(m[1]))continue;const x=/^sk\/x(\d+)\.webp$/.exec(p);if(x&&![304,305,306].some(i=>own.has(''+(i+x[1]*3))))continue}DLA.z+=L[p];if(K.has(p)&&await FF.ver(p)===FVR(p))DLA.got+=L[p];else T.push(p)}dlUI();let bad=0;

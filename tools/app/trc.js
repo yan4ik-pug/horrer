@@ -1,0 +1,8 @@
+// rays of the page for the check in python: node bt/trc.js map -> qk/trc{map}.json
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const m=+process.argv[2];
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--disable-gpu-vsync']});const p=await b.newPage({viewport:{width:480,height:240}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(__dirname,'..',u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.goto('https://game.test/testA.html');await p.waitForFunction(()=>window._T&&_T.BM,null,{timeout:40000});await p.evaluate(m=>{window.__hold=1;document.querySelector(`#mapSel [data-m="${m}"]`).click();document.querySelector('#modeSel [data-g="1"]').click();document.getElementById('go').click()},m);
+await p.waitForFunction(()=>_T.BM.want<0||_T.BM.m,null,{timeout:60000,polling:100});
+const d=await p.evaluate(()=>{const T=_T,m=T.BM.m;const N=m.na*m.nb_,Q=[];for(let q=0;q<90000&&Q.length<30000;q++){const k=Math.random()*N*m.nl|0,v=m.nH[k];if(!v)continue;const c=k%N,e=[m.nx+((c/m.nb_|0)+.5)/2,(v-1)/20-3+1.6,m.nz+(c%m.nb_+.5)/2];for(let j=0;j<20;j++){const a=Math.random()*6.283,s=(Math.random()-.5)*1.2,c=Math.cos(s),d=[-Math.sin(a)*c,Math.sin(s),-Math.cos(a)*c];const l=Math.hypot(...d);d.forEach((_,i)=>d[i]/=l);const t=T.v2tri(...e,...d,0,60),n={x:0,y:0,z:0};if(t>=0)T.v2trn(T.V2HI.k,T.V2HI.f,n);Q.push([...e,...d,t,n.x,n.y,n.z])}}return Q});
+fs.writeFileSync('qk/trc'+m+'.json',JSON.stringify(d));if(errs.length)console.log(errs.slice(0,3));await b.close()})()

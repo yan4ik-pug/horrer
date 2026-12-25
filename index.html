@@ -3031,7 +3031,7 @@ const bSd=b=>b.team?1-SIDE:SIDE,bW=b=>b.w??(mode==2?SGN[(AG[b.agI]||AG[2]).side]
 function nextRound(){if(state!=='end')return;if(mode==1&&MTW[gm]&&score[0]+score[1]==MTW[gm]-1){halfIntro();return}resetRound();roundXP=0;roundKills=0;state='play';$('spec').style.display='none';upd();if(canBuy())say('Час закупівлі: натисни КУПИТИ',2200)}
 function loadout0(){prim=sec=pst(SIDE);slot=0;P.armor=P.helm=P.kit=0;nades=smk=fls=mol=0;money=800}
 function halfReset(){loadout0();bots.forEach(b=>{b.money=800;b.w=null;b.armor=b.helm=false});lsT=[0,0]}
-function startMatch(){MSD=SIDE=Math.random()<(startMatch.n?.3:.5)?MSD:1-MSD;startMatch.n=1;if(mode==1){score=[0,0];halfReset();[P,...bots].forEach(x=>{x.k=0;x.d=0})}needNewMatch()}
+function startMatch(){kills=0;MSD=SIDE=Math.random()<(startMatch.n?.3:.5)?MSD:1-MSD;startMatch.n=1;if(mode==1){score=[0,0];halfReset();[P,...bots].forEach(x=>{x.k=0;x.d=0})}needNewMatch()}
 function canBuy(){return mode==1&&state==='play'&&P.alive&&buyZ&&(freezeT>0||roundT>RT-15)&&Math.hypot(P.x-buyZ.x,P.z-buyZ.z)<14}
 function openBuy(on){if(on&&!canBuy())return;buyOpen=on;const o=$('buyO');if(on){$('buyS').className='sd s'+SIDE;$('buyS').textContent=SIDE?'Т':'СТ';$('buyW').append($('wshop'));const sel=o.querySelector('.stabs .sel');$('wshop').dataset.c=sel?sel.dataset.c:'gun';shop();o.style.display='flex';firing=false;mv.x=mv.y=0;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}
  else{o.style.display='none';$('pShop').append($('wshop'));$('wshop').dataset.c='mkt';if(!touch&&state==='play')R.domElement.requestPointerLock?.()}}
@@ -3505,19 +3505,19 @@ function dynRes(dt){if(dt>.4||state==='play'&&freezeT>9){frN=0;frT=0;return}frN+
  if(Math.abs(n-dynPR)>.01){dynPR=n;DRch=now;SET.dr=+n.toFixed(2);save();R.setPixelRatio(dynPR);resize()}}
 function applySet(){R.setPixelRatio(SET.q==3?dynPR:(touch?[.9,1.2,Math.min(devicePixelRatio,1.6)]:[.6,1.25,Math.min(devicePixelRatio,2)])[SET.q]);resize();const ds=document.documentElement.style;ds.setProperty('--bs',SET.bs);ds.setProperty('--bo',SET.bo);document.body.classList.toggle('lh',SET.lh);applyLayout();save()}
 const BTN=['bFire','bFire2','bJump','bReload','bSwap','bScope','bNade','bNadeT','bPlant','bPause','bCrouch','bInsp'];
-function applyLayout(){if(SET.layV!==2){SET.lay={};SET.layV=2}const c=$('ctl'),pd=c.style.display;c.style.visibility='hidden';c.style.display='block';const lay=SET.lay||{},Z=c.getBoundingClientRect();
+function applyLayout(){if(SET.layV!==2){SET.lay={};SET.layV=2}const c=$('ctl'),pd=c.style.display,bc=document.body.classList,dead=bc.contains('pdead');bc.remove('pdead');c.style.visibility='hidden';c.style.display='block';const lay=SET.lay||{},Z=c.getBoundingClientRect();
  $('stickZone').style.left=SET.lh?'auto':'';$('stickZone').style.right=SET.lh?'0':'';
- BTN.forEach(id=>{const e=$(id),dd=e.style.display;['left','top','right','bottom','marginLeft'].forEach(p=>e.style[p]='');e.style.display='grid';const r=e.getBoundingClientRect();
+ BTN.forEach(id=>{const e=$(id),dd=e.style.display;['left','top','right','bottom','marginLeft'].forEach(p=>e.style[p]='');e.style.display='grid';const r=e.getBoundingClientRect();if(!(r.width>0&&Z.width>0&&Z.height>0)){e.style.display=dd;return}
   let cx=((r.left+r.right)/2-Z.left)/Z.width,cy=((r.top+r.bottom)/2-Z.top)/Z.height;if(SET.lh)cx=1-cx;if(lay[id]&&lay[id][1]>.02&&lay[id][1]<.98&&lay[id][0]>.02&&lay[id][0]<.98){cx=lay[id][0];cy=lay[id][1]}
   e.style.right='auto';e.style.bottom='auto';e.style.marginLeft='0';e.style.left=`calc(${cx*100}% - ${e.offsetWidth/2}px)`;e.style.top=`calc(${cy*100}% - ${e.offsetHeight/2}px)`;e.style.display=dd});
- c.style.display=pd;c.style.visibility=''}
+ c.style.display=pd;c.style.visibility='';if(dead)bc.add('pdead')}
 SCR.f.push(()=>setTimeout(applyLayout,60));
 let dragId=null;
 BTN.forEach(id=>$(id).addEventListener('pointerdown',e=>{if(editing){dragId=id;$('editbar').style.opacity=.15;$('editbar').style.pointerEvents='none';e.preventDefault()}}));
 document.addEventListener('pointermove',e=>{if(!editing||!dragId)return;const el=$(dragId);el.style.left=(e.clientX-el.offsetWidth/2)+'px';el.style.top=(e.clientY-el.offsetHeight/2)+'px';
  SET.lay=SET.lay||{};{const Z=$('ctl').getBoundingClientRect();SET.lay[dragId]=[(e.clientX-Z.left)/Z.width,(e.clientY-Z.top)/Z.height]}});
 document.addEventListener('pointerup',()=>{dragId=null;$('editbar').style.opacity='';$('editbar').style.pointerEvents=''});document.addEventListener('pointercancel',()=>{dragId=null;$('editbar').style.opacity='';$('editbar').style.pointerEvents=''});
-$('editBtn').onclick=()=>{editing=true;$('menu').style.display='none';$('ctl').style.display='block';$('ctl').classList.add('editing');$('editbar').style.display='flex';applyLayout();BTN.forEach(id=>$(id).style.display='grid')};
+$('editBtn').onclick=()=>{editing=true;document.body.classList.remove('pdead');$('menu').style.display='none';$('ctl').style.display='block';$('ctl').classList.add('editing');$('editbar').style.display='flex';applyLayout();BTN.forEach(id=>$(id).style.display='grid')};
 $('editDone').onclick=()=>{editing=false;$('ctl').classList.remove('editing');$('editbar').style.display='none';$('ctl').style.display='none';$('bPlant').style.display='none';$('menu').style.display='grid';save()};
 $('editReset').onclick=()=>{SET.lay={};applyLayout();BTN.forEach(id=>$(id).style.display='grid');save()};
 $('resetLay').onclick=()=>{SET.lay={};applyLayout();save();say('Кнопки повернуто на місце')};

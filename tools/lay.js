@@ -1,0 +1,21 @@
+// places of the buttons after death, pause, turning and a new match: node lay.js page [W H]
+const {chromium}=require('playwright');const path=require('path');const S='/tmp/claude-0/s/820588600785/scratchpad';const [,,page='testA.html',W='956',H='440']=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const c=await b.newContext({viewport:{width:+W,height:+H},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(S,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.addInitScript(()=>{Element.prototype.requestFullscreen=()=>Promise.resolve();localStorage.setItem('shturm',JSON.stringify({inv:[78,79],equip:[0,1,19,78],money:800,gift6:1,gift7:1,gift8:1,gift9:1,gift10:1,set:{q:0,vol:0}}))});
+await p.goto('https://game.test/'+page);await p.waitForFunction(()=>window._T&&_T.GNP.ok,null,{timeout:60000});
+await p.evaluate(()=>{document.getElementById('giftPop')?.remove();document.querySelector('#mapSel [data-m="5"]').click();document.querySelector('#modeSel [data-g="1"]').click();document.getElementById('go').click()});
+await p.waitForFunction(()=>_T.state=='play',null,{timeout:60000});await p.waitForTimeout(600);
+const ids=['bFire','bFire2','bJump','bReload','bSwap','bScope','bNade','bNadeT','bPause','bCrouch','bInsp'];
+const get=()=>p.evaluate(ids=>{const o={};for(const i of ids){const e=document.getElementById(i);o[i]=[e.style.left,e.style.top].join('|')}return o},ids);
+const shown=()=>p.evaluate(ids=>ids.map(i=>{const r=document.getElementById(i).getBoundingClientRect();return [i,Math.round(r.left+r.width/2),Math.round(r.top+r.height/2),Math.round(r.width)]}),ids);
+const A=await get();const cmp=async t=>{const B=await get();const bad=ids.filter(i=>A[i]!=B[i]);console.log(t,bad.length?'MOVED '+bad.map(i=>i+' '+A[i]+' -> '+B[i]).join('; ').slice(0,700):'same places')};
+console.log('first',JSON.stringify(await shown()));
+const die=()=>p.evaluate(()=>{_T.P.hp=0;_T.P.alive=false}).then(()=>p.waitForTimeout(400));
+await die();console.log('dead',await p.evaluate(()=>document.body.className));
+await p.evaluate(()=>{for(const f of SCR.f)f()});await p.waitForTimeout(200);await cmp('size event while dead');
+await p.evaluate(()=>{document.getElementById('bPause').dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true}));document.getElementById('bPause').click()});await p.waitForTimeout(200);console.log('state',await p.evaluate(()=>_T.state));
+await p.evaluate(()=>document.getElementById('go').click());await p.waitForTimeout(300);console.log('state',await p.evaluate(()=>_T.state));await cmp('pause and back while dead');
+await p.setViewportSize({width:+H,height:+W});await p.waitForTimeout(500);await p.setViewportSize({width:+W,height:+H});await p.waitForTimeout(700);await cmp('turned and back while dead');
+await p.evaluate(()=>{document.getElementById('bPause').click()});await p.waitForTimeout(200);await p.evaluate(()=>{document.querySelector('#mapSel [data-m="6"]').click();document.getElementById('go').click()});await p.waitForTimeout(400);await p.waitForFunction(()=>_T.state=='play'&&_T.P.alive,null,{timeout:60000});await p.waitForTimeout(700);await cmp('new match after death');console.log('last',JSON.stringify(await shown()),'kills',await p.evaluate(()=>document.getElementById('money').textContent));
+await p.screenshot({path:'qk/lay.png'});console.log('errors',JSON.stringify([...new Set(errs)].slice(0,4)));await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)});

@@ -201,9 +201,11 @@ def arches(s):
                 elif fr==3: s.put(('fst',w,h),lambda:_fst(w,h),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.4))
                 elif fr==4: import dorr;s.put(('fcR',w,h,ri,pt,p._t4 if 0 else 1),lambda:dorr.faceR(w,h,ri,pt),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.35));p._pm=getattr(p,'_pm',[])+[(u-w/2-.28,u+w/2+.28)]
                 elif fr==5: import dorr;s.put(('fcR',w,h,ri,pt,0),lambda:dorr.faceR(w,h,ri,pt,0),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.3,u+w/2+.3,y,y+h+.25));p._pm=getattr(p,'_pm',[])+[(u-w/2-.28,u+w/2+.28)]
+                elif fr==6: import kitu as KU;e_=int(k.get('sd',round(xc*3+zc*5)))%3;s.put(('corbf',w,h,e_,k.get('rel',1)),lambda:KU.corbf(w,h,.10,e_,k.get('rel',1)),onw(p,u,y),lm=(p,u,y));p.det.append((u-w/2-.5,u+w/2+.5,y,y+h+.62));q['corb']=1
                 elif fr==2: s.put(('beam',w),lambda:_be(w),onw(p,u,y+h),lm=(p,u,y+h));p.det.append((u-w/2-.4,u+w/2+.4,y,y+h+.4))
                 else: p.det.append((u-w/2-.2,u+w/2+.2,y,y+h+.2))
                 break
+        if q.get('corb') and h>2.4 and k.get('cv',1): import kitu as KU;s.put(('corbs',w,h,round(th,2)),lambda:KU.corbs(w,h,th),mv(xc,y,zc,ry=0 if az else math.pi/2))
         if ri:
             sp=sp0 or s.specs[0];g=G();n=12;xx,yy=arcpts(w,hd,ri,n,pt);m=max(2,int(th/1.0)+1);Z=np.linspace(-th/2,th/2,m);P=np.array([[(a,b,z) for a,b in zip(xx,yy)] for z in Z]);l=k.get('il',sp.l);g.sheet(P,l,k.get('it',sp.t));M_=mv(xc,y,zc,ry=0 if az else math.pi/2);s.put(('intr',round(xc,2),round(zc,2),y),lambda:g,M_)
 def _hs(s,q,E,w,th,xc,zc,y,h,k,az):
@@ -273,14 +275,30 @@ def ramps(s):
 def vault(s,x0,z0,x1,z1,y,rise,ax,l='brick',t=W,pt=.1,seg=1.4):
     """round ceiling of a tunnel"""
     w,L=(x1-x0,z1-z0) if ax=='z' else (z1-z0,x1-x0);g=G();xx,yy=arcpts(w,0,rise,10,pt);m=max(2,int(L/seg)+1);Z=np.linspace(-L/2,L/2,m);P=np.array([[(a,b,z) for a,b in zip(xx,yy)] for z in Z]);g.sheet(P,l,t);s.put(('vault',x0,z0,y),lambda:g,mv((x0+x1)/2,y,(z0+z1)/2,ry=0 if ax=='z' else math.pi/2))
+def _over(s,p,a,b,m,ax):
+    """parts of a beam that carry a ceiling; over an open shaft bare beams stay, over stairs there are none"""
+    X,Y=(p.us,p.vs) if ax=='x' else (p.vs,p.us);j=min(max(np.searchsorted(Y,m)-1,0),len(Y)-2);o=[]
+    for i in range(len(X)-1):
+        lo,hi=max(X[i],a),min(X[i+1],b)
+        if hi-lo<1e-6: continue
+        ok=bool(p.m[i,j] if ax=='x' else p.m[j,i])
+        if not ok: x,_,z=s.pt(p,*(((lo+hi)/2,m) if ax=='x' else (m,(lo+hi)/2)),0);ok=any(q['a'] and q['tag']=='shaft' and q['b'][0]<x<q['b'][2] and q['b'][1]<z<q['b'][3] for q in s.ops)
+        if ok:
+            if o and abs(o[-1][1]-lo)<1e-6: o[-1][1]=hi
+            else: o.append([lo,hi])
+    return o
 def beams(s,p,step=.8,l='wood',t=WDK*1.1,h=.16,w=.15,ax='x'):
     a,b=p.us[0],p.us[-1];c,d=p.vs[0],p.vs[-1]
     if ax=='x':
         n=max(1,int((d-c)/step))
-        for i in range(n): v=c+(d-c)*(i+.5)/n;strip(s,p,a,b,v-w/2,v+w/2,0,h,l,t,skip='klr',grain='x')
+        for i in range(n):
+            v=c+(d-c)*(i+.5)/n
+            for a_,b_ in _over(s,p,a,b,v,'x'): strip(s,p,a_,b_,v-w/2,v+w/2,0,h,l,t,skip='k'+('l' if a_<=a+1e-6 else '')+('r' if b_>=b-1e-6 else ''),grain='x')
     else:
         n=max(1,int((b-a)/step))
-        for i in range(n): u=a+(b-a)*(i+.5)/n;strip(s,p,u-w/2,u+w/2,c,d,0,h,l,t,skip='ktb',grain='y')
+        for i in range(n):
+            u=a+(b-a)*(i+.5)/n
+            for c_,d_ in _over(s,p,c,d,u,'y'): strip(s,p,u-w/2,u+w/2,c_,d_,0,h,l,t,skip='k'+('b' if c_<=c+1e-6 else '')+('t' if d_>=d-1e-6 else ''),grain='y')
 def bands(s,p):
     """lower part of the walls of a room painted in another colour, a line on top"""
     h,c,c2=p.s.bands

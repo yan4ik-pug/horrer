@@ -3,7 +3,7 @@ from kitj import *
 from skimage.measure import marching_cubes
 from scipy.ndimage import map_coordinates
 import fast_simplification as FS_
-MOS,LAT,REL=hx('d9d5c6'),hx('d8b7a0'),hx('d6d0be')
+MOS,LAT,REL=hx('d9d5c6'),hx('cbbfae'),hx('d6d0be')
 def _v(c): return np.asarray(c,float)
 def sph(P,c,r): return np.linalg.norm(P-_v(c),axis=-1)-r
 def ell(P,c,r): q=P-_v(c);r=_v(r);a=np.linalg.norm(q/r,axis=-1);b=np.linalg.norm(q/(r*r),axis=-1)+1e-9;return a*(a-1)/b
@@ -120,7 +120,7 @@ def stele(seed=0,h=3.1,w=1.05,d=.52):
         z=d/2;rel=np.minimum.reduce([bx_(P,(0,1.42,z),(.24,.42,.10),.05),bx_(P,(0,2.06,z),(.17,.20,.13),.07),bx_(P,(0,2.38,z),(.30,.10,.12),.03),bx_(P,(0,2.56,z),(.20,.10,.10),.03),bx_(P,(0,.98,z),(.33,.09,.13),.03),cap_(Q,(.10,.98,z+.02),(.13,.40,z+.02),.09),bx_(Q,(.15,.33,z),(.13,.05,.12),.02),cap_(Q,(.24,1.70,z+.03),(.36,1.36,z+.06),.065),cap_(Q,(.36,1.36,z+.06),(.10,1.30,z+.10),.055),cyl_(Q,(.25,2.04,z),.075,.10,2),bx_(P,(0,1.30,z+.05),(.34,.055,.07),.02),cap_(P,(0,2.10,z+.10),(0,1.98,z+.13),.03,.045)])
         for a in (.35,.8,1.25): rel=np.minimum(rel,cap_(Q,(.12,2.52,z+.02),(.12+.42*math.cos(a),2.52+.42*math.sin(a),z+.02),.05,.02))
         fr=np.maximum(np.abs(np.abs(P[...,0])-(w/2-.05))-.045,np.abs(P[...,2]-z)-.035);d_=U_(d_,np.maximum(rel,np.abs(P[...,1]-h/2)-h/2+.08),.02);d_=U_(d_,np.maximum(fr,P[...,1]-h+.25),.015);return chips(P,d_+wear(P,seed+51,.007,3.),seed,(-w/2,.3,-d/2),(w/2,h,d/2),3,.24)
-    g=sculpt(f,(-w/2-.12,-.02,-d/2-.14),(w/2+.12,h+.08,d/2+.24),.026,1300,'moss',MOS);b=G()
+    g=sculpt(f,(-w/2-.12,-.02,-d/2-.14),(w/2+.12,h+.08,d/2+.24),.026,820,'moss',MOS);b=G()
     # signs on the sides and on the back
     for sg in (-1,1): x=sg*(w/2+.006);P=[(x,.35,sg*-d*.36),(x,.35,sg*d*.36),(x,h-.75,sg*d*.36),(x,h-.75,sg*-d*.36)];P=P if sg<0 else P;b.quad(*([P[1],P[0],P[3],P[2]] if 0 else P),'relief',REL,uv=[(0,0),(d*.72,0),(d*.72,h-1.1),(0,h-1.1)],n=(sg,0,0))
     b.box(-w/2-.22,w/2+.22,0,.24,-d/2-.24,d/2+.30,'moss',MOS*.94,.04,skip='b');b.fin();mossy(g,.8,.5,.92,seed,low=.4);mossy(b,.8,.4,.9,seed+1);return two(g,b)
@@ -147,9 +147,9 @@ def pilr(h=4.,w=.9,seed=0,rel=1,cap=1):
     g=G();y1=h-.42 if cap else h;a=w/2;g.box(-a-.12,a+.12,0,.34,-a-.12,a+.12,'moss',MOS*.94,.04,skip='b');g.box(-a,a,.30,y1,-a,a,'relief' if rel else 'moss',REL if rel else MOS,.03,skip='tb')
     if cap: g.box(-a-.10,a+.10,y1-.02,y1+.17,-a-.10,a+.10,'moss',MOS,.03);g.box(-a-.22,a+.22,y1+.16,h,-a-.22,a+.22,'moss',MOS*1.03,.035)
     return mossy(g,.7,.5,.92,seed,low=.3)
-def rockm(R=.4,seed=0,sq=(1,.72,.9),l='moss',t=MOS):
+def rockm(R=.4,seed=0,sq=(1,.72,.9),l='moss',t=MOS,n=130):
     from kit2 import blob
-    V,F=blob(R,seed,2,.2,sq);o=G();V=V-[0,V[:,1].min()+R*.12,0];V,F=FS_.simplify(V.astype(np.float32),np.asarray(F,np.int32),target_count=150);skin(o,V,F,l,np.asarray(t)*(.86+.24*rnd(seed).random()),.72);return o
+    V,F=blob(R,seed,2,.2,sq);o=G();V=V-[0,V[:,1].min()+R*.12,0];V,F=FS_.simplify(V.astype(np.float32),np.asarray(F,np.int32),target_count=n);skin(o,V,F,l,np.asarray(t)*(.86+.24*rnd(seed).random()),.72);return o
 def bpile(w=2.4,seed=0,n=11,rocks=5,l='moss',t=MOS):
     """fallen blocks: a layer on the ground, the rest lies on it, every block leans on what is under it"""
     g=G();r=rnd(seed);R=w*.5;st=.06;K=int(R*3/st);HM=np.zeros((2*K+1,2*K+1));m=max(1,int(math.ceil(n*.62)));A=np.linspace(-.5,.5,6)
@@ -161,17 +161,17 @@ def bpile(w=2.4,seed=0,n=11,rocks=5,l='moss',t=MOS):
         gu,gv=[k.ravel() for k in np.meshgrid(np.arange(-s[0]/2,s[0]/2+.01,st*.7),np.arange(-s[2]/2,s[2]/2+.01,st*.7),indexing='ij')];ix=np.clip(np.round((x+gu*c+gv*q)/st).astype(int)+K,0,2*K);iz=np.clip(np.round((z-gu*q+gv*c)/st).astype(int)+K,0,2*K);np.maximum.at(HM,(ix,iz),y0+s[1]+ca*gu+cb*gv)
     for i in range(rocks): a=r.random()*6.28;d=(.55+.60*r.random())*w*.56;g.join(rockm(.11+.12*r.random(),seed*5+i),mv(math.cos(a)*d,.02,math.sin(a)*d*.85))
     return mossy(g,1.,.4,.88,seed,low=.18)
-def comb(L=8.,h=5.,seed=0,d=.9):
+def comb(L=8.,h=5.,seed=0,d=.9,lost=.10):
     """high comb on the roof of a temple: rows of openings, blocks lost at the top"""
     g=G();r=rnd(seed);y=0;k=0;W0=L;g.box(-L/2,L/2,0,.35,-d/2,d/2,'moss',MOS,.04,skip='b');y=.35;hs=[1.05,1.0,.95,.9,.8];base=[(-L/2,L/2)]
     on=lambda x0,x1:any(a-.02<=x0 and x1<=b+.02 for a,b in base)
     while y<h-.6 and base:
-        w=W0*(1-.10*k);H=hs[min(k,4)];m=max(2,round(w/1.25));b=w/m;dd=d*(1-.12*k);X=[min(max(-w/2+b*i,-w/2+.18),w/2-.18) for i in range(m+1)];ok=[on(x-.19,x+.19) and not(k>1 and r.random()<.10*k) for x in X];nb=[]
+        w=W0*(1-.10*k);H=hs[min(k,4)];m=max(2,round(w/1.25));b=w/m;dd=d*(1-.12*k);X=[min(max(-w/2+b*i,-w/2+.18),w/2-.18) for i in range(m+1)];ok=[on(x-.19,x+.19) and not(k>1 and r.random()<lost*k) for x in X];nb=[]
         for i,x in enumerate(X):
             if ok[i]: g.box(x-.19,x+.19,y,y+H,-dd/2+.06,dd/2-.06,'relief' if (i+k)%2 else 'moss',REL if (i+k)%2 else MOS,.02,skip='b')
         for i in range(m):
             if k==0 and i%2==0: x=-w/2+b*(i+.5);g.box(x-b*.30,x+b*.30,y,y+H-.1,-dd*.12,dd*.12,'moss',MOS*.7,.02,skip='b')
-            if ok[i] and ok[i+1] and not(k>=1 and r.random()<.10*k):
+            if ok[i] and ok[i+1] and not(k>=1 and r.random()<lost*k):
                 x0,x1=-w/2+b*i-.005,-w/2+b*(i+1)+.005;g.box(x0,x1,y+H,y+H+.28,-dd/2,dd/2,'moss',MOS*(.92+.14*r.random()),.03)
                 if nb and abs(nb[-1][1]-x0)<.05: nb[-1]=(nb[-1][0],x1)
                 else: nb.append((x0,x1))
@@ -185,8 +185,8 @@ def mask(w=1.9,h=1.7,seed=0):
     g=G();r=rnd(seed);k=w/1.9;B=lambda x0,x1,y0,y1,z,l='moss',t=MOS,c=.025,n=0.:g.box(x0*k,x1*k,y0*k,y1*k,n,z,l,np.asarray(t)*(.92+.14*r.random()),c,skip='k')
     B(-.95,.95,0,.16,.16);B(-.95,.95,1.54,1.70,.16)
     for s in (-1,1):
-        q=lambda a,b:(min(s*a,s*b),max(s*a,s*b));B(*q(.95,.70),.16,1.54,.12,'relief',REL);B(*q(.14,.62),.92,1.36,.10);g.lathe([(.20*k,0),(.20*k,.14),(.15*k,.18),(.10*k,.18),(.08*k,.13),(0,.13)],'moss',MOS*1.05,12);V=g.V[-1];V[:]=V[:,[0,2,1]]*[1,-1,1]+[s*.38*k,1.14*k,.04];N=g.N[-1];N[:]=N[:,[0,2,1]]*[1,-1,1];B(*q(.12,.66),1.38,1.50,.20);B(*q(.72,.90),.60,.95,.22,'moss',MOS,.04);B(*q(.30,.62),.62,.84,.15)
-        for i in range(3): x=.09+.17*i;B(*q(x,x+.12),.30,.50,.17,'moss',MOS*1.06,.02)
+        q=lambda a,b:(min(s*a,s*b),max(s*a,s*b));B(*q(.95,.70),.16,1.54,.12,'relief',REL);B(*q(.14,.62),.92,1.36,.10);g.lathe([(.20*k,0),(.20*k,.14),(.15*k,.18),(.10*k,.18),(.08*k,.13),(0,.13)],'moss',MOS*1.05,8);V=g.V[-1];V[:]=V[:,[0,2,1]]*[1,-1,1]+[s*.38*k,1.14*k,.04];N=g.N[-1];N[:]=N[:,[0,2,1]]*[1,-1,1];B(*q(.12,.66),1.38,1.50,.20);B(*q(.72,.90),.60,.95,.22,'moss',MOS,.04);B(*q(.30,.62),.62,.84,.15)
+        for i in range(3): x=.09+.17*i;B(*q(x,x+.12),.30,.50,.17,'moss',MOS*1.06,0)
     B(-.62,.62,.18,.30,.14);B(-.62,.62,.50,.60,.18)
     # hooked nose
     P=[(0,1.30*k,.06),(0,1.24*k,.40*k),(0,1.02*k,.62*k),(0,.78*k,.60*k),(0,.70*k,.46*k)];g.tube(P,[.12*k,.13*k,.12*k,.10*k,.08*k],'moss',MOS*1.04,6);g.fin();return mossy(g,.6,.55,.95,seed)
@@ -209,14 +209,14 @@ def balus3(w=1.6,h=1.3,d=.3):
     g=G();a=w/2
     for x0,x1,y0,y1 in ((-a-.16,-a,-.14,h+.14),(a,a+.16,-.14,h+.14),(-a,a,-.14,0),(-a,a,h,h+.14)): g.box(x0,x1,y0,y1,-.03,.07,'moss',MOS,.025,skip='k')
     for x0,x1,n in ((-a,-a,1),(a,a,-1)): g.quad(*[(x0,0,0 if n>0 else -d),(x0,0,-d if n>0 else 0),(x0,h,-d if n>0 else 0),(x0,h,0 if n>0 else -d)],'moss',MOS*.72,n=(n,0,0))
-    g.quad((-a,0,0),(a,0,0),(a,0,-d),(-a,0,-d),'moss',MOS*.8,n=(0,1,0));g.quad((-a,h,-d),(a,h,-d),(a,h,0),(-a,h,0),'moss',MOS*.55,n=(0,-1,0));n=max(3,round(w/.27));m=7
+    g.quad((-a,0,-d),(a,0,-d),(a,h,-d),(-a,h,-d),'plain',hx('17180f'));g.quad((-a,0,0),(a,0,0),(a,0,-d),(-a,0,-d),'moss',MOS*.8,n=(0,1,0));g.quad((-a,h,-d),(a,h,-d),(a,h,0),(-a,h,0),'moss',MOS*.55,n=(0,-1,0));n=max(3,round(w/.27));m=7
     for i in range(n):
         x=-a+w*(i+.5)/n;R=w/n*.40;pr=[(1,0),(1,.09),(.58,.13),(.95,.24),(.70,.32),(1.,.5),(.70,.68),(.95,.76),(.58,.87),(1,.91),(1,1.)];q=G();q.lathe([(R*b,h*y) for b,y in pr],'moss',MOS*(.9+.12*(i%2)),m);g.join(q,mv(x,0,-d*.42))
     g.fin();return g
 def bowls(h=1.15,seed=0,fire=1):
     """stone fire bowl on a stepped foot"""
     g=G();g.box(-.42,.42,0,.20,-.42,.42,'moss',MOS*.94,.03,skip='b');g.box(-.31,.31,.19,h-.42,-.31,.31,'relief',REL,.025,skip='tb');g.box(-.38,.38,h-.44,h-.32,-.38,.38,'moss',MOS,.025);g.lathe([(.26,h-.33),(.40,h-.22),(.52,h-.06),(.54,h),(.47,h+.005),(.42,h-.09),(0,h-.11)],'moss',MOS*.86,16);q=G();r=rnd(seed)
-    for i in range(9): a=i*2.4;d=.32*math.sqrt(i/9);s=.07+.05*r.random();q.join(rockm(s,seed+i,(1,.7,1),'plain',hx('2a2420')),mv(d*math.cos(a),h-.10,d*math.sin(a)))
+    for i in range(7): a=i*2.4;d=.32*math.sqrt(i/7);s=.08+.05*r.random();q.join(rockm(s,seed+i,(1,.7,1),'plain',hx('2a2420'),40),mv(d*math.cos(a),h-.10,d*math.sin(a)))
     g.join(q)
     if fire: g.join(flames(.34,.85,seed,7),mv(0,h-.09,0));return alive(g)
     return g

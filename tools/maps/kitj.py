@@ -14,12 +14,12 @@ def mossy(g,a=.9,lo=.35,hi=.85,seed=0,y0=-1e9,low=0.):
     if low: s=np.maximum(s,ss_(low,0,V[:,1])*.8*(.3+.9*q))
     s[(g.K>1.5)|(g.K<0)|(g.V[:,1]<y0)]=0;g.Sn=np.clip(s,0,1);return g
 def ss_(a,b,x): t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
-def flames(R=.2,h=.6,seed=0,n=6):
+def flames(R=.2,h=.6,seed=0,n=6,lo=0):
     """tongues of fire, the inner ones higher; the page moves them (k=-2, M = share of the height)"""
     g=G();r=np.random.default_rng(seed+3);C=[(0,'ffd070'),(.22,'ffb048'),(.5,'ff7a1e'),(.8,'e8480e'),(1.,'c0300a')]
-    for i in range(n+3):
-        q=i>=n;a=6.283*i/n+r.random()*.5;d=R*(.66 if not q else .20);H=h*(.42+.24*r.random() if not q else .80+.20*r.random());w=R*(.30 if not q else .40);L=G();s=np.array([0,.10,.24,.42,.62,.82,1.]);f=np.array([.50,.86,1.,.80,.50,.22,0])
-        L.lathe([(w*b,H*y,sum((hx(C[k][1])*max(0,1-abs(y-C[k][0])/.3) for k in range(5)))/sum(max(0,1-abs(y-C[k][0])/.3) for k in range(5))) for y,b in zip(s,f)],'plain',W,7,k=-2.);L.fin();y=L.V[:,1]/H;b=-.8*d if not q else .3*R*(r.random()-.5);t=i*2.4;o=.09*np.sin(y*4.2+i)*h*y
+    for i in range(n+(2 if lo else 3)):
+        q=i>=n;a=6.283*i/n+r.random()*.5;d=R*(.66 if not q else .20);H=h*(.42+.24*r.random() if not q else .80+.20*r.random());w=R*(.30 if not q else .40);L=G();s,f=(np.array([0,.20,.48,.78,1.]),np.array([.60,1.,.78,.30,0])) if lo else (np.array([0,.10,.24,.42,.62,.82,1.]),np.array([.50,.86,1.,.80,.50,.22,0]))
+        L.lathe([(w*b,H*y,sum((hx(C[k][1])*max(0,1-abs(y-C[k][0])/.3) for k in range(5)))/sum(max(0,1-abs(y-C[k][0])/.3) for k in range(5))) for y,b in zip(s,f)],'plain',W,5,k=-2.);L.fin();y=L.V[:,1]/H;b=-.8*d if not q else .3*R*(r.random()-.5);t=i*2.4;o=.09*np.sin(y*4.2+i)*h*y
         L.V[:,0]+=math.cos(a)*(d+b*y**1.4)+math.cos(t)*o;L.V[:,2]+=math.sin(a)*(d+b*y**1.4)+math.sin(t)*o;L.M=y*H/h;g.join(L)
     return g
 def alive(g,sn=None):
@@ -125,7 +125,7 @@ def ivyw(w=2.,h=2.,seed=0,cell='ivy'):
     for j in range(2):
         for i in range(n):
             if j and r.random()<.35: continue
-            b=w/n*(.72+.2*r.random());x=-w/2+w*(i+.5)/n+(r.random()-.5)*.2;H=min(h,b*2*1.25)*(.75+.4*r.random());y=.10-(h-H)*(j*(.5+.5*r.random()));z=.05+.05*r.random()+.03*j;g.quad((x-b,y-H,z+.03),(x+b,y-H,z+.03),(x+b,y,z),(x-b,y,z),'atl',GRN_*(.78+.36*r.random()),uv=u,n=(0,.45,.9),k=2.)
+            b=w/n*(.72+.2*r.random());x=-w/2+w*(i+.5)/n+(r.random()-.5)*.2;H=min(h,b*2*1.25)*(.75+.4*r.random());y=.10-(h-H)*(j*(.5+.5*r.random()));z=.05+.05*r.random()+.03*j;g.quad((x-b,y-H,z+.03),(x+b,y-H,z+.03),(x+b,y,z),(x-b,y,z),'atl',np.array([.76,.73,.60])*(.78+.36*r.random()),uv=u,n=(0,.45,.9),k=2.)
     return g
 def strang(w=2.6,h=3.4,seed=0,n=6,up=.9,card=1,cap=.5):
     """roots of a fig that flow over the edge of a wall and down its face (z=0, looks to +z), y=0 at the foot"""

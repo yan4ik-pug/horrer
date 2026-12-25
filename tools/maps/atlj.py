@@ -91,11 +91,17 @@ def fring(w=256,h=72,s=59):
         t=i/620;x=w*r.random();L=h*(.42+.56*r.random()**1.5)*(1. if t<.6 else .8);cl=ramp(np.array([np.clip(.15+.75*t+.2*r.normal()*.5,0,1)]),[(0,'6a5432'),(.4,'9a7f4c'),(.75,'c3a566'),(1,'dcc48a')])[0];k=r.normal()*5;c.drawLine(float(x),-2.,float(x+k),float(L),pt(cl,1,float(r.uniform(1.2,2.6))))
     return done(sf,w,h)
 def fall(w=96,h=160,s=61):
-    """falling water: threads and foam, thin at the sides"""
+    """falling water: threads and foam that go on from the lower edge at the upper one, thin at the sides"""
     sf,c=cv(w,h);r=rng(s)
-    for i in range(260):
-        x=w*(.5+.42*np.clip(r.normal()*.5,-1,1));y=-10+h*r.random()*.8;L=h*(.25+.7*r.random());cl=ramp(np.array([r.random()]),[(0,'9fc0c8'),(.5,'d3e6ea'),(1,'ffffff')])[0];c.drawLine(float(x),float(y),float(x+(x-w/2)*.10),float(y+L),pt(cl,float(r.uniform(.35,.9)),float(r.uniform(1.,4.2))))
+    def ln(x,y,L,cl,a,b):
+        for o in (-h,0,h): c.drawLine(float(x),float(y+o),float(x+r.normal()*.4),float(y+o+L),pt(cl,float(a),float(b)))
+    for i in range(60): x=w*(.26+.48*r.random());ln(x,h*r.random(),h*1.05,ramp(np.array([r.random()]),[(0,'6f929c'),(1,'94b4bc')])[0],1.,9.)
+    for i in range(330):
+        q=np.clip(r.normal()*.62,-1.02,1.02);x=w*(.5+.46*q);L=h*(.12+.5*r.random())*(1-.45*abs(q));cl=ramp(np.array([r.random()]),[(0,'5f8490'),(.35,'8fb0ba'),(.7,'c2d8dd'),(1,'f4fafa')])[0];ln(x,h*r.random(),L,cl,r.uniform(.45,.95),r.uniform(.8,3.2))
     return done(sf,w,h)
+def calm(q,s,v,t=(1.05,.985,.95)):
+    """leaves less loud: s share of the colour, v light, t tint"""
+    c,a=q;y=(c*[.2126,.7152,.0722]).sum(-1,keepdims=True);return np.clip((y+(c-y)*s)*v*np.array(t),0,1),a
 def make():
     d=np.load('tex/atl.npz');A0=d['c']/255.;a0=d['h']/255.;C0=json_.load(open('cell.json'));I={}
     def rs(k,w,h): c,a=I[k];q=lambda z:np.asarray(Image.fromarray((np.clip(z,0,1)*255).astype(np.uint8)).resize((w,h),Image.LANCZOS))/255.;I[k]=(q(c),q(a))
@@ -103,5 +109,6 @@ def make():
     rs('ivy',192,240);rs('A',128,128);rs('B',128,128);rs('frond',448,168);rs('grass',224,140);rs('stain',128,104)
     I['canop']=canop();I['crown']=leaves(192,192,61,520,[(0,'2a4a1e'),(.5,'487430'),(1,'8aa84e')],(15,30),.42);I['fern']=fern();I['vine']=vine();I['hmoss']=hmoss();I['rootn']=rootn();I['bambl']=bambl();I['helic']=helic();I['mural']=mural();I['chart']=chart();I['fring']=fring();I['fall']=fall();I['banana']=banana(384,128);I['monst']=monst(160,160);I['reed']=reeds(176,208);I['lily']=lily(192,192)
     for k,t,bg,fg,s in (('s_tab','ТАБІР','5a4a30','efe0b8',411),('s_neb','НЕБЕЗПЕЧНО','c8a028','241c14',412),('s_roz','РОЗКОПКИ №7','3a4a2a','efe0b8',413),('s_ric','РІЧКА','2a4a5e','efe0b8',414)): I[k]=(board(192,56,t,bg,fg,s),np.ones((56,192)))
+    for k,s,v in (('canop',.80,.94),('crown',.78,.92),('fern',.80,.92),('vine',.80,.92),('ivy',.84,.92),('bambl',.70,.78),('banana',.80,.92),('monst',.80,.95),('reed',.74,.84),('lily',.80,.80),('hmoss',.80,.86),('frond',.86,.95),('grass',.86,.95)): I[k]=calm(I[k],s,v)
     return I
 if __name__=='__main__': pack(make(),'atlj','cellj.json')

@@ -57,7 +57,7 @@ def counter(seed=0):
     return g
 def hanglamp(seed=0):
     """brass lamp on a chain, origin at the hook"""
-    g=G();b=hx('b98a3a');g.tube([(0,0,0),(0,-.55,0)],.008,'metal',IRON,3);L=G();L.lathe([(0,-.55),(.05,-.57),(.06,-.62),(.15,-.70),(.16,-.72)],'metal',b,8);L.lathe([(.145,-.72),(.17,-.86),(.09,-.98)],'plain',hx('ffca80'),8,k=-1.);L.lathe([(.095,-.975),(.05,-1.04),(0,-1.10)],'metal',b,8)
+    g=G();b=hx('b98a3a');g.tube([(0,0,0),(0,-.55,0)],.008,'metal',IRON,3);L=G();L.lathe([(.16,-.72),(.15,-.70),(.06,-.62),(.05,-.57),(0,-.55)],'metal',b,8);L.lathe([(.09,-.98),(.17,-.86),(.145,-.72)],'plain',hx('ffca80'),8,k=-1.);L.lathe([(0,-1.10),(.05,-1.04),(.095,-.975)],'metal',b,8)
     for i in range(8): a=i*math.pi/4;L.tube([(.15*math.sin(a),-.72,.15*math.cos(a)),(.174*math.sin(a),-.86,.174*math.cos(a)),(.09*math.sin(a),-.99,.09*math.cos(a))],.006,'metal',b*.8,3)
     g.join(L);return g
 def barrier(seed=0):

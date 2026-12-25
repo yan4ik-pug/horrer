@@ -309,7 +309,9 @@ def forced(M,H,ok,x0,z0,B,st=.5):
         if q['W']>1.5: continue
         O,X,N=q['O'],q['X'],q['N'];near=B[(np.abs(B[:,0]-O[0])<B[:,8]+3)&(np.abs(B[:,1]-O[2])<B[:,8]+3)&(B[:,7]>O[1]+.46)&(B[:,6]<O[1]+1.74)]
         for t in np.arange(-2.6,1.6,.1):
-            P=O+N*t;i,j=int((P[0]-x0)/st),int((P[2]-z0)/st);C=np.array([x0+(i+.5)*st,0,z0+(j+.5)*st]);k=np.where(np.abs(H[i,j]-O[1])<.3)[0]
+            P=O+N*t;i,j=int((P[0]-x0)/st),int((P[2]-z0)/st)
+            if not(0<=i<H.shape[0] and 0<=j<H.shape[1]): continue
+            C=np.array([x0+(i+.5)*st,0,z0+(j+.5)*st]);k=np.where(np.abs(H[i,j]-O[1])<.3)[0]
             if not len(k) or ok[i,j,k[0]]: continue
             if min(_rect(C[0],C[2],b) for b in near)>.12 if len(near) else True: ok[i,j,k[0]]=True
 def pose(q,sg,a):

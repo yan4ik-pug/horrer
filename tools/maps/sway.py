@@ -1,7 +1,7 @@
 """marks the leaves that move in the wind (plants, nets, cloth) in a finished map file; signs and grates stay still"""
 import sys,json,zlib,base64,numpy as np
 from lod import dec,_idx
-MOVE=('crown','frond','ivy','grass','carp1','carp2','pine','net','leaf','fern','reed','vine','lily','flag','banan','monst','boug','citr','cypr','date')
+MOVE=('crown','frond','ivy','grass','carp1','carp2','pine','net','leaf','fern','reed','vine','lily','flag','banan','monst','boug','citr','cypr','date','canop','hmoss','bambl','helic')
 def cells(n): return json.load(open({'atl':'cell.json','atlp':'cellp.json'}.get(n,'cell'+n[3:]+'.json')))
 def run(f):
     o=json.load(open(f));h=o['h'];B=bytearray(zlib.decompress(base64.b64decode(o['d']),-15));lay=h['lay'];at=[i for i,k in enumerate(lay) if k[:3]=='atl'][0];C=[v for k,v in cells(lay[at]).items() if any(k.startswith(m) for m in MOVE)];n=[0,0]

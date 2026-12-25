@@ -1,0 +1,1 @@
+sub("a.position.set(.294,.19,0);b.position.set(-.294,-.19,0);b.rotation.z=Math.PI;a.scale.setScalar(.92);b.scale.setScalar(.92);","a.position.set(.2,.13,0);b.position.set(-.2,-.13,0);b.rotation.z=Math.PI;a.scale.setScalar(.68);b.scale.setScalar(.68);")

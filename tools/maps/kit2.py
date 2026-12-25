@@ -90,14 +90,45 @@ def pallet(seed=0,w=1.2,d=1.,l='wood'):
     n=7
     for i in range(n): x=-w/2+.06+(w-.12)*i/(n-1);g.plank(x-.05,x+.05,.09,.115,-d/2,d/2,r,WD*(.8+.22*r.random()),l,0,skip='b')
     return g
-def fruitbox(seed=0,c=('c8542a','e08a2e'),w=.62,d=.42,h=.24,n=13):
+def fruit(kind,R,t,seed=0):
+    """one fruit, its middle at the origin: 0 orange, 1 apple, 2 lemon, 3 pear"""
+    g=G();r=rnd(seed);n=8 if kind==2 else 9;P={0:[(-.62,.74,.42),(-.10,1.,.74),(.45,.88,1.),(.82,.52,1.06),(.95,0,1.)],1:[(-.66,.62,.42),(-.12,.98,.74),(.40,.93,1.),(.76,.58,1.08),(.86,.26,.98),(.74,0,.60)],2:[(-1.16,.13,.92),(-.92,.36,.98),(-.50,.80,1.),(0,.94,1.),(.50,.80,1.),(.92,.36,.98),(1.16,.13,.92),(1.20,0,.85)],3:[(-.70,.66,.42),(-.20,1.,.74),(.30,.86,1.),(.72,.50,1.05),(1.10,.32,1.06),(1.28,0,.9)]}[kind]
+    k=len(P)-1;V=[];N=[];C=[]
+    for i,(y,q,c) in enumerate(P):
+        d=(P[min(i+1,k)][0]-P[max(i-1,0)][0],P[min(i+1,k)][1]-P[max(i-1,0)][1]);l=math.hypot(*d) or 1.
+        if i==k: V.append((0,y,0));N.append((0,1,0));C.append(t*c);break
+        for j in range(n): a=j*2*math.pi/n+.35*i;V.append((q*math.sin(a),y,q*math.cos(a)));N.append((d[0]/l*math.sin(a),-d[1]/l,d[0]/l*math.cos(a)));C.append(t*c)
+    F=[]
+    for i in range(k-1):
+        for j in range(n): p,q=i*n+j,i*n+(j+1)%n;F+=[(p,q,q+n),(p,q+n,p+n)]
+    F+=[((k-1)*n+j,(k-1)*n+(j+1)%n,k*n) for j in range(n)];V=np.array(V)*R;N=np.array(N);g.add(V,N/np.linalg.norm(N,axis=1)[:,None],V[:,:2],F,'plain',np.array(C),k=.10)
+    if kind in(1,3):
+        y=(.70 if kind==1 else 1.24)*R;x=.22*R
+        for a in (0,1.57): c,s_=math.cos(a)*.075*R,math.sin(a)*.075*R;Q=np.array([(-c,y,-s_),(c,y,s_),(x+c,y+.48*R,s_),(x-c,y+.48*R,-s_)]);g.add(np.concatenate([Q,Q]),np.tile((0,1.,0),(8,1)),np.concatenate([Q,Q])[:,:2],[(0,1,2),(0,2,3),(6,5,4),(7,6,4)],'plain',hx('4a3420'),k=.02)
+    elif kind==0: g.add(np.array([(-.10,.945,-.07),(.0,.975,.12),(.11,.945,-.06)])*R,np.tile((0,1.,0),(3,1)),[(0,0),(.01,0),(0,.01)],[(0,1,2)],'plain',hx('4f5a28'),k=.02)
+    return g
+def fruits(seed=0,c=('c8542a','e08a2e'),w=.62,d=.42):
+    """heap of fruits in a box: two layers, the kind goes by the colour"""
+    g=G();r=rnd(seed+40);A,B=hx(c[0]),hx(c[1]);kd=2 if A[0]>A[2]*3 and A[1]>.55*A[0] and A[0]>A[1] else 0 if A[0]>A[1]*1.8 and A[1]>A[2]*1.4 else 3 if A[1]>=A[0] else 1
+    R0=(.062,.060,.058,.056)[kd];nx,nz=max(2,round((w-.05)/(2.02*R0))),max(2,round((d-.03)/(1.98*R0)));sx,sz=(w-.05)/nx,(d-.035)/nz;pt=[]
+    for j in range(nz):
+        for i in range(nx-(j%2)): pt.append(((i+.5+.5*(j%2))*sx-(w-.05)/2,.105+R0*.86,(j+.5)*sz-(d-.035)/2))
+    for j in range(nz-1):
+        for i in range(nx-1):
+            x=(i+1.-.25*(1 if j%2 else 0))*sx-(w-.05)/2+.25*sx*(j%2);z=(j+1.)*sz-(d-.035)/2
+            if abs(2*x/w)**2+abs(2*z/d)**2*.5<.62+.25*r.random(): pt.append((x,.105+R0*2.25,z))
+    for x,y,z in pt:
+        q=r.random();t=(A*(1-q)+B*q)*(.92+.2*r.random());R=R0*(.93+.12*r.random());o=fruit(kd,R,t);M_=mv(0,0,0,ry=r.random()*6.28,rx=(r.random()-.5)*.7,rz=(r.random()-.5)*.7 if kd!=2 else 1.35+.3*r.random());e=mv(x+(r.random()-.5)*.010,y+(r.random()-.5)*.008,z+(r.random()-.5)*.010)
+        u=G();u.join(o,M_);u.fin();f=u.N[u.F].mean(1)[:,1]>-.45;F=u.F[f];vs,ix=np.unique(F.ravel(),return_inverse=True);v=G();v.add(u.V[vs],u.N[vs],u.U[vs],ix.reshape(-1,3),'plain',u.T[vs]*(np.clip(.80+.55*u.N[vs,1],.42,1.)[:,None] if kd==2 else 1.),k=.10);g.join(v,e)
+    return g
+def fruitbox(seed=0,c=('c8542a','e08a2e'),w=.62,d=.42,h=.24,n=None):
     g=G();r=rnd(seed)
     for z in (-d/2,d/2):
         for y in (.0,.125): g.plank(-w/2,w/2,y,y+.10,z-.009,z+.009,r,WD*(.95+.2*r.random()),'wood',0)
     for x in (-w/2,w/2):
         for y in (.0,.125): g.plank(x-.009,x+.009,y,y+.10,-d/2,d/2,r,WD*(.95+.2*r.random()),'wood',0)
-    g.quad((-w/2,.10,d/2),(w/2,.10,d/2),(w/2,.10,-d/2),(-w/2,.10,-d/2),'plain',hx(c[0])*.45);import trimesh;b=trimesh.creation.icosphere(subdivisions=0,radius=1.)
-    for i in range(n): R=.066*(.9+.25*r.random());x=(r.random()-.5)*(w-.13);z=(r.random()-.5)*(d-.13);y=.17+.075*r.random()*(1-abs(2*x/w)**2);t=hx(c[0])*(1-r.random())+0;q=r.random();t=(hx(c[0])*(1-q)+hx(c[1])*q)*(.9+.2*r.random());k=b.vertices[:,1]>-.35;F=b.faces[k[b.faces].all(1)];g.add(b.vertices*R+[x,y,z],b.vertices,b.vertices[:,:2],F,'plain',t,k=.12)
+    g.quad((-w/2,.10,d/2),(w/2,.10,d/2),(w/2,.10,-d/2),(-w/2,.10,-d/2),'plain',hx(c[0])*.45)
+    if n!=0: g.join(fruits(seed,c,w,d))
     return g
 def stall(w=2.8,d=1.7,c1='b5452f',c2='efe3c6',goods=0,seed=0):
     """market stall: frame, striped roof, counter with goods. The seller side is -z"""

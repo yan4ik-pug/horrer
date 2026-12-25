@@ -72,7 +72,7 @@ async function v2tex(L,step){const g=GL2,N=1024;if(!V2.tex){V2.tex=g.createTextu
 function v2free(m){if(!m)return;const g=GL2;if(m.dr){for(const b of V2BK.L.slice())if(m.dr.D.includes(b.d))v2bfree(b);for(const b of m.dr.xb||[])g.deleteBuffer(b)}g.deleteVertexArray(m.vao);g.deleteBuffer(m.vb);g.deleteBuffer(m.ib);g.deleteTexture(m.tl);g.deleteTexture(m.tg);if(m.wn){g.deleteVertexArray(m.wv);g.deleteBuffer(m.wb);g.deleteBuffer(m.wi)}if(m.dr){g.deleteVertexArray(m.dr.va);g.deleteBuffer(m.dr.vb);g.deleteBuffer(m.dr.ib)}m.ok=0}
 // how a corner of 32 bytes is read
 function v2att(){const g=GL2;[[3,g.FLOAT,false,0],[4,g.BYTE,true,12],[2,g.SHORT,false,16],[2,g.UNSIGNED_SHORT,true,20],[4,g.UNSIGNED_BYTE,true,20],[4,g.UNSIGNED_BYTE,true,24],[4,g.UNSIGNED_BYTE,false,28]].forEach(([n,t,z,o],k)=>{g.enableVertexAttribArray(k);g.vertexAttribPointer(k,n,t,z,32,o)})}
-const V2V=[8,6,4,2,2,2,1],V2TV={wood:2,pwood:2,oak:2,plaster:2,pave:2,dirt:2,conc:2,asph:2,slab:2,moss:2,pavem:2,castle:2}; // versions of the files of every map and of the surfaces
+const V2V=[9,6,4,3,2,3,1],V2TV={wood:2,pwood:2,oak:2,plaster:2,pave:2,dirt:2,conc:2,asph:2,slab:2,moss:2,pavem:2,castle:2}; // versions of the files of every map and of the surfaces
 // brings a map: files, surfaces, corners; the menu lives on meanwhile
 // how much of the map has come: the size of every file is known beforehand
 const V2Z=/*<v2z>*/{m:[],t:{},l:[]}/*</v2z>*/,v2prg=()=>V2.m?1:Math.min(.99,.72*Math.min(1,Object.values(V2.by).reduce((s,n)=>s+n,0)/V2.z)+.28*V2.pg);

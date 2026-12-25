@@ -238,7 +238,7 @@ def magn(seed=0,drop=5.,load=1):
 def scrapb(seed=0,full=1):
     """bucket for scrap: a trough open on top"""
     g=G();c=ORN*.85;L,w,h=3.4,1.1,1.25;P=[(-w,h),(-w*.72,.18),(w*.72,.18),(w,h)]
-    for i in range(3): (z0,y0),(z1,y1)=P[i],P[i+1];q=[(-w+.05,h),(-w*.72+.03,.23),(w*.72-.03,.23),(w-.05,h)];(u0,v0),(u1,v1)=q[i],q[i+1];g.quad((L/2,y0,z0),(-L/2,y0,z0),(-L/2,y1,z1),(L/2,y1,z1),'rivet',c*1.35);g.quad((-L/2,v0,u0),(L/2,v0,u0),(L/2,v1,u1),(-L/2,v1,u1),'rivet',c*.8)
+    for i in range(3): (z0,y0),(z1,y1)=P[i],P[i+1];q=[(-w+.05,h),(-w*.72+.03,.23),(w*.72-.03,.23),(w-.05,h)];(u0,v0),(u1,v1)=q[i],q[i+1];g.quad((-L/2,y0,z0),(L/2,y0,z0),(L/2,y1,z1),(-L/2,y1,z1),'rivet',c*1.35);g.quad((L/2,v0,u0),(-L/2,v0,u0),(-L/2,v1,u1),(L/2,v1,u1),'rivet',c*.8)
     for s in (-1,1):
         x=s*L/2;V=[(x,y,z) for z,y in P];F=[(0,1,2),(0,2,3)];N_=np.tile((float(s),0,0),(4,1));U=[(z,y) for z,y in P];F=F if s<0 else [f[::-1] for f in F];g.add(V,N_,U,F,'rivet',c*1.35);V2=[(x-s*.05,y,z) for x,y,z in V];g.add(V2,-N_,U,[f[::-1] for f in F],'rivet',c*.8);g.box(-L/2-.06,L/2+.06,h-.08,h+.04,*sorted((s*w,s*(w+.10))),'metal',c,.01)
         for q in (-1.1,0,1.1): bar(g,(q,.16,s*w*.74),(q,h-.05,s*(w+.03)),.10,.08,'metal',c)

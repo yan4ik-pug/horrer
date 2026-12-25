@@ -2,7 +2,7 @@
 import os,re,sys,json,shutil,hashlib,subprocess
 H=os.path.realpath(os.path.join(os.path.dirname(__file__),'../..')) if os.path.exists(os.path.join(os.path.dirname(__file__),'../../index.html')) else '/home/user/horrer'
 A=os.path.dirname(os.path.realpath(__file__));SRC=A+'/src' if os.path.exists(A+'/src') else A;O=sys.argv[1];os.makedirs(O,exist_ok=True)
-DIR=['app','d','th','sk','ag','m','t2','sky','tx','lm','fonts']
+DIR=['app','d','th','sk','ag','m','t2','sky','tx','fonts']
 for n in os.listdir(O):
     if n!='.git' and n not in DIR+['maps']: (shutil.rmtree if os.path.isdir(O+'/'+n) else os.remove)(O+'/'+n)
 def put(a,b):

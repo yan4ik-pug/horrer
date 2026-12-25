@@ -114,7 +114,7 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     O.add('ch',T,0)
     F_=D['F'];E=vis.eyes(N,None);cht=np.zeros(len(F_),int);ma=F_[:,0]<na;cht[ma]=ct;iv=np.zeros(len(D['V']),int)
     for i,q in enumerate(M.inst): iv[q['v0']:q['v0']+q['nv']]=ci[i]
-    cht[~ma]=iv[F_[~ma][:,0]];cells,Q=vis.pvs(D['V'],F_,D['K'],cht,E);tc=np.bincount(cht,minlength=nc);t=Q@tc;log('lists',nc,'cells',len(cells),'triangles in sight: mean',int(t.mean()),'most',int(t.max()),'lists mean',round(Q.sum(1).mean(),1));O.add('pC',cells.astype(np.int16),1);Q=np.concatenate([Q,dor.pvs(M,D,E)],1) if dr and dr['L'] else Q;O.add('pV',np.packbits(Q,axis=1,bitorder='little'),0)
+    cht[~ma]=iv[F_[~ma][:,0]];cells,Q=vis.pvs(D['V'],F_,D['K'],cht,E);kc={(int(a),int(b)):i for i,(a,b) in enumerate(cells)};pq=vis.look(D['V'],F_,D['K'],cht,E,24000000)[1];pq=np.array([(kc[(int(a),int(b))],c) for a,b,c in pq if (int(a),int(b)) in kc]);log('lists: second look adds',int((~Q[pq[:,0],pq[:,1]]).sum()));Q[pq[:,0],pq[:,1]]=True;tc=np.bincount(cht,minlength=nc);t=Q@tc;log('lists',nc,'cells',len(cells),'triangles in sight: mean',int(t.mean()),'most',int(t.max()),'lists mean',round(Q.sum(1).mean(),1));O.add('pC',cells.astype(np.int16),1);Q=np.concatenate([Q,dor.pvs(M,D,E)],1) if dr and dr['L'] else Q;O.add('pV',np.packbits(Q,axis=1,bitorder='little'),0)
     if dr and dr['L']: dor.pack(M,O,hd,kid,D['dlit'],nc,ci,light8);log('doors',len(dr['L']))
     # ---- ways and bodies
     H=np.where(N['ok'],np.round((N['H']+3)*20)+1,0).astype(np.uint8);L_=[l for l in range(H.shape[2]) if H[...,l].any()];hd['nav']=[N['x0'],N['z0'],N['st'],H.shape[0],H.shape[1],len(L_)]

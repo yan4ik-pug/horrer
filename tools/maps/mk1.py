@@ -26,5 +26,5 @@ def run(name):
     # objects: blocks of the walls, then copies of models
     na=len(M.g.V);vo=np.zeros(len(D['V']),int);b=M.g.blk;vo[:na]=np.searchsorted(b,np.arange(na),side='right')-1;nb=len(b)-1
     for i,q in enumerate(M.inst): vo[q['v0']:q['v0']+q['nv']]=nb+i
-    ob=vo[D['F'][:,0]];v=vis.seen(D['V'],D['F'],D['K'],ob,E);log('seen',int(v.sum()),'of',len(v),'triangles',int(v[ob].sum()));M.fx=[];[M.__dict__.pop(k) for k,x in list(M.__dict__.items()) if callable(x)];pickle.dump((M,N,D,vo,v,nb),open(f'{name}_1.pk','wb'),protocol=4);log('saved')
+    ob=vo[D['F'][:,0]];v=vis.seen(D['V'],D['F'],D['K'],ob,E);w_=vis.look(D['V'],D['F'],D['K'],ob,E)[0]>0;w_=np.concatenate([w_,np.zeros(len(v)-len(w_),bool)]) if len(w_)<len(v) else w_;log('second look adds',int((w_&~v).sum()));v|=w_;log('seen',int(v.sum()),'of',len(v),'triangles',int(v[ob].sum()));M.fx=[];[M.__dict__.pop(k) for k,x in list(M.__dict__.items()) if callable(x)];pickle.dump((M,N,D,vo,v,nb),open(f'{name}_1.pk','wb'),protocol=4);log('saved')
 if __name__=='__main__': run(sys.argv[1])

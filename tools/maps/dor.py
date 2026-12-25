@@ -12,19 +12,19 @@ KEYS=('door','doorS','doorR','roll','rollC')
 CLO=dict(ind=dict(st=('conc','a4a49c','plaster','8a9a94','d8d8ce',1.25),fill=('shelfm','board','valves','shelfm')),mil=dict(st=('conc','a0a49e','plaster','7f8f78','d6d8cc',1.25),fill=('shelfm','board','valves','shelfm')),old=dict(st=('pave','cdbfa4','plaster','b99a72','e2cfa8',.95),fill=('shelfw','jars','sacks','crates')),oas=dict(st=('terra','d8b090','plaster','c8a88a','ece0cc',.95),fill=('shelfw','jars','sacks','crates')))
 def begin(M,name,DOORS=None):
     """called before the walls are dressed: from now on decorative doors become real ones"""
-    f=name+'_rc.npz';M.dor=dict(L=[],cl=[],box=[],rc=dict(np.load(f)) if os.path.exists(f) else None,cand=[],name=name,log=[],fr=[],fr2=[],mv=[])
+    f=name+'_rc.npz';M.dor=dict(L=[],cl=[],box=[],rc=dict(np.load(f)) if os.path.exists(f) else None,cand=[],cn=[],name=name,log=[],fr=[],fr2=[],mv=[])
     for i in DOORS or {}:
         b=M.arches[i]['b'];y=M.arches[i]['y'];w,d=b[2]-b[0],b[3]-b[1];az=not solid_at(M,((b[0]+b[2])/2,y+.6,b[1]-.03)) and not solid_at(M,((b[0]+b[2])/2,y+.6,b[3]+.03));
         for e,k in ((1.05,'fr'),(FRD,'fr2')): M.dor[k].append((b[0]+.05,b[2]-.05,b[1]-e,b[3]+e,y) if az else (b[0]-e,b[2]+e,b[1]+.05,b[3]-.05,y))
     return M
-def reach(M,x,z,y,R=4.4):
-    """does anybody come there (by the ways of the last run)"""
+def reach(M,x,z,y,R=4.4,n=None):
+    """does anybody come there (by the ways of the last run); n = (nx,nz): only places on this side of the wall count"""
     N=M.dor['rc']
     if N is None: return True
     ok,H,st=N['ok'],N['H'],float(N['st']);i=int((x-N['x0'])/st);j=int((z-N['z0'])/st);k=int(R/st)+1
     for a in range(-k,k+1):
         for c in range(-k,k+1):
-            if 0<=i+a<ok.shape[0] and 0<=j+c<ok.shape[1] and math.hypot((i+a+.5)*st+N['x0']-x,(j+c+.5)*st+N['z0']-z)<=R:
+            if 0<=i+a<ok.shape[0] and 0<=j+c<ok.shape[1] and math.hypot((i+a+.5)*st+N['x0']-x,(j+c+.5)*st+N['z0']-z)<=R and (n is None or ((i+a+.5)*st+N['x0']-x)*n[0]+((j+c+.5)*st+N['z0']-z)*n[1]>-.65):
                 for l in range(ok.shape[2]):
                     if ok[i+a,j+c,l] and abs(H[i+a,j+c,l]-y)<.5: return True
     return False
@@ -34,7 +34,7 @@ def check(M,N):
     old=M.dor['rc'];ch=False;nm=M.dor['name'];N=dict(N,ok=N['ok']|_ACC[nm]) if nm in _ACC and _ACC[nm].shape==N['ok'].shape else N;_ACC[nm]=N['ok']
     if old is None: ch=True
     else:
-        a=[reach(M,*q) for q in M.dor['cand']];M.dor['rc']=dict(H=N['H'],ok=N['ok'],x0=N['x0'],z0=N['z0'],st=N['st']);b=[reach(M,*q) for q in M.dor['cand']];ch=a!=b;M.dor['rc']=None
+        a=[reach(M,*q,n=w) for q,w in zip(M.dor['cand'],M.dor['cn'])];M.dor['rc']=dict(H=N['H'],ok=N['ok'],x0=N['x0'],z0=N['z0'],st=N['st']);b=[reach(M,*q,n=w) for q,w in zip(M.dor['cand'],M.dor['cn'])];ch=a!=b;M.dor['rc']=None
     np.savez_compressed(M.dor['name']+'_rc.npz',H=N['H'].astype(np.float32),ok=N['ok'],x0=N['x0'],z0=N['z0'],st=N['st'],cand=np.array(M.dor['cand'],float).reshape(-1,3));return ch
 def cells_(M,b,e=(0,0,0,0,0,0)):
     """cells of the grid that touch the box (x0,x1,y0,y1,z0,z1)"""
@@ -63,8 +63,8 @@ def stairs(M,O,X,N,w,v,k0,k1):
 def take(M,p,u,v,key,w,h,d,k):
     """a decorative door of a facade -> leaves on hinges with a closet behind; False = the closed model stays"""
     if key[0] in('roll','rollC'): return gate(M,p,u,v,key,w,h,d,k)
-    R=M.dor;f=M.pt(p,u,v,.95);R['cand'].append((float(f[0]),float(f[2]),float(v)))
-    if not reach(M,f[0],f[2],v): return False
+    R=M.dor;f=M.pt(p,u,v,.95);R['cand'].append((float(f[0]),float(f[2]),float(v)));nn=(float(p.Nn[0]),float(p.Nn[2]));R['cn'].append(nn)
+    if not reach(M,f[0],f[2],v,n=nn): return False
     if R['rc'] is not None and 'cand' in R['rc'] and not reach(M,f[0],f[2],v,1.): # hard to come to: a better door on the other side of the house takes the room
         for c in R['rc']['cand']:
             e=np.array([c[0]-f[0],0,c[1]-f[2]])
@@ -108,7 +108,7 @@ def take(M,p,u,v,key,w,h,d,k):
             if z.us[0]<=u2-w/2 and u2+w/2<=z.us[-1] and z.vs[0]-.01<=v and v+hd<=z.vs[-1]: q=(z,u2,dd)
         g=O-N*(th+.75)
         if q and stairs(M,O,X,N,w,v,-q[2]-1.3,-q[2]): q=None;R['log'].append(('stair behind',key[0],tuple(np.round(O,1))))
-        if q and M.free(q[0],q[1]-w/2-.15,q[1]+w/2+.15,max(v,q[0].vs[0]),v+hd+.2) and reach(M,g[0],g[2],v) and all(M.sol[cells_(M,wbox(O,X,N,-w/2-.1,w/2+.1,0,h+.1,-q[2]+.001,-.001))].all() for _ in (0,)) and M.sol[cells_(M,wbox(O,X,N,-w/2,w/2,-.1,0,-q[2]-.6,-q[2]))].all():
+        if q and M.free(q[0],q[1]-w/2-.15,q[1]+w/2+.15,max(v,q[0].vs[0]),v+hd+.2) and reach(M,g[0],g[2],v,n=(-nn[0],-nn[1])) and all(M.sol[cells_(M,wbox(O,X,N,-w/2-.1,w/2+.1,0,h+.1,-q[2]+.001,-.001))].all() for _ in (0,)) and M.sol[cells_(M,wbox(O,X,N,-w/2,w/2,-.1,0,-q[2]-.6,-q[2]))].all():
             z,u2,dd=q;hh=h if S else hd;M.put(('dtun',w,hh,round(dd,3),key[3] if S else wl_,S),lambda a,b_:tun(w,hh,dd,d,a,b_,key[3] if S else wl_,S),onw(p,u,v),pt=pt);M.inst[-1]['wm']=1
             if not S: frame()
             hole(M,p,u-w/2,u+w/2,v,v+h,d);z.holes.append((u2-w/2,u2+w/2,v,v+hh));z.det.append((u2-w/2-.1,u2+w/2+.1,v,v+hh+.1));R['box'].append((wbox(O,X,N,-w/2,w/2,0,hh,-dd,0),'door'));leaves(None,100.,100.);front(-dd-1.05,-dd);R['L'][-1]['th']=dd;R['log'].append(('through',key[0],round(dd,2),bool(z.s and z.s.bands)));z._bn=getattr(z,'_bn',[])+[(u2-w/2,u2+w/2)];return True
@@ -133,8 +133,8 @@ def thin(M,p,O,X,N,w,v,h,mx=2.4):
     return None
 def gate(M,p,u,v,key,w,h,d,k):
     """a roller gate or the shutter of a shop -> a curtain that goes up, a garage or a shop behind it, or the room behind a thin wall"""
-    R=M.dor;f=M.pt(p,u,v,.95);R['cand'].append((float(f[0]),float(f[2]),float(v)))
-    if not reach(M,f[0],f[2],v): return False
+    R=M.dor;f=M.pt(p,u,v,.95);R['cand'].append((float(f[0]),float(f[2]),float(v)));nn=(float(p.Nn[0]),float(p.Nn[2]));R['cn'].append(nn)
+    if not reach(M,f[0],f[2],v,n=nn): return False
     big=key[0]=='rollC';wl,num=(key[4],int(key[2])) if big else ('plaster',None);pt=k.get('pt') or (hx(key[1]),PL);O=M.pt(p,u,v);X,N=p.R,p.Nn;seed=H_(round(float(O[0]),1),round(float(O[2]),1),9);H=h+.46;lm=(p,u,v);W=round(w-(.08 if big else .04),3);lh=round(h-.004,3);st=.17 if big else .11
     def front(k0,k1): b=wbox(O,X,N,-w/2+.1,w/2-.1,0,1,k0,k1);R['fr'].append((b[0],b[1],b[4],b[5],float(O[1])))
     def curtain(cl): R['L'].append(dict(id=len(R['L']),O=O+N*(-d+.012),X=X,N=N,W=W,h=lh,lw=W,two=False,leaf=[(('lfG',W,lh,num,st),lambda a,b_:lfG(W,lh,a,b_,num,st))],pt=pt,kind='G',ai=1.,ao=0.,st=0,cl=cl,up=round(h-.27,3)))
@@ -147,7 +147,7 @@ def gate(M,p,u,v,key,w,h,d,k):
         q=thin(M,p,O,X,N,w,v,h);g=O-N*((q[2] if q else 0)+.75)
         if not q: why.append((w,'no room'));continue
         if not M.free(q[0],q[1]-w/2-.1,q[1]+w/2+.1,max(v,q[0].vs[0]),v+h+.1): why.append((w,'wall taken'));continue
-        if not reach(M,g[0],g[2],v): why.append((w,'no way behind'));continue
+        if not reach(M,g[0],g[2],v,n=(-nn[0],-nn[1])): why.append((w,'no way behind'));continue
         W=round(w-(.08 if big else .04),3)
         z,u2,dd=q;front(-d,1.25);frame(0);M.put(('gtun',w,h,round(dd,3),d,wl),lambda a,b_:gtun(w,h,dd,d,a,b_,wl),onw(p,u,v),pt=pt);M.inst[-1]['wm']=1;z.holes.append((u2-w/2,u2+w/2,v,v+h));z.det.append((u2-w/2-.1,u2+w/2+.1,v,v+h+.1));R['box'].append((wbox(O,X,N,-w/2,w/2,0,h,-dd,0),'door'));curtain(None);front(-dd-1.05,-dd);R['L'][-1]['th']=dd;R['log'].append(('through',key[0],round(dd,2)));z._bn=getattr(z,'_bn',[])+[(u2-w/2,u2+w/2)];return True
     w=w0;R['log'].append(('NO GATE',key[0],tuple(np.round(O,1)),why))

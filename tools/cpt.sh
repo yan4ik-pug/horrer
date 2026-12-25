@@ -2,7 +2,7 @@
 # copies the tools of the scratchpad into the repo
 cd /home/user/horrer; S=/tmp/claude-0/s/820588600785/scratchpad
 cp $S/bt/{art.js,mk.js,key.py,icon.py,av.py,pack.js,ins.py,site.py,splash.js,pwa.js,shot.js,three.min.js,pl.py} tools/app/; cp $S/bt/src/* tools/app/src/; cp $S/bt/e1[5-9].py $S/bt/e2*.py tools/app/
-cp $S/{mk.sh,nob.sh,ed.py,t118.js,err.js,mlt.js,mlh.js,mlb.js,hb.js,sim2.js,pr2.py,vt.js,buys.js,cmpf.py,scr.js,gw.js,nwt.js,cs1.js,putmap.sh,lay.js,v5.sh,v5b.sh,lanes5.sh,lanes5b.sh,alltests.sh,cpt.sh} tools/
+cp $S/{scr2.js,v5s.sh,mk.sh,nob.sh,ed.py,t118.js,err.js,mlt.js,mlh.js,mlb.js,hb.js,sim2.js,pr2.py,vt.js,buys.js,cmpf.py,scr.js,gw.js,nwt.js,cs1.js,putmap.sh,lay.js,v5.sh,v5b.sh,lanes5.sh,lanes5b.sh,alltests.sh,cpt.sh} tools/
 cp $S/sk/{gk,cl,wa,wb,pnew,chk2,gz,pbig,models,bake,pt,expgeo,bgun,parts,wpack,dims,partbox,topy,pack,n120,n120a,n120b,n120d,packx,cfront,edn,dsheet,dsheet2,grid0}.py $S/sk/{nb,nw,pn,rowp,cmpr,cbox}.sh $S/sk/{photo,pv2,thumbs,gunpng,cbox}.js tools/skins/
 cp $S/fp/{grips,grip2,gunsdf,hand,n10,nrows}.py $S/fp/n10.sh tools/gloves/; cp $S/fp/n/*.json tools/gloves/n10/
 cp $S/mk/*.py $S/mk/*.sh $S/mk/DESIGN.md $S/mk/cell*.json tools/maps/ && rm -f tools/maps/_rf.py tools/maps/_tr.py && cp $S/v2/*.js $S/v2/{ins,put,grid}.py $S/n2/lod.mjs $S/cam5.js $S/film.js $S/brv.py $S/vt.js $S/lookat.py $S/walk.js $S/walkseq.js $S/poses.js $S/slide.js $S/twist.js $S/v5.sh $S/v5b.sh $S/qk/v3a.sh $S/qk/v3b.sh tools/maps/engine/

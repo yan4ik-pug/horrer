@@ -3,14 +3,27 @@
  <div class="bb"><p><span id="bT">Завантаження</span><b id="bP">0%</b></p><span class="bar"><i id="bB"></i></span></div>
 </div>
 <script>
-// the size of the screen. iOS sends old numbers after a turn of the phone, and an app opened lying gets a page shorter than the screen: so the real size is looked up all the time
-const SCR=(()=>{const d=document.documentElement,S={w:0,h:0,g:0,f:[]};let a=0,b=0,tip=null;
- const mn=()=>{const m=document.getElementById('menu');return S.menu&&m&&m.style.display!='none'},say=()=>{if(S.g&&!S.ok&&!tip&&mn()){tip=document.createElement('div');tip.id='lptip';tip.textContent='Щоб гра стала на весь екран, поверни телефон вертикально і назад';tip.onclick=()=>{S.ok=1;say()};document.body.append(tip)}else if(tip&&(!S.g||S.ok||!mn())){tip.remove();tip=null}};
- S.see=()=>{const w=d.clientWidth,h=d.clientHeight;if(w&&h&&(w!==a||h!==b)){a=w;b=h;let g=0;
-  if(window.SITE&&navigator.standalone){const x=Math.min(screen.width,screen.height),y=Math.max(screen.width,screen.height),l=w>h,k=(l?x:y)-h;if(Math.abs((l?y:x)-w)<2&&k>1&&k<90&&l)g=k}
-  S.w=w;S.h=h+g;S.g=g;d.classList.toggle('gap',g>0);for(const [k,v] of [['--sw',w],['--sh',S.h],['--gap',g]])d.style.setProperty(k,v+'px');for(const f of S.f)f()}say()};
+// the size of the screen. iOS sends old numbers after a turn of the phone, so the real size is looked up all the time.
+// An app from the home screen that was opened lying gets a page shorter than the screen by the height of the status bar, and iOS draws nothing under its edge
+// until the DOCUMENT is as tall as the screen (WebKit bugs 301108, 313800, 336512): so <html> itself is made that tall. A body that only stands over the edge does not help.
+const SCR=(()=>{const d=document.documentElement,S={w:0,h:0,g:0,f:[],n:0,lg:[]},APP=!!(window.SITE&&navigator.standalone),T=()=>performance.now();let a=0,b=0,c=0,G=0,al=0,t0=T(),wait=0,tip=null,ls='';
+ const mn=()=>{const m=document.getElementById('menu');return S.menu&&m&&m.style.display!='none'},
+ // only if nothing helped: the turn of the phone always does
+ say=()=>{if(S.g&&S.bad&&!S.ok&&!tip&&mn()){tip=document.createElement('div');tip.id='trn';tip.innerHTML='<div><svg viewBox="0 0 64 64"><rect x="19" y="6" width="26" height="52" rx="5"/><path d="M29 52h6"/></svg><b>Поверни телефон вертикально і назад</b><p>Айфон відкрив гру не на весь екран. Один поворот, і чорна смуга зникне.</p><button>Грати так</button></div>';tip.querySelector('button').onclick=()=>{S.ok=1;say()};document.body.append(tip)}else if(tip&&(!S.g||S.ok||!mn())){tip.remove();tip=null}},
+ meta=n=>document.querySelector('meta[name='+n+']'),flip=(m,v)=>{if(!m)return;const o=m.content;wait=T()+420;m.content=v(o);setTimeout(()=>{m.content=o},120)},
+ // what else can wake iOS up, one after another
+ LV=[()=>{d.classList.add('ov');scrollTo(0,1);setTimeout(()=>scrollTo(0,0),60)},F=>{d.style.minHeight=F+2+'px';scrollTo(0,2);setTimeout(()=>scrollTo(0,0),60)},()=>flip(meta('viewport'),o=>o.replace(',viewport-fit=cover','')),()=>flip(meta('theme-color'),()=>'#101418'),
+  ()=>{const o=screen.orientation;if(!o||!o.lock)return;wait=T()+2600;Promise.resolve().then(()=>o.lock('portrait')).then(()=>new Promise(r=>setTimeout(r,500))).then(()=>o.lock('landscape')).then(()=>setTimeout(()=>{try{o.unlock()}catch(e){}},700)).catch(()=>{wait=0})}];
+ S.see=()=>{const w=d.clientWidth,h=d.clientHeight,t=T();if(!w||!h||t<wait)return;let H=h,g=0;
+  if(APP){const x=Math.min(screen.width,screen.height),y=Math.max(screen.width,screen.height),l=w>h,F=l?x:y,k=F-h,v=Math.max(h,...[innerHeight,window.visualViewport?visualViewport.height:0].filter(q=>q<=F+2));if(w!==a){al=0;t0=t}
+   if(Math.abs((l?y:x)-w)<2&&k>-2&&k<90&&(l||k<2||parseFloat(getComputedStyle(d).getPropertyValue('--sat'))>20)){H=F;if(v>=F-1)al=1;g=al?0:Math.round(F-v);
+    if(g){const n=Math.min(LV.length,Math.max(0,Math.floor((t-t0-450)/750)));if(S.n<n)LV[S.n++](F);S.bad=S.n>=LV.length&&t-t0>LV.length*750+1300?1:0;if(S.bad)d.classList.remove('ov')}else if(S.n){S.hl=S.n;S.n=9;d.classList.remove('ov')}}
+   const m=H+(g&&S.n>1&&S.n<9?2:0)+'px';if(d.style.minHeight!==m)d.style.minHeight=m;if(scrollY&&!g&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))scrollTo(0,0);
+   const q=[w,h,innerHeight,Math.round(v),H,g,S.n].join('/');if(q!==ls){ls=q;S.lg.push(Math.round(t)+':'+q);if(S.lg.length>16)S.lg.splice(4,1);try{localStorage.shtScr=S.lg.join(' ')}catch(e){}}}
+  if(w!==a||H!==c||g!==G||h!==b){a=w;b=h;c=H;G=g;S.w=w;S.h=H;S.g=g;d.classList.toggle('tall',H-h>1);d.classList.toggle('gap',g>0);for(const [k,v] of [['--sw',w],['--sh',H],['--gap',g]])d.style.setProperty(k,v+'px');for(const f of S.f)f()}say()};
  for(const e of ['resize','orientationchange','pageshow'])addEventListener(e,()=>{S.see();setTimeout(S.see,60)});document.addEventListener('visibilitychange',S.see);
- addEventListener('touchstart',e=>{if(S.g&&e.touches[0].clientY>b+5)S.ok=1},{capture:true,passive:true});
+ // a finger under the edge: the strip is alive
+ addEventListener('touchstart',e=>{if(S.g&&e.touches[0].clientY>b+5){al=1;S.see()}},{capture:true,passive:true});
  if(window.ResizeObserver)new ResizeObserver(S.see).observe(d);setInterval(S.see,350);S.see();return S})();
 // files of the game: at most six at once, the needed ones first; they stay in the browser, so next time they are there at once
 const FF=(()=>{let db=null,act=0;const Q=[],W=new Map(),

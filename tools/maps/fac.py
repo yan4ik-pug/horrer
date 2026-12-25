@@ -323,6 +323,7 @@ def dress(s,seed=1):
                 if q['ax']==p.ax and q['sg']==p.sg and abs(q['at']-p.at)<.02:
                     u=(np.array(q['P'])-p.O)@p.R;v=q['P'][1]
                     if p.us[0]-.01<=u<=p.us[-1]+.01 and p.vs[0]-.3<=v<=p.vs[-1]+.3 and not q.get('done'): q['done']=1;q['f'](s,p,u,v)
+            if p.s is not None and p.s.st=='inn': STY['inn'](s,p)
     for p in s.panels:
         if p.kind=='w' and not p.open and p.s is not None and p.s.bands: bands(s,p)
     plinths(s);ramps(s)

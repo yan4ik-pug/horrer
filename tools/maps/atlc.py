@@ -3,6 +3,7 @@ from atlo import *
 from atlj import line_,blade,fern
 import atlb
 import json as json_
+import math as math_
 def lobed(c,x,y,a,l,cl,n=5):
     """leaf with points (maple, oak)"""
     P=[];c.save();c.translate(float(x),float(y));c.rotate(float(np.degrees(a)))
@@ -111,6 +112,27 @@ def wattle(w=192,h=96,s=25):
     """woven fence of hazel rods"""
     y,x=np.mgrid[0:h*2,0:w*2]/2.;r=rng(s);n=12;p=h/n;i=np.floor(y/p).astype(int);v=(y/p)%1-.5;ph=(x/24.+i%2)*np.pi;b=np.cos(ph);jt=r.normal(size=n)[np.clip(i,0,n-1)]*.05;d=np.abs(v+jt)-(.40+.05*b);A=ss(.10,-.06,d);cl=ramp(r.random(n)[np.clip(i,0,n-1)],[(0,'5c4430'),(.5,'86694a'),(1,'a88a62')]);C=cl*(.62+.42*np.sqrt(np.clip(1-(v*2.2)**2,0,1))+.20*b)[...,None]*(1+.10*nz(s,2,200,.9,ax=(8,1))[:h*2,:w*2])[...,None]
     st=np.abs(((x+12)%24)-12)-2.6;front=((np.floor((x+12)/24)+i)%2==0);m=(st<0)&(front|(A<.5));C=np.where(m[...,None],col('6b5038')*(1.1-.25*np.abs(st/2.6+1))[...,None],C);A=np.maximum(A,m*1.);q=lambda a:a.reshape(h,2,w,2,-1).mean((1,3));return q(C),q(A)[...,0]
+def broad(w=112,h=136,s=61,cols=None,slim=0.):
+    """whole tree with leaves for the far forest, light from the upper left"""
+    sf,c=cv(w,h);r=rng(s);c.drawPath(path([(w*.46,h),(w*.485,h*.55),(w*.515,h*.55),(w*.55,h)]),pt(col('4a3a2a')))
+    for a in (-.5,-.2,.25,.55): c.drawLine(float(w*.5),float(h*.70),float(w*(.5+a*.55)),float(h*(.42+abs(a)*.12)),pt(col('4a3a2a'),1,2.2))
+    L=[];n=28
+    for i in range(n):
+        t=i/(n-1);y=.80-.66*t+r.normal()*.02;wd=(.40-.06*slim)*math_.sqrt(max(.05,1-((y-.46)/.40)**2));x=.5+(-1)**i*r.uniform(.05,1)*wd*.86;L.append((x*w,y*h,w*r.uniform(.13,.19)*(1-.25*slim),h*r.uniform(.085,.125)))
+    for i,(x,y,a,b) in enumerate(L):
+        for k in range(110):
+            an=r.uniform(0,6.283);q=math_.sqrt(r.random());px,py=x+a*q*np.cos(an),y+b*q*np.sin(an)
+            if not(3<px<w-3 and 3<py<h-3): continue
+            li=np.clip(.46-.34*(py-y)/b-.20*(px-x)/a+.22*(1-py/h)+r.normal()*.12-.18*(1-i/n),0,1);c.drawOval(skia.Rect.MakeLTRB(float(px-r.uniform(1.3,2.6)),float(py-r.uniform(1.,2.)),float(px+r.uniform(1.3,2.6)),float(py+r.uniform(1.,2.))),pt(ramp(np.array([li]),cols)[0]))
+    return done(sf,w,h)
+def firp(w=88,h=136,s=71,cols=None):
+    """whole fir for the far forest"""
+    sf,c=cv(w,h);r=rng(s);c.drawPath(path([(w*.47,h),(w*.49,h*.1),(w*.51,h*.1),(w*.53,h)]),pt(col('3c3026')));n=15
+    for i in range(n):
+        t=i/(n-1);y0=h*(.95-.86*t);R=w*.46*(1-t)**.86+2.;m=int(9+R*1.0)
+        for k in range(m*3):
+            u=r.uniform(-1,1);x=w/2+u*R;dy=abs(u)*h*.030+r.uniform(0,h*.045);l=r.uniform(4,9)*(1-.4*t);li=np.clip(.30+.30*(-u*.6)+.25*r.random()+.20*t+(.16 if k%3==0 else -.12),0,1);c.drawLine(float(x),float(y0-h*.05+dy),float(x+u*l*.9+r.normal()),float(y0-h*.05+dy+l*.55),pt(ramp(np.array([li]),cols)[0],1,float(r.uniform(1.4,2.6))))
+    return done(sf,w,h)
 def make():
     d=np.load('tex/atl.npz');A0=d['c']/255.;a0=d['h']/255.;C0=json_.load(open('cell.json'));I={}
     def rs(k,w,h): c,a=I[k];q=lambda z:np.asarray(Image.fromarray((np.clip(z,0,1)*255).astype(np.uint8)).resize((w,h),Image.LANCZOS))/255.;I[k]=(q(c),q(a))
@@ -121,6 +143,8 @@ def make():
     I['creep']=creeper();I['fallen']=fallen();I['straw']=straw();I['flow']=flowers();I['fern']=fern(256,104,41);c,a=I['fern'];y=(c*[.3,.59,.11]).sum(-1);I['fern']=(ramp(np.clip(y*1.7,0,1),[(0,'4a3a1c'),(.5,'8a7434'),(1,'c0a452')]),a)
     I['ban0']=banner();I['ban1']=banner(112,256,14,'24464a','e6dcc0',1,'c9a24a');I['ban2']=banner(112,256,15,'d8c8a0','7a1f1c',0,'7a1f1c');I['tap']=tapestry();I['shi0']=shield();I['shi1']=shield(96,112,18,'24464a','e6dcc0',1);I['shi2']=shield(96,112,19,'c9a24a','5a1f1c',2)
     I['rose']=rose();I['lead']=leaded();I['glassc']=glassc(112,208);I['wattle']=wattle()
+    I['trM']=broad(112,136,61,[(0,'4a1f10'),(.35,'9a4218'),(.65,'cf7428'),(1,'eeb452')]);I['trB']=broad(96,136,62,[(0,'5a4a1a'),(.4,'a08430'),(.75,'d0ac40'),(1,'eed67a')],1.);I['trO']=broad(112,136,63,[(0,'2a3018'),(.4,'566028'),(.75,'8a8a3a'),(1,'bcae58')]);I['trR']=broad(112,136,64,[(0,'3c120e'),(.4,'86281a'),(.75,'b84a26'),(1,'de8840')])
+    I['fir1']=firp(88,136,71,[(0,'16241a'),(.45,'2c4630'),(1,'5e7a4c')]);I['fir2']=firp(76,136,72,[(0,'141f1a'),(.45,'28402e'),(1,'587048')])
     for k,t,bg,fg,s in (('s_kor','КОРЧМА','4a2c1c','efd9a0',511),('s_kuz','КУЗНЯ','2e3236','e6d3a4',512),('s_zbr','ЗБРОЯРНЯ','5a1f1c','efd9a0',513),('s_sta','СТАЙНЯ','3c4a2c','efe0b8',514),('s_pek','ПЕКАРНЯ','6b4a22','f4e4bc',515),('s_mly','МЛИН','2c4650','efe0b8',516)): I[k]=(board(176,52,t,bg,fg,s),np.ones((52,176)))
     return I
 if __name__=='__main__': pack(make(),'atlc','cellc.json')

@@ -294,12 +294,14 @@ def autt(kind=0,seed=0,h=6.5,crown=2.2):
 def bushf(seed=0,s=1.,kind=0):
     """bush in autumn"""
     r=rnd(seed+8);ce,ct,_=LEA[kind] if kind<4 else ('ivy',hx('5a7a34'),0);a=seed*1.7;E=[((0,.40*s,0),(.56*s,.44*s,.54*s)),((.42*s*math.cos(a),.30*s,.40*s*math.sin(a)),(.40*s,.34*s,.40*s)),((-.38*s*math.cos(a+.6),.26*s,-.36*s*math.sin(a+.6)),(.36*s,.30*s,.36*s))];return crownf(E,seed*7+1,ce,.66*s,ct,3.6)
-def creepw(w=2.,h=2.2,seed=0,cell='creep'):
-    """red vine on a wall; hangs down from y=0"""
+def creepw(w=2.,h=2.2,seed=0,cell='creep',up=0):
+    """red vine on a wall; hangs down from y=0, or climbs up to it"""
     g=G();r=rnd(seed+3);u=atl(cell);n=max(1,round(w/1.35));b=w/n;m=max(1,round(h/1.6));f=h/m
     for i in range(n):
         for j in range(m):
             x=-w/2+b*(i+.5)+r.normal()*.05;z=.05+.03*j+.02*r.random();e=.16;t=W*(.84+.26*r.random());y1=-j*f*.86;y0=y1-f*1.10
             if j and r.random()<.18: continue
-            q=u if r.random()<.5 else u[[1,0,3,2]];g.quad((x-b*.60,y0,z+.05),(x+b*.60,y0,z+.05),(x+b*.60,y1+e*(j==0),z),(x-b*.60,y1+e*(j==0),z),'atl',t,uv=q,n=(0,.25,.97),k=2.)
+            q=u if r.random()<.5 else u[[1,0,3,2]]
+            if up: q=q[[3,2,1,0]]
+            g.quad((x-b*.60,y0,z+.05),(x+b*.60,y0,z+.05),(x+b*.60,y1+e*(j==0),z),(x-b*.60,y1+e*(j==0),z),'atl',t,uv=q,n=(0,.25,.97),k=2.)
     return g

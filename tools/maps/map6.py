@@ -15,7 +15,7 @@ GTB=spec('plaster','ecd2a4',b='brick',dmg=.72,st='off',acc=['8a4a34'],pan=1);GRB
 CBL=spec('conc','d6d0c4');CBR=spec('brick','d2bcb0');QW=spec('conc','a8a49a');RFB=spec('asph','c2bdb6');RFM=spec('corr','9aa0a2')
 FARP=[spec('plaster',c,st='off',fh=3.1,acc=['5a6a72']) for c in ('dcd8cc','cfd2ce','e2d3b8')];FARI=[spec('brick',c,st='hal',acc=['4c6a5c']) for c in ('d8c0b4','c4b0a8')];FARS=[spec('corr',c,st='shed',acc=['4a5a66']) for c in ('b4c0c4','a8b8a8','c8b8a4')];FARC=[spec('conc',c,st='pan',acc=['4c6a5c']) for c in ('d4ccbe','c4c4be')]
 # ---- floors
-ASP=spec('asph','f6f1ea',b='gravel');ASP2=spec('asph','e2dcd6',b='gravel');SLB=spec('slab','fff8ee',b='asph');GRV=spec('gravel','d8cabc',b='asph');GRR=spec('gravel','b89a86',b='asph');CLK=spec('clink','ffffff',b='asph');CNF=spec('conc','d2ccc0');CNK=spec('conc','aaa59a');PLT=spec('plate','ffffff');PLTB=spec('metal','5a6468');RIVF=spec('plate','d8ccc0');TLF=spec('glz','c4b498');TLB=spec('glz','a8bcc0');TLD=spec('glz','8fa4a8');WDF=spec('wood','c2a68c');LIN=spec('conc','b8a088')
+ASP=spec('asph','f6f1ea',b='gravel');ASP2=spec('asph','e2dcd6',b='gravel');SLB=spec('slab','fff8ee',b='asph');GRV=spec('gravel','d8cabc',b='asph');GRR=spec('gravel','b89a86',b='asph');GRS=spec('gravel','8a9468');CLK=spec('clink','ffffff',b='asph');CNF=spec('conc','d2ccc0');CNK=spec('conc','aaa59a');PLT=spec('plate','ffffff');PLTB=spec('metal','5a6468');RIVF=spec('plate','d8ccc0');TLF=spec('glz','c4b498');TLB=spec('glz','a8bcc0');TLD=spec('glz','8fa4a8');WDF=spec('wood','c2a68c');LIN=spec('conc','b8a088')
 # ---- rooms
 IWA=spec('conc','b4aca0',st='inn',b='brick',dmg=0.,bands=(1.5,'7a5a4a','4a3a34'));IWB=spec('conc','bcc0ba',st='inn',bands=(1.5,'5f7a7c','3a5054'));IWM=spec('glz','e2e6dc',st='inn',tall=1);IWS=spec('corr','c2ccca');IWP=spec('plaster','dfe4da',b='brick',dmg=.35,bands=(1.35,'7fa09a','4a6a64'));IWO=spec('plaster','ece2cc',b='brick',dmg=.3,bands=(1.2,'8fa8a0','4a6a62'));IWC=spec('glz','f0ece0');IWK=spec('glz','f2f2ec');IWW=spec('glz','d2e2e2');IWR=spec('brick','dccfc6',bands=(1.5,'c9cfc8','6a7a72'),bl='plaster');IWT=spec('conc','a8a498');IWX=spec('metal','6d7f7c');CNS=spec('conc','9a948a');CL1=spec('conc','cfccc4');CL2=spec('conc','d8d5cc',beam='x');CL3=spec('conc','d2cdc2',beam='y');CLM=spec('corr','8f9898')
 TF=dict()
@@ -73,8 +73,8 @@ def layout():
     # ================================================================ pump station, cellar, tunnel to the foundry, the mill and the house in the middle
     Z(-12,-43,12,-32,5.4,PMB,RFB);A(-11,-42,11,-33,0,4.7,TLD,IWP,CL2,tag='pump')
     D(1.6,-43,4.2,-42,0,2.7);DW(-12,-36.4,-11,-34.6,0,2.4,_B,0,1);DW(11,-41.2,12,-39.4,0,2.4,_B);D(5.,-33,7.8,-32,0,2.8);WN(-7.,-33,-4.6,-32,1.4,1.6,gl=2);WN(-1.6,-33,.8,-32,1.4,1.6,gl=2)
-    A(-10.,-41.4,-7.8,-37.1,-2.5,0,CNF,IWT,None,tag='can',bare=1);M.ramp(-10.,-41.4,-7.8,-37.1,0.,-2.5,'z',CNF,steps=1,side=CNS)
-    A(-10.,-37.1,2.,-33.4,-2.5,-.3,CNF,IWT,CL1,tag='cel',bare=1);A(-1.5,-33.4,1.5,14.4,-2.5,-.3,CNF,IWT,CL1,tag='tun',bare=1);A(-3.4,-30.2,3.4,-24.2,-2.5,-.3,CNF,IWT,CL1,tag='tun',bare=1)
+    A(-10.,-40.9,-7.8,-36.6,-2.5,0,CNF,IWT,None,tag='can',bare=1);M.ramp(-10.,-40.9,-7.8,-36.6,0.,-2.5,'z',CNF,steps=1,side=CNS)
+    A(-10.,-36.6,2.,-33.4,-2.5,-.3,CNF,IWT,CL1,tag='cel',bare=1);A(-1.5,-33.4,1.5,14.4,-2.5,-.3,CNF,IWT,CL1,tag='tun',bare=1);A(-3.4,-30.2,3.4,-24.2,-2.5,-.3,CNF,IWT,CL1,tag='tun',bare=1)
     A(-25,-27.4,-3.4,-25,-2.5,-.3,CNF,IWT,CL1,tag='tun',bare=1);A(3.4,-29.6,24.4,-27.4,-2.5,-.3,CNF,IWT,CL1,tag='tun',bare=1)
     A(24.4,-29.6,28.7,-27.4,-2.5,0,CNF,IWT,None,tag='can',bare=1);M.ramp(24.4,-29.6,28.7,-27.4,-2.5,0.,'x',CNF,steps=1,side=CNS)
     # ================================================================ house of the dispatcher
@@ -100,7 +100,7 @@ def layout():
     # laboratory in the middle of the east street
     Z(12.6,15,21.4,28,4.9,LBB,RFB);A(13.5,15.9,20.5,27.1,0,4.,TLF,IWK,CL1,tag='lab');S(13.5,21.4,20.5,21.6,0,4.,IWK);D(16.2,21.4,17.9,21.6,0,2.3,TLF,fr=0);DW(12.6,17.,13.5,18.8,0,2.4,_B,3,1);DW(20.5,24.,21.4,25.8,0,2.4,_B,3,1);WN(15.2,15,18.8,15.9,1.1,1.7,gl=2);WN(15.2,27.1,18.8,28,1.1,1.7,gl=2)
     # ================================================================ canteen, kitchen, changing rooms, showers, rooms above
-    Z(25,10,56,40,8.8,CNB,RFB);A(26,11,43,25,0,4.,TLF,IWC,CL2,tag='can1');A(43.6,11,55,21,0,4.,TLF,IWK,CL1,tag='kit');A(43.6,21.6,55,25,0,4.,TLF,IWC,CL1,tag='sto');A(26,25.6,46.2,28,0,4.,TLF,IWC,CL1,tag='cor');A(26,28.6,40,39,0,4.,TLF,IWW,CL1,tag='chg');A(40.6,28.6,55,39,0,4.,TLB,IWW,CL1,tag='shw')
+    Z(25,10,56,40,8.8,CNB,RFB);A(26,11,43,25,0,4.,TLF,IWC,CL2,tag='can1');A(43.6,11,55,21,0,4.,TLF,IWK,CL1,tag='kit');A(43.6,21.6,55,25,0,4.,TLF,IWC,CL1,tag='sto');A(26,25.6,46.2,28,0,4.,TLF,IWC,CL1,tag='cor');A(26,28.6,40,39,0,4.,TLF,IWW,CL1,tag='chg');A(40.6,28.6,55,39,0,4.,TLB,IWW,CL1,tag='shw');S(48.1,31.,48.3,37.,0,2.1,IWW)
     A(46.2,25.6,55,28,0,8.,TLF,IWC,CL1,tag='st',bare=1);ST(46.2,25.6,53.6,28,0.,4.4,'x',CNF,IWC);S(53.6,25.6,55,28,4.,4.4,CL1,TLF,CL1);S(46.2,25.6,53.54,28,0,0,IWC) if 0 else None
     A(26,11,55,25,4.4,8.,LIN,IWO,CL1,tag='of1');A(26,25.6,46.2,28,4.4,8.,LIN,IWO,CL1,tag='cor2',bare=1);A(26,28.6,46,39,4.4,8.,WDF,IWO,CL1,tag='of2');S(41.6,11,41.8,25,4.4,8.,IWO);D(41.6,20.6,41.8,22.4,4.4,2.3,LIN,fr=0)
     D(53.6,25,55,25.6,4.4,2.4,LIN,fr=0);D(28.,25,29.8,25.6,4.4,2.4,LIN);D(33.,28,35.,28.6,4.4,2.4,LIN);D(50.6,10,52.4,11,4.4,2.4,PLT)
@@ -116,6 +116,7 @@ def layout():
     # ================================================================ square of the attackers, yard with trees
     A(-26,48,26,62,0,None,ASP);S(-26.4,48,-26,52,0,3.4,CBL);S(-26.4,55.4,-26,62,0,3.4,CBL);S(26,48,26.4,52,0,3.4,CBL);S(26,55.4,26.4,62,0,3.4,CBL);A(-26.4,52,-26,55.4,0,None,ASP);A(26,52,26.4,55.4,0,None,ASP);S(-26.4,62,26.4,62.4,0,3.4,CBR)
     A(25.4,40,55,58,0,None,SLB);S(55,40,55.4,58,0,3.4,CBL);S(26.4,58,55.4,58.4,0,3.4,CBL)
+    for q in ((36.,43.,44.,50.),(35.,53.,53.4,56.6),(49.4,43.6,54.,48.),(28.6,53.4,33.,57.),(29.8,43.6,33.6,47.4)): S(*q,0,.16,CNS,GRS)
     # ================================================================ north: lanes, machine hall, store, yard of the defenders
     A(-56,-36,-20,-32,0,None,ASP2);S(-56.4,-36,-56,-32,0,3.4,CBL);A(20,-36,56,-32,0,None,ASP2);S(56,-36,56.4,-32,0,3.4,CBL)
     Z(-56,-58,-20,-36,12.6,MHB,RFB);A(-55,-57,-21,-37,0,11.6,TLB,IWM,CLM,tag='mach');A(-47,-52,-29,-48.4,11.6,None,None,CL1,fill=0);ROOF.append((-38.,-50.2,-18.,12.6))

@@ -1,0 +1,4 @@
+# the sound is switched on once, not at every touch; newer phones need no silent endless track (it ran a loop twice a second and showed up as a player on the screen)
+i=s.index("function auUnlock(){");j=s.index("['touchend','click','keydown'].forEach(e=>addEventListener(e,auUnlock",i)
+s=s[:i]+"""function auUnlock(){if(auUnlock.d&&AC&&AC.state==='running')return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();sbInit();const S=navigator.audioSession;try{if(S&&S.type!=='playback')S.type='playback'}catch(e){}if(AC.state!=='running')AC.resume();if(!auUnlock.d){auUnlock.d=1;const bf=AC.createBuffer(1,1,22050),sr=AC.createBufferSource();sr.buffer=bf;sr.connect(AC.destination);sr.start(0);if(!S){const a=new Audio(SILENT);a.loop=true;a.setAttribute('playsinline','');a.play().catch(()=>{if((auUnlock.n=(auUnlock.n||0)+1)<4)auUnlock.d=0})}}}catch(e){}}
+"""+s[j:]

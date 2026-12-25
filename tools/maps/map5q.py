@@ -844,7 +844,7 @@ def stab5(L=5.6, d=2.3):
     for i in range(3):
         x = -L / 2 + 0.12 + (L - 0.24) * i / 2
         g.box(x - 0.09, x + 0.09, 0, 2.35, d - 0.18, d, 'wood', var(BEA, r), 0.01, skip='b')
-        bar(g, (x, 3.12, 0.0), (x, 2.42, d + 0.3), 0.12, 0.14, 'wood', BED)
+        bar(g, (x, 3.12, 0.0), (x, 2.325, d + 0.3), 0.12, 0.14, 'wood', BED)
         bar(g, (x, 1.75, d - 0.09), (x + (0.55 if i < 2 else -0.55), 2.32, d - 0.09), 0.09, 0.10, 'wood', BEA)
     g.box(-L / 2, L / 2, 2.32, 2.48, d - 0.18, d, 'wood', BEA)
     P = np.array([[(x, 3.22 - 0.31 * z, z) for x in np.linspace(-L / 2 - 0.25, L / 2 + 0.25, 4)] for z in (0.0, (d + 0.45) / 2, d + 0.45)])

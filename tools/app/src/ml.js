@@ -54,7 +54,7 @@ function mlTick(){if(ML.on!==1)return;const L=mlNeed(),a=L.filter(n=>AGF[n]&&AGF
 function mlGo(){ML.on=2;$('mlX').style.display='none';mlSay('Готую матч');const fr=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)}),
  Q=[()=>{$('menu').style.display='none';startMatch();state='play';resetRound();if(mode==2)freezeT=99;roundXP=0;roundKills=0;applyLayout();upd()},
   ...bots.map(b=>()=>{if(b.on)lodAll(b)}),()=>{RDM.n===-1&&radar();radar()},...mlNeed().map(n=>()=>{const m=AGF[n]&&AGF[n].m;if(m){R.initTexture(m.map);if(m.normalMap)R.initTexture(m.normalMap)}}),
-  ()=>{for(let i=0;i<8&&SKU.length;i++)skUp()},()=>warmFX(),()=>{if(mode==1)tiStart(0)},()=>wuTick()];
+  ()=>{for(let i=0;i<8&&SKU.length;i++)skUp()},()=>warmFX(),()=>resCal(0),()=>resCal(1),()=>resCal(2),()=>{if(mode==1)tiStart(0)},()=>wuTick()];
  (async()=>{const n=Q.length;for(let i=0;i<n;i++){await fr();if(!ML.on)return;try{Q[i]()}catch(e){console.error(e)}mlBar(.88+.09*(i+1)/n)}
   // the first pictures are drawn behind the screen: it opens when they run evenly
   ML.on=3;ML.n=0;ML.ok=0;const t1=performance.now();let last_=t1;const see=()=>{if(ML.on!==3)return;const t=performance.now(),d=t-last_;last_=t;ML.n++;ML.ok=d<48?ML.ok+1:0;mlBar(.97+.03*Math.min(1,ML.n/10));

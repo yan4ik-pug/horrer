@@ -7,14 +7,14 @@ def _lichen(rgb,h,k,s,c0='b9b08a',c1='c79a4a',a=.5):
     li=ss(1.15,1.75,nz(s,7,120,1.05))*k;rgb=mix(rgb,mix(col(c0),col(c1),ss(.2,1.4,nz(s+1,3,24,1.2)))*(1+.08*nz(s+2,60,400,.4))[...,None],li*a);return rgb,h+.03*li
 def castle(s=810):
     """castle wall: hewn blocks of grey limestone in uneven courses, light mortar with small stones, runs of rain"""
-    E,ID,U,V,W,H,m=blocks(10,s,.75,1.75,.30);E=rrect(U,V,W,H,10.);w1,w2=nz(s+31,3,24,1.3)*5,nz(s+32,3,24,1.3)*5;E=warp(E,w1,w2)
-    rgb,h,k=stones(E,ID,m,s,[(0,'77736a'),(.2,'8b867a'),(.45,'9f998a'),(.65,'aca492'),(.8,'938c7e'),(.93,'b9ae97'),(1,'a08d74')],'b3a88f',6,17,3.6,.09,.20,1.3,.55)
+    E,ID,U,V,W,H,m=blocks(10,s,.75,1.75,.30);E=rrect(U,V,W,H,10.);w1,w2=nz(s+31,3,24,1.3)*3.4,nz(s+32,3,24,1.3)*3.4;E=warp(E,w1,w2)
+    rgb,h,k=stones(E,ID,m,s,[(0,'77736a'),(.2,'8b867a'),(.45,'9f998a'),(.65,'aca492'),(.8,'938c7e'),(.93,'b9ae97'),(1,'a08d74')],'877d69',5,17,3.2,.10,.20,.9,.62);rgb*=(1-.26*np.exp(-((E-3.6)/3.)**2))[...,None]
     # chips of the hammer, holes, cracks
     t=nz(s+41,24,140,.7,ax=(1.2,.8));h+=.045*t*k;rgb*=(1+.05*t*k)[...,None];pit=ss(1.6,2.5,nz(s+9,60,280,.5))*k;h-=.15*pit;rgb*=(1-.30*pit)[...,None];cr=cracks(s+3,(4,4),1.3,.28,26)*k;h-=.3*cr;rgb*=(1-.42*cr)[...,None]
     # small stones pressed into the joints
     e,i,o,n=vor((70,70),s+5,.95);j=(1-k)*ss(-.3,1.,nz(s+6,4,30,1.2));g=ss(2.,5.,e)*j;r=rng(s+7);h=h+.26*g;rgb=mix(rgb,ramp(r.random(n)[i],[(0,'77736a'),(1,'a59c88')])*np.ones(3),g*.85)
-    run=ss(.2,1.8,nz(s+11,2,60,1.15,ax=(.55,4.5)));rgb=mix(rgb,rgb*np.array([.55,.56,.55]),run*.50);wm=ss(.5,2.,nz(s+13,1.5,10,1.3));rgb=mix(rgb,rgb*np.array([1.06,.99,.88]),wm*.7)
-    rgb,h=_lichen(rgb,h,k,s+20);return rgb*cav(h,10,.85)[...,None],h
+    run=ss(.2,1.8,nz(s+11,2,60,1.15,ax=(.55,4.5)));rgb=mix(rgb,rgb*np.array([.55,.56,.55]),run*.36);wm=ss(.5,2.,nz(s+13,1.5,10,1.3));rgb=mix(rgb,rgb*np.array([1.06,.99,.88]),wm*.7)
+    rgb,h=_lichen(rgb,h,k,s+20);rgb=rgb*cav(h,10,.85)[...,None];return rgb*(np.array([.5722,.5407,.4716])/rgb.mean((0,1))),h
 def cobble(s=830):
     """round-headed stones of a street, earth and grass between them"""
     E,ID,U,V,W,H,m=blocks(17,s,.85,1.45,.16);E=rrect(U,V,W,H,19.);w1,w2=nz(s+31,2,14,1.4)*9,nz(s+32,2,14,1.4)*9;y,x=np.mgrid[0:N,0:N];Y,X=((y+w2).round().astype(int))%N,((x+w1).round().astype(int))%N;ID=ID[Y,X];E=warp(E,w1,w2)

@@ -6,7 +6,8 @@ def wood(s=150,rows=8,paint=0):
     e=np.minimum(v,ph-v);dx=np.full((N,N),1e3)
     for k in range(2): q=np.abs(((x-cut[row,k]+N/2)%N)-N/2);dx=np.minimum(dx,q)
     seg=(((x-cut[row,0])%N)>=((cut[row,1]-cut[row,0])%N)).astype(int);pid=row*2+seg;e2=np.minimum(e,dx+0.)
-    ed=e2+nz(s+1,4,60,1.2,ax=(1,3))*1.3;gap=ss(1.2,3.4,ed)
+    # a clean seam between the boards; where two boards meet end to end only a thin dark line
+    gap=ss(.9,2.9,e+nz(s+1,4,60,1.2,ax=(1,3))*.55);jn=1-ss(.5,1.7,dx+nz(s+11,20,200,1.)*.18)
     g=np.zeros((N,N));kn=np.zeros((N,N));W=nz(s+2,1,20,1.5,ax=(2.4,.6))*9
     base=nz(s+3,2,900,.75,ax=(20,1.));fine=nz(s+4,20,3000,.35,ax=(30,1.));sh=np.stack([np.arange(N)]*rows)
     Y=(y+pid*137+W)%N;X=(x+off[row])%N;g=ndi.map_coordinates(base,[Y,X],order=1,mode='grid-wrap');f=ndi.map_coordinates(fine,[(y+pid*61)%N,X],order=1,mode='grid-wrap')
@@ -15,7 +16,7 @@ def wood(s=150,rows=8,paint=0):
     a=nz(s+5,2,30,1.2,ax=(1.6,.6));crk=ss(1.35,2.2,nz(s+6,3,900,.8,ax=(16,1.)))*ss(-.4,1.,a)
     tone=r.random(rows*2)[pid];L=1+.085*g+.05*f+.05*a-.33*crk-.42*kn
     c=ramp(tone,[(0,'8b6b4a'),(.35,'9d7d5a'),(.7,'ac8d69'),(1,'957a5d')]);grey=ss(-.2,1.7,nz(s+7,2,14,1.2)+.3*g);c=mix(c,col('a79c8a'),grey*.55);rgb=c*L[...,None]
-    h=gap*(.62+.05*g+.04*f-.20*crk+.06*(tone-.5)+.05*np.minimum(e2/12,1))+(1-gap)*.05
+    h=gap*(.62+.05*g+.04*f-.20*crk+.06*(tone-.5)+.05*np.minimum(e2/12,1)-.17*jn)+(1-gap)*.05
     for i in range(rows):
         for k in range(2):
             for sx in(-11,11):
@@ -23,7 +24,7 @@ def wood(s=150,rows=8,paint=0):
                     d=np.hypot((x-(cut[i,k]+sx)+N/2)%N-N/2,y-(i+fy)*ph);q=ss(4.4,2.8,d);rgb=mix(rgb,col('4a4038'),q);h=h+q*.06;rs=np.exp(-(d/9.)**2)*.35*(1-q);rgb=mix(rgb,rgb*np.array([.62,.5,.42]),rs)
     if paint:
         p=nz(s+8,3,160,1.1,ax=(1.7,.6))+.35*g+.8*np.exp(-e2/7.)-.25;chip=ss(.92,1.10,p);pc=(np.array([.80,.80,.785])*(1+.03*a+.02*f)[...,None])*(1-.10*ss(.3,1.6,nz(s+9,2,60,1.2)))[...,None];rgb=mix(pc,rgb*.92,chip);h=h+.05*(1-chip)*gap
-    rgb=mix(np.array(col('2a2018')),rgb,gap);return rgb*cav(h,4,.7)[...,None],h
+    rgb=rgb*(1-.52*jn)[...,None];rgb=mix(np.array(col('33271c')),rgb,gap);return rgb*cav(h,4,.7)[...,None],h
 def pwood(): return wood(170,8,1)
 def metal(s=190):
     a=nz(s,2,14,1.3);b=nz(s+1,20,200,.8);sc=np.zeros((N,N));r=rng(s+2)

@@ -90,7 +90,7 @@ def tslope(g,w,z0,y0,z1,y1,sg,t=TIL,r=None,hip0=0.,hip1=0.,l='rooft'):
     """one side of a roof from the eaves (z0,y0) to the ridge (z1,y1); sg = side of z"""
     L=math.hypot(z1-z0,y1-y0);a,b=max(2,round(w/1.6)),max(2,round(L/1.5));P=[];U=[];C=[]
     for j in range(b+1):
-        v=j/b;e=.10*math.sin(math.pi*v)*(L/6.);x0,x1=-w/2+hip0*v,w/2-hip1*v;P.append([(x0+(x1-x0)*i/a,y0+(y1-y0)*v-e,sg*(z0+(z1-z0)*v)) for i in range(a+1)]);U.append([((x0+(x1-x0)*i/a)*sg,L*v) for i in range(a+1)]);C.append([np.asarray(t)*(.90+.14*(r.random() if r is not None else .5)) for i in range(a+1)])
+        v=j/b;e=.10*math.sin(math.pi*v)*min(L/6.,1.);x0,x1=-w/2+hip0*v,w/2-hip1*v;P.append([(x0+(x1-x0)*i/a,y0+(y1-y0)*v-e,sg*(z0+(z1-z0)*v)) for i in range(a+1)]);U.append([((x0+(x1-x0)*i/a)*sg,L*v) for i in range(a+1)]);C.append([np.asarray(t)*(.90+.14*(r.random() if r is not None else .5)) for i in range(a+1)])
     g.sheet(np.array(P),l,np.array(C),uv=np.array(U),flip=sg<0)
 def ridge_(g,w,y,z=0.,t=TIL,x0=None,rot=0):
     """round tiles on the ridge"""

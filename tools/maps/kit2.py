@@ -105,7 +105,7 @@ def stall(w=2.8,d=1.7,c1='b5452f',c2='efe3c6',goods=0,seed=0):
     for sx in (-1,1):
         for z,h in ((-d/2,2.55),(d/2,2.15)): g.plank(sx*w/2-.04,sx*w/2+.04,0,h,z-.04,z+.04,r,WD*.8,'wood',0,skip='b')
         for h0,h1 in ((2.5,2.1),): g.plank(sx*w/2-.03,sx*w/2+.03,1.0,1.06,-d/2,d/2,r,WD*.8,'wood')
-    A=awning(w+.4,d+.5,.52,c1,c2,seed);q=G();q.join(A,mv(0,2.62,-d/2-.12));g.join(q)
+    A=awning(w+.4,d+.5,.52,c1,c2,seed,post=(w/2+.03,-.95,.12));q=G();q.join(A,mv(0,2.665,-d/2-.12));g.join(q)
     g.plank(-w/2,w/2,2.50,2.57,-d/2-.03,-d/2+.03,r,WD*.8,'wood');g.plank(-w/2,w/2,2.08,2.14,d/2-.03,d/2+.03,r,WD*.8,'wood')
     # counter: boards, cloth in front
     for i in range(5): z=-.05+i*.165;g.plank(-w/2-.05,w/2+.05,.86,.895,z,z+.16,r,WD*(.85+.2*r.random()),'wood',0)

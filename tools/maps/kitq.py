@@ -58,8 +58,8 @@ def rollB(w=3.6,h=3.6,d=.25,c=None,wt=W,wl='brick',seed=0,num=None,up=0.):
     if num: uv=atl(num);g.quad((-.4,h*.52,-d+.045),(.4,h*.52,-d+.045),(.4,h*.52+1.1,-d+.045),(-.4,h*.52+1.1,-d+.045),'atl',W*.95,uv=uv,k=2.)
     return g
 def canopy(w=3.6,d=1.5,seed=0,c=None):
-    g=G();c=hx('5a6a6a') if c is None else np.asarray(c);g.quad((-w/2,.18,0),(w/2,.18,0),(w/2,0,d),(-w/2,0,d),'corr',c,n=(0,-1.,0.));g.quad((-w/2,.22,0),(-w/2,.04,d),(w/2,.04,d),(w/2,.22,0),'corr',c);g.box(-w/2,w/2,-.02,.10,d-.03,d+.03,'metal',STL)
-    for s in (-1,1): x=s*(w/2-.1);bar(g,(x,.18,0),(x,-.02,d),.06,.09,'metal',STL);g.tube([(x,1.1,.02),(x,.06,d-.12)],.018,'metal',STL,5);g.box(x-.06,x+.06,1.02,1.18,0,.03,'metal',STL,skip='k')
+    g=G();c=hx('5a6a6a') if c is None else np.asarray(c);g.quad((-w/2,.18,0),(w/2,.18,0),(w/2,0,d),(-w/2,0,d),'corr',c,n=(0,-1.,0.));g.quad((-w/2,.22,0),(-w/2,.04,d),(w/2,.04,d),(w/2,.22,0),'corr',c);g.box(-w/2,w/2,-.095,.022,d-.03,d+.03,'metal',STL)
+    for s in (-1,1): x=s*(w/2-.1);bar(g,(x,.125,0),(x,-.055,d),.06,.09,'metal',STL);g.tube([(x,1.1,.02),(x,.06,d-.12)],.018,'metal',STL,5);g.box(x-.06,x+.06,1.02,1.18,0,.03,'metal',STL,skip='k')
     return g
 def downpipe(h=6.,seed=0):
     g=G();c=hx('8a9092');g.box(-.17,.17,h-.02,h+.26,.02,.24,'metal',c,.02);g.tube([(0,h,.12),(0,.35,.12),(0,.14,.17),(0,.05,.34)],.055,'metal',c,8)

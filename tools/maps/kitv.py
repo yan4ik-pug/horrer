@@ -197,19 +197,19 @@ def tentX(w=2.8,L=3.8,h=2.15,seed=0,c=None):
         for k in range(2):
             z0,t0=float(r.uniform(-L*.36,L*.28)),float(r.uniform(.22,.62));dz,dt=float(r.uniform(.20,.34)),float(r.uniform(.10,.16));Q=np.array([[np.array(pt(sg,z0+dz*i/3,t0+dt*j/2))+np.array([sg*.5,.8,0])*.009 for j in range(3)] for i in range(4)]);g.sheet(Q,'cloth',hx(('b8a680','d9cba0','a89670')[int(r.integers(3))]),flip=sg<0)
         # low side wall with folds
-        n=16;zz=np.linspace(-L/2,L/2,n+1);o=np.array([.018*math.sin(i*2.1+sg)+.012*math.sin(i*4.7) for i in range(n+1)]);P=np.array([[(sg*(a+o[i]*(1.6 if y==0 else .5)),y,z) for i,z in enumerate(zz)] for y in (0,y1*.55,y1+.02)]);g.sheet(P,'cloth',np.array([[c*v*(1+.10*math.sin(i*2.1+sg)) for i in range(n+1)] for v in (.62,.82,.90)]),flip=sg>0)
-        g.quad((sg*a*.97,0,-sg*L/2),(sg*a*.97,0,sg*L/2),(sg*a*.97,y1,sg*L/2),(sg*a*.97,y1,-sg*L/2),'cloth',c*.55,n=(-sg,0,0))
+        n=16;zz=np.linspace(-L/2,L/2,n+1);o=np.array([.018*math.sin(i*2.1+sg)+.012*math.sin(i*4.7) for i in range(n+1)]);P=np.array([[(sg*(a+o[i]*(1.6 if y==0 else .5)),y,z) for i,z in enumerate(zz)] for y in (0,y1*.55,y1-.11)]);g.sheet(P,'cloth',np.array([[c*v*(1+.10*math.sin(i*2.1+sg)) for i in range(n+1)] for v in (.62,.82,.90)]),flip=sg>0)
+        g.quad((sg*a*.97,0,-sg*L/2),(sg*a*.97,0,sg*L/2),(sg*a*.97,y1-.10,sg*L/2),(sg*a*.97,y1-.10,-sg*L/2),'cloth',c*.55,n=(-sg,0,0))
         for z in (-L/2,0,L/2): tb(g,(sg*(a+.04),y1-.08,z),(sg*(a+.95),0,z*1.06),.007,'wood',ROP,3);g.box(sg*(a+.95)-.02,sg*(a+.95)+.02,-.05,.14,z*1.06-.02,z*1.06+.02,'wood',LOG,.0,skip='b')
         # rolled flaps at the front
-        g.quad(*([(sg*a,0,L/2),(sg*a*.55,0,L/2+.04),(sg*a*.30,h*.80,L/2+.02),(sg*a*.98,y1,L/2)] if sg<0 else [(sg*a*.55,0,L/2+.04),(sg*a,0,L/2),(sg*a*.98,y1,L/2),(sg*a*.30,h*.80,L/2+.02)]),'cloth',c*.98)
-        tb(g,(sg*a*.55,.02,L/2+.07),(sg*a*.31,h*.80,L/2+.05),.045,'cloth',c*.84,6)
+        g.quad(*([(sg*a*.98,0,L/2),(sg*a*.55,0,L/2+.04),(sg*a*.17,h*.80,L/2+.02),(sg*a*.94,y1-.04,L/2)] if sg<0 else [(sg*a*.55,0,L/2+.04),(sg*a*.98,0,L/2),(sg*a*.94,y1-.04,L/2),(sg*a*.17,h*.80,L/2+.02)]),'cloth',c*.98)
+        tb(g,(sg*a*.55,.02,L/2+.07),(sg*a*.15,h*.80,L/2+.05),.045,'cloth',c*.84,6)
     # back wall in two halves laced together
-    V=[(a,0,-L/2),(-a,0,-L/2),(-a,y1,-L/2),(0,h-.04,-L/2),(a,y1,-L/2)];uv=[(v[0],v[1]) for v in V];g.add(V,np.tile([0,0,-1],(5,1)),uv,[(0,1,2),(0,2,3),(0,3,4)],'cloth',np.array([c*.70,c*.70,c*.88,c*.92,c*.88]));g.add(V,np.tile([0,0,1],(5,1)),uv,[(2,1,0),(3,2,0),(4,3,0)],'cloth',c*.5)
+    V=[(a*.955,0,-L/2),(-a*.955,0,-L/2),(-a*.955,y1-.02,-L/2),(0,h-.12,-L/2),(a*.955,y1-.02,-L/2)];uv=[(v[0],v[1]) for v in V];g.add(V,np.tile([0,0,-1],(5,1)),uv,[(0,1,2),(0,2,3),(0,3,4)],'cloth',np.array([c*.70,c*.70,c*.88,c*.92,c*.88]));g.add(V,np.tile([0,0,1],(5,1)),uv,[(2,1,0),(3,2,0),(4,3,0)],'cloth',c*.5)
     g.box(-.05,.05,0,h-.16,-L/2-.016,-L/2-.004,'cloth',c*.66,skip='f')
     for k in range(7): y=.18+k*.25;g.box(-.075,.075,y,y+.016,-L/2-.026,-L/2-.014,'wood',ROP,skip='f')
     for x,y in ((-.70,.42),(.66,.62)): g.box(x-.16,x+.16,y,y+.24,-L/2-.012,-L/2-.004,'cloth',hx('b09e78'),skip='f')
     for z in (-L/2+.02,L/2+.02): tb(g,(0,0,z),(0,h+.06,z),.028,'wood',LOG,6)
-    tb(g,(0,h-.05,-L/2-.12),(0,h-.05,L/2+.42),.026,'wood',LOG,5);tb(g,(0,h-.02,-L/2-.10),(0,.02,-L/2-1.0),.007,'wood',ROP,3);g.fin();return g
+    tb(g,(0,h-.085,-L/2-.12),(0,h-.085,L/2+.42),.024,'wood',LOG,5);tb(g,(0,h-.02,-L/2-.10),(0,.02,-L/2-1.0),.007,'wood',ROP,3);g.fin();return g
 def maptab(seed=0):
     """folding table with a map, compass, lamp and papers"""
     g=G();r=rnd(seed)

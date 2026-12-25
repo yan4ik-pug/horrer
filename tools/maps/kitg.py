@@ -143,8 +143,8 @@ def wagonc(seed=0):
     for x,R in ((-1.0,.62),(1.0,.52)):
         rcyl(g,(x,R,-.95),(x,R,.95),.05,'wood',BED,6);g.box(x-.09,x+.09,R,y,-.5,.5,'wood',BEA*.85)
         for sg in (1,-1): g.join(swheel(R,.08,10),mv(x,R,sg*.90,rx=math.pi/2))
-    a=np.linspace(-.12,math.pi+.12,11);X=(-1.62,-1.3,-.65,0,.65,1.3,1.62);f=lambda x:.98 if abs(x)<1.5 else 1.03
-    M=np.array([[(x,y+.52+1.12*math.sin(q)*(1 if q>0 and q<math.pi else .9)*(f(x)-(.045 if x in (-.65,.65) else 0)),.76*math.cos(q)*f(x)) for q in a] for x in X]);C=np.array([[CRC*(.92+.10*r.random()) for _ in a] for _ in X]);g.sheet(M,'cloth',C,flip=False,two=True)
+    a=np.linspace(-.12,math.pi+.12,11);X=(-1.62,-1.3,-.65,0,.65,1.3,1.62);f=lambda x:1.045 if abs(x)<1.5 else 1.09
+    M=np.array([[(x,y+.52+1.12*math.sin(q)*(1 if q>0 and q<math.pi else .9)*(f(x)-(.045 if x in (-.65,.65) else 0)),.76*math.cos(q)*f(x)) for q in a] for x in X]);C=np.array([[CRC*(.92+.10*r.random()) for _ in a] for _ in X]);g.sheet(M,'cloth',C,flip=False,two=True);g.T[-2]=g.T[-2]*.46
     for x in (-1.3,0,1.3): g.tube([(x,y+.50+1.09*math.sin(q),.745*math.cos(q)) for q in np.linspace(0,math.pi,9)],.022,'wood',BEA,4)
     g.join(sack(seed),mv(-.8,y+.03,-.2));g.join(sack(seed+1),mv(-.2,y+.03,.25,ry=1));g.join(crate(.5,.45,seed),mv(.7,y+.03,0,ry=.2));return g
 def flagp(h=7.,cell='ban0',seed=0,w=1.15,H=2.6):

@@ -165,7 +165,7 @@ def oriel(w=2.0,h=2.2,d=.8,col=BROWN,seed=0):
     e=.14;P=[(-w/2-e,h-.1,d+e),(w/2+e,h-.1,d+e),(w/2+e*.3,h+.28,-.01),(-w/2-e*.3,h+.28,-.01)];g.quad(*P,'wood',c*1.02,uv=[(0,0),(w,0),(w,1),(0,1)]);g.quad(P[1],P[0],(-w/2-e,h-.1,0),(w/2+e,h-.1,0),'wood',c*.6)
     for s in (-1,1): A=[(s*(w/2+e),h-.1,d+e),(s*(w/2+e),h-.1,-.01),(s*(w/2+e*.3),h+.28,-.01)];n=np.array([s,.35,0]);g.add(A,np.tile(n/np.linalg.norm(n),(3,1)),[(0,0),(.9,0),(.9,.4)],[(0,1,2)],'wood',c*.9)
     return g
-def awning(w=3.,d=1.5,drop=.55,c1='b5452f',c2='efe3c6',seed=0,stripe=.25,fr=.22):
+def awning(w=3.,d=1.5,drop=.55,c1='b5452f',c2='efe3c6',seed=0,stripe=.25,fr=.22,post=None):
     """cloth over a frame with hanging edge; origin at the upper edge on the wall"""
     g=G();n=max(4,round(w/stripe));n+=n%2==0;c=[hx(c1),hx(c2)];x=np.linspace(-w/2,w/2,n+1);m=5;t=np.linspace(0,1,m)
     for i in range(n):
@@ -175,7 +175,7 @@ def awning(w=3.,d=1.5,drop=.55,c1='b5452f',c2='efe3c6',seed=0,stripe=.25,fr=.22)
         y=-drop;xm=(x[i]+x[i+1])/2;b=fr*(.85+.15*(i%2))
         for q in (1,-1):
             A=[(x[i],y,d+.005*q),(x[i+1],y,d+.005*q),(x[i+1],y-b*.6,d+.005*q),(xm,y-b,d+.005*q),(x[i],y-b*.6,d+.005*q)];g.add(A,np.tile((0,0,float(q)),(5,1)),[(p[0],p[1]) for p in A],[(0,2,1),(0,3,2),(0,4,3)],'cloth',c[i%2]*.95)
-    for s in (-1,1): X=s*(w/2-.02);g.tube([(X,-.02,0),(X,-drop-.02,d)],.018,'metal',IRON,5);g.tube([(X,-drop-.35,0),(X,-drop*.62-.04,d*.62)],.014,'metal',IRON,4)
+    for s in (-1,1): X=s*(w/2+.022);g.tube([(X,-.02,0),(X,-drop-.02,d)],.018,'metal',IRON,5);g.tube([(X,-drop-.35,0) if post is None else (s*post[0],post[1],post[2]),(X,-drop*.62-.04,d*.62)],.014,'metal',IRON,4)
     g.tube([(-w/2,-drop,d),(w/2,-drop,d)],.018,'metal',IRON,5);return g
 def lantern(seed=0,h=.55):
     """wall lantern on a bracket; light glass"""

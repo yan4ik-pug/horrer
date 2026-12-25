@@ -56,9 +56,10 @@ def bedO(seed=0):
     g=G();r=rnd(seed);c=WDD*1.05;w,l=.52,1.02;t=hx(('8a3a2c','2f5f7a','6a5a3a')[seed%3])
     for x in (-w,w-.07):
         for z in (-l,l-.07): g.box(x,x+.07,0,.46 if z<0 else .34,z,z+.07,'wood',c,.008,skip='b')
-    g.box(-w,w,.20,.30,-l,l,'wood',c,.01);g.box(-w+.07,w-.07,.30,.66,-l,-l+.05,'carv',c*1.7);X=np.linspace(-w+.02,w-.02,5);Z=np.linspace(-l+.06,l-.04,6);P=np.array([[(x,.30+(.15+.02*math.sin(i*2.1+j*1.7))*(1 if 0<i<4 and 0<j<5 else .25),z) for i,x in enumerate(X)] for j,z in enumerate(Z)]);g.sheet(P,'cloth',hx('d8ccb4'),flip=True)
-    P=np.array([[(x*1.06,.31+(.17+.02*math.sin(i*2.3+j*1.1))*(1 if 0<i<4 else 0)-(0 if 0<i<4 else .07),z) for i,x in enumerate(X)] for j,z in enumerate(np.linspace(-.25,l-.02,5))]);g.sheet(P,'cloth',t,flip=True)
-    for z in (-.05,.35,.75): P=np.array([[(x*1.065,.318+(.17+.02*math.sin(i*2.3+z*4))*(1 if 0<i<4 else 0)-(0 if 0<i<4 else .07),z+q) for i,x in enumerate(X)] for q in (0,.07)]);g.sheet(P,'cloth',hx('d8b060'),flip=True)
+    g.box(-w,w,.20,.30,-l,l,'wood',c,.01);g.box(-w+.07,w-.07,.30,.66,-l,-l+.05,'carv',c*1.7);X=(-w+.02,-w+.05,0,w-.05,w-.02);Z=np.linspace(-l+.06,l-.04,6);P=np.array([[(x,.302 if i in (0,4) else .30+(.14+.02*math.sin(i*2.1+j*1.7))*(1 if 0<j<5 else .25),z) for i,x in enumerate(X)] for j,z in enumerate(Z)]);g.sheet(P,'cloth',hx('d8ccb4'),flip=True)
+    XB=(-w-.028,-w+.015,0,w-.015,w+.028);ZB=(-.25,.15,.57,l-.035,l+.025);HB=np.array([[(.24 if i in (0,4) else .26) if j==4 else .245 if i in (0,4) else .492+.012*math.sin(i*2.3+j*1.1)-(.012 if j==0 else 0) for i in range(5)] for j in range(5)]);hb=lambda i,z:float(np.interp(z,ZB,HB[:,i]))
+    P=np.array([[(x,HB[j,i],z) for i,x in enumerate(XB)] for j,z in enumerate(ZB)]);g.sheet(P,'cloth',t,flip=True)
+    for z in (-.05,.35,.75): P=np.array([[(x*(1.008 if i in (0,4) else 1.012),hb(i,z+q)+(.002 if i in (0,4) else .008),z+q) for i,x in enumerate(XB)] for q in (0,.07)]);g.sheet(P,'cloth',hx('d8b060'),flip=True)
     g.join(cush(seed+5,.80,.18,.36),mv(0,.43,-l+.26));return g
 def loom(seed=0):
     """weaver's frame with a carpet half done, front at +z"""

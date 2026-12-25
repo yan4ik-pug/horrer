@@ -49,7 +49,7 @@ def rrect(U,V,W,H,r):
 def cav(h,s,k): return np.clip(1-k*np.maximum(blur(h,s)-h,0),0,1.2)
 def edge(h,s,k): return np.maximum(h-blur(h,s),0)*k
 def cracks(seed,cells=(5,5),w=1.2,keep=.35,wob=26):
-    e,i,o,m=vor(cells,seed,.95);dx,dy=nz(seed+1,2,60,1.4)*wob,nz(seed+2,2,60,1.4)*wob;e=warp(e,dx,dy);k=ss(.0,.8,nz(seed+3,1.5,6,1.2)+keep*2-1);return ss(w*1.6,w*.3,e)*k
+    e,i,o,m=vor(cells,seed,.95);dx,dy=[nz(seed+j,1.5,9,1.8)*wob*.75+nz(seed+j+40,24,160,1.1)*1.5 for j in (1,2)];e=warp(e,dx,dy);k=ss(.0,.8,nz(seed+3,1.5,6,1.2)+keep*2-1);return ss(w*1.6,w*.3,e)*k
 def out(name,rgb,h,q=90,n=None):
     """colour (sRGB 0..1) and height go to one picture side by side: left colour, right height"""
     from PIL import Image

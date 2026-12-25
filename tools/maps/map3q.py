@@ -25,9 +25,40 @@ def pitring(r=.8,h=.16,w=.18):
     g.quad((-r+w,.05,r-w),(r-w,.05,r-w),(r-w,.05,-r+w),(-r+w,.05,-r+w),'grass',W*.92);return g
 def arck(h0=1.56,h1=4.,a=.215): g=G();g.box(-a,a,h0,h1,-a,a,'plaster',WHP,skip='tb');g.box(-a-.02,a+.02,h1-.05,h1+.03,-a-.02,a+.02,'plain',MAR,skip='tb');return g
 def bark(a=.314): g=G();y=bigys();g.box(-a,a,y,9.2,-a,a,'plaster',WHP,skip='tb');return g
+def flames(R=.2,h=.6,seed=0,n=6):
+    """tongues of fire, the inner ones higher; the page moves them (k=-2, M = share of the height)"""
+    g=G();r=np.random.default_rng(seed+3);C=[(0,'ffd070'),(.22,'ffb048'),(.5,'ff7a1e'),(.8,'e8480e'),(1.,'c0300a')]
+    for i in range(n+3):
+        q=i>=n;a=6.283*i/n+r.random()*.5;d=R*(.66 if not q else .20);H=h*(.42+.24*r.random() if not q else .80+.20*r.random());w=R*(.30 if not q else .40);L=G();s=np.array([0,.10,.24,.42,.62,.82,1.]);f=np.array([.50,.86,1.,.80,.50,.22,0])
+        L.lathe([(w*b,H*y,sum((hx(C[k][1])*max(0,1-abs(y-C[k][0])/.3) for k in range(5)))/sum(max(0,1-abs(y-C[k][0])/.3) for k in range(5))) for y,b in zip(s,f)],'plain',W,7,k=-2.);L.fin();y=L.V[:,1]/H;b=-.8*d if not q else .3*R*(r.random()-.5);t=i*2.4;o=.09*np.sin(y*4.2+i)*h*y
+        L.V[:,0]+=math.cos(a)*(d+b*y**1.4)+math.cos(t)*o;L.V[:,2]+=math.sin(a)*(d+b*y**1.4)+math.sin(t)*o;L.M=y*H/h;g.join(L)
+    return g
+def alive(g):
+    """tells the page how high a corner stands in the flame"""
+    g.fin();g.Sn=np.where(g.K<-1.5,np.clip(g.M,0,1),0.);return g
+def postO(h=4.04,seed=0):
+    """carved wooden post of a room: stone foot, eight sides, stepped arms along z that carry the girder"""
+    g=G();c=WDD*1.12;g.box(-.19,.19,0,.10,-.19,.19,'ashlar',MAR,.012,skip='b');g.box(-.15,.15,.10,.20,-.15,.15,'ashlar',MAR,.02,skip='b');y1=h-.62
+    g.box(-.125,.125,.20,.95,-.125,.125,'carv',WDD*1.5,.02,skip='tb');g.lathe([(.125,.95),(.15,1.0),(.115,1.05),(.105,y1-.28),(.14,y1-.22),(.115,y1-.14),(.15,y1)],'wood',c,8);g.box(-.15,.15,y1,y1+.12,-.15,.15,'wood',c*1.05,.01)
+    for k,(l,a,b) in enumerate(((.34,.12,.24),(.58,.24,.36))): g.box(-.11,.11,y1+a,y1+b,-l,l,'wood',c*(1.+.04*k),.03)
+    return g
+def girdO(L=9.,h=.26):
+    """girder under the beams of a ceiling, along z, y=0 at its top"""
+    g=G();n=max(1,round(L/3.2))
+    for i in range(n): z0,z1=-L/2+L*i/n,-L/2+L*(i+1)/n;g.box(-.12,.12,-h,0,z0,z1,'wood',WDD*(1.05+.08*(i%2)),.012,skip='t' if 0<i<n-1 else 't',grain='z')
+    return g
+def scrO(seed=0,h=1.95):
+    """folding screen of four carved boards"""
+    g=G();r=rnd(seed);c=hx(('7a4c2c','6a3a24','85603a')[seed%3]);w=.66;x,z=-1.18,0.;P=[]
+    for i in range(4):
+        a=(.52 if i%2 else -.52);L=G();L.box(0,w,.10,h-.06,-.016,.016,'carv',c*1.7,skip='tblr');
+        for x0 in (0,w-.05): L.box(x0,x0+.05,0,h,-.026,.026,'wood',c*.9,.006,skip='b')
+        for y in (.06,h*.42,h-.10): L.box(.05,w-.05,y,y+.06,-.024,.024,'wood',c*.95)
+        L.lathe([(.03,h),(.035,h+.03),(.012,h+.06),(0,h+.075)],'wood',c,6,c=(.025,0));g.join(L,mv(x,0,z,ry=-a));P.append((x,z,a));x+=w*math.cos(a);z+=w*math.sin(a)
+    g.pan=P;return g
 def standT(seed=0):
     """low stand of a palace gate: iron basket with fire on a stone foot"""
-    g=G();g.box(-.26,.26,0,.30,-.26,.26,'ashlar',MAR,.03,skip='b');g.lathe([(.10,.30),(.12,.36),(.05,.44),(.05,.92),(.12,.98)],'metal',hx('3a3430'),8,k=.3);g.lathe([(.10,.98),(.28,1.18),(.32,1.32),(.29,1.32),(.24,1.20),(0,1.10)],'metal',hx('6a4a2c'),10,k=.4);g.lathe([(.23,1.24),(.16,1.42),(.05,1.60),(0,1.66)],'plain',hx('ff9a42'),7,k=-1.);return g
+    g=G();g.box(-.26,.26,0,.30,-.26,.26,'ashlar',MAR,.03,skip='b');g.lathe([(.10,.30),(.12,.36),(.05,.44),(.05,.92),(.12,.98)],'metal',hx('3a3430'),8,k=.3);g.lathe([(.10,.98),(.28,1.18),(.32,1.32),(.29,1.32),(.24,1.20),(0,1.10)],'metal',hx('6a4a2c'),10,k=.4);g.join(flames(.21,.62,seed),mv(0,1.20,0));return alive(g)
 def rowbt(seed=0,L=4.3):
     """small rowing boat with seats and oars, bow at -z, y=0 at the water"""
     g=G();n=9;s=np.linspace(0,1,n);b=(np.sin(np.pi*np.clip(s*.86+.14,0,1))**.60)*.78;b[0]=.03;zz=-L/2+L*s;y1=.40+.34*np.abs(s-.55)**2*2.6;c=hx(('2f6a8a','3f7a5a','b8432e')[seed%3]);k=5;q=np.linspace(0,1,k);P=np.zeros((n,k*2-1,3))
@@ -42,7 +73,7 @@ def rowbt(seed=0,L=4.3):
     return g
 def counterB(seed=0):
     """counter that may be seen from behind: boards on the inside, two shelves with jars"""
-    from dorg import counter
+    from place import counter
     g=G();g.join(counter(seed%2),mv());r=rnd(seed);n=9
     for i in range(n): x=-1.53+3.06*i/n;g.plank(x,x+3.06/n-.004,.02,1.0,.27,.295,r,WD*(.46+.10*r.random()),'wood',0,skip='f')
     for y in (.10,.52): g.plank(-1.53,1.53,y,y+.035,-.26,.27,r,WD*.62,'wood',0)
@@ -51,7 +82,8 @@ def counterB(seed=0):
     return g
 KIND['counter']=(lambda q,s:counterB(s),KIND['counter'][1],1)
 add('rowb',lambda q,s:rowbt(s%3),[(0,0,.66,2.05,-.3,.42)],1)
-add('fire',lambda q,s:standT(),[(0,0,.28,.28,0,1.3)],0)
+add('scrO',lambda q,s:scrO(s%3),[(x,-.16,.29,.17,0,1.95) for x in (-.89,-.32,.25,.83)],1);add('postO',lambda q,s:postO(4.04),b_(0,0,.15,.15,0,4.04),1);add('postL',lambda q,s:postO(3.84),b_(0,0,.15,.15,0,3.84),1)
+add('fire',lambda q,s:standT(s),[(0,0,.28,.28,0,1.3)],0)
 add('fountS',lambda q,s:bowl(),[(0,0,.42,.42,0,.8),(0,0,.80,.80,.78,1.05)],0)
 place.LK.update(lampL=(lambda:longlamp(1,3.0,1.7),0,-3.6,(1.,.78,.48)),lampM=(lambda:longlamp(0,1.6,1.25),0,-2.,(1.,.76,.46)),chandB=(lambda:chand(1.65,1,3.0,12),0,-2.9,(1.,.80,.54)))
 # ---------------------------------------------------------------- helpers
@@ -107,9 +139,10 @@ def props(M):
     rl(M,'b',-37.46,-24.4,-37.46,5.,4.4);rl(M,'b',-55.,-24.54,-37.6,-24.54,4.4)
     for q in (('stbench',-46.,-6.9,0),): 0
     fr(M,BATHL,[(-50.,-20.)],seed=21,dens=.82,lampd=1e3)
-    pm(M,[('urn',-49.9,-17.6,0,0),('urn',-42.1,-17.6,0,1),('urn',-49.9,-4.4,0,2),('urn',-42.1,-4.4,0,3),('stbench',-46.,-17.9,0),('stbench',-52.6,-9.,90),('amph',-43.4,-8.0,20,2),('lpost2',-41.,3.2,0),('banan',-55.9,3.9,0,0),('banan',-38.3,-23.7,0,1)],y=0.)
+    pm(M,[('urn',-49.9,-17.6,0,0),('urn',-42.1,-17.6,0,1),('urn',-49.9,-4.4,0,2),('urn',-42.1,-4.4,0,3),('stbench',-46.,-17.9,0),('stbench',-52.6,-9.,90),('amph',-43.4,-8.0,20,2),('lampfl',-41.,4.2,0),('banan',-55.9,3.9,0,0),('banan',-38.3,-23.7,0,1)],y=0.)
     P('cush',-44.6,-9.2,20,y=.45,seed=1);P('cush',-47.4,-12.6,70,y=.45,seed=3);P('jugs',-48.2,-9.,40,y=.45,seed=1);P('basO',-43.9,-13.2,0,y=.45,seed=0)
     pm(M,[('divanC',0,0)] if 0 else [('chest',-36.,-24.,0,1),('divan',-35.5,-16.,-90,1),('urnS',-35.4,-8.,0,3),('divan',-35.5,-4.,-90,2),('divan',-50.,-26.5,0,0),('jarp',-41.4,-26.6,0,2),('jarp',-42.1,-26.65,0,5)],y=4.4)
+    pm(M,[('bedp',-42.6,-36.4,0,1),('divan',-42.6,-35.0,0,2),('divan',-42.6,-37.8,180,0),('teat',-40.3,-36.4,30),('carpB',-47.6,-36.4,90,0),('carpB',-37.6,-36.6,90,1),('stbench',-49.2,-39.,90)],y=0.)
     fr(M,BATHL+[('divanC',.78,.46),('chest+',.62,.36),('shelf',.82,.24)],[(-42.,-36.)],seed=3,lamp='lampO2',lampd=5.6,lp=2.8)
     # ======== throne hall
     top=4.2
@@ -291,6 +324,18 @@ def props(M):
     fr(M,BIB,[(33.,9.),(35.,-5.)],seed=47,dens=.85,**kw);fr(M,BIB,[(33.,9.,4.4)],seed=48,dens=.8,**kw);fr(M,WEAVE,[(-25.,8.,4.4)],seed=49,dens=.7,**kw)
     fr(M,SLEEP,[(-25.,-3.,4.4),(-25.,20.,4.4),(30.,-2.,4.4),(22.,15.,4.4),(24.,36.,4.4),(-11.,27.,4.4),(0.,27.,4.4),(11.,27.,4.4),(-13.,37.,4.4),(13.,37.,4.4)],seed=50,dens=.66,**kw)
     M.lamp(40.,8.6,18.,kind='lampO2',p=2.6);M.lamp(40.,8.6,24.,kind='lampO2',p=2.6);P('divan',40.6,22.4,-90,y=4.4,seed=1);P('jarp',40.6,25.8,0,y=4.4,seed=2)
+    # posts and girders under the beams, folding screens
+    def rows(y,z0,z1,X,Zp,low=0,k=None):
+        h=3.84 if low else 4.04;h=k or h
+        for x in X:
+            put(('girdO',round(z1-z0,2)),lambda:girdO(z1-z0),mv(x,y+h,(z0+z1)/2));M.col.append(dict(x=x,z=(z0+z1)/2,hx=.12,hz=(z1-z0)/2,a=0.,y0=y+h-.26,y1=y+h,m=1,f=2))
+            for z in Zp:
+                if k: put(('postO',k),lambda:postO(k),mv(x,y,z));M.col.append(dict(x=x,z=z,hx=.15,hz=.15,a=0.,y0=y,y1=y+k,m=1,f=3))
+                else: P('postL' if low else 'postO',x,z,0,y=y)
+    rows(0.,13.4,27.6,(-25.5,),(15.7,20.5,25.4),1);rows(0.,4.2,13.,(-22.6,),(7.2,10.6),1);rows(0.,28.,44.,(24.3,),(32.,40.),1);rows(0.,-9.4,-2.6,(-28.4,-22.8),(-6.,),1);rows(0.,4.2,14.2,(33.3,),(7.2,11.4),1)
+    rows(4.4,13.4,27.6,(-28.2,-23.2),(17.2,22.6));rows(4.4,3.6,13.,(-28.6,-22.6),(6.4,10.2));rows(4.4,-9.4,3.2,(-28.4,-22.6),(-6.,-.4));rows(4.4,-8.,3.2,(24.4,30.,35.6),(-4.8,.2));rows(4.4,4.2,14.2,(30.4,36.4),(7.2,11.4));rows(4.4,28.,44.,(24.3,),(32.,39.4))
+    rows(0.,-39.,-27.,(20.6,25.8),(-35.8,-30.2),k=4.24);rows(0.,-42.,-31.,(-45.4,-40.4),(-39.6,-33.2),k=4.64)
+    pm(M,[('scrO',-29.6,16.6,90,0),('scrO',-21.8,22.6,78,1),('scrO',27.2,-30.4,8,2),('scrO',21.6,36.4,90,0),('scrO',-47.6,-33.4,4,1)],y=0.);pm(M,[('scrO',-29.6,20.2,84,2),('scrO',-21.6,16.2,96,1),('scrO',-20.8,-3.6,90,0),('scrO',27.2,-2.4,92,1),('scrO',38.4,-4.2,20,0),('scrO',27.6,7.4,90,2),('scrO',21.4,34.,86,1),('scrO',-30.2,8.,90,0)],y=4.4)
     # carpets on the floors, things in the middle as cover
     for x,z,a,y,k in ((13.4,29.4,90,0,'carpA'),(3.,42.1,90,0,'carpB'),(-25.6,-6.,90,0,'carpA'),(24.4,-5.4,90,0,'carpB'),(22.1,14.,0,0,'carpA'),(22.1,22.,0,0,'carpB'),(23.,-33.,90,0,'carpA'),(35.6,-5.2,90,0,'carpB'),(-25.4,-3.2,90,4.4,'carpB'),(-25.4,20.4,0,4.4,'carpA'),(30.,-2.4,90,4.4,'carpA'),(22.1,12.,0,4.4,'carpB'),(33.4,11.4,90,4.4,'carpA'),(24.2,36.,0,4.4,'carpB'),(-11.6,27.3,90,4.4,'carpB'),(11.6,27.3,90,4.4,'carpA'),(0.,27.3,90,4.4,'carpA'),(-13.4,38.,0,4.4,'carpA'),(13.4,36.,0,4.4,'carpB')): P(k,x,z,a,y=y)
     pm(M,[('crate2',-13.4,29.2,4,1),('crate',-13.2,39.6,-6,0),('crate2',13.4,39.6,5,2),('crate2',24.4,36.4,4,1),('crate',24.4,34.9,-7,2),('table',-28.4,-37.,0,0),('crate2',-28.4,-20.,3,1),('crate',-28.3,-25.6,4,0),('sack',-28.2,-15.2,20,1),('table',-25.4,18.,90,1),('table',-25.4,23.,90,0),('counter',-25.4,8.4,90,0),('teat',23.,-33.,0),('cush',21.8,-33.4,0,1),('cush',24.1,-32.6,50,2),('hay',-28.6,35.4,3),('hay',-28.6,35.4,-4,0,.45),('hay',-28.6,36.5,8)],y=None)

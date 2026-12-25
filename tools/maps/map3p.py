@@ -22,9 +22,9 @@ def campf(seed=0):
     g=G();r=rnd(seed)
     for i in range(9): a=i*.698;s=trimesh.creation.icosphere(subdivisions=1,radius=.15);v=s.vertices*[1.1,.8,.9]*(1+.25*(r.random(3)-.5));g.add(v+[.62*math.cos(a),.05,.62*math.sin(a)],s.vertices,s.vertices[:,:2],s.faces,'rock',hx('b8a68c')*(.8+.3*r.random()))
     for i in range(5): a=i*1.257+.3;g.tube([(.45*math.cos(a),.05,.45*math.sin(a)),(-.06*math.cos(a),.24,-.06*math.sin(a))],.045,'wood',hx('4a3a30'),6)
-    g.lathe([(.36,.02),(.22,.10),(0,.13)][::1],'plain',hx('ff8a3a'),9,k=-1.)
+    g.lathe([(.36,.02),(.22,.10),(0,.13)][::1],'plain',hx('ff6a1a'),9,k=-1.);from map3q import flames,alive;g.join(flames(.24,.50,seed+5),mv(0,.10,0))
     for i in range(3): a=i*2.094+.5;g.tube([(.80*math.cos(a),0,.80*math.sin(a)),(0,1.45,0)],.02,'wood',WDD,5)
-    g.tube([(0,1.45,0),(0,.86,0)],.007,'metal',IRON,3);g.lathe([(0,.52),(.12,.54),(.16,.64),(.13,.76),(.06,.82),(.05,.86),(0,.87)],'metal',hx('4a4038'),10);return g
+    g.tube([(0,1.45,0),(0,.86,0)],.007,'metal',IRON,3);g.lathe([(0,.52),(.12,.54),(.16,.64),(.13,.76),(.06,.82),(.05,.86),(0,.87)],'metal',hx('4a4038'),10);return alive(g)
 def ropeP(L=2.6,seed=0):
     """posts with a hanging rope on the edge of the quay; along x"""
     g=G();x=L/2
@@ -130,7 +130,8 @@ def land(M):
     keep=lambda x,z:(~((x>SITE[0]+1.5)&(x<SITE[2]-1.5)&(z>SITE[1]+1.5)&(z<SITE[3]-1.5)))&(lake(x,z)*88<5.)&~((_pd(x,z)<4.5)&(x>-64)&(z<70)&(z>-72))
     T,n=sandf(grid_(-190,232,-68,60,6.4),grid_(-196,190,-84,70,6.4),keep)
     for i,g in enumerate(T): M.put(('uniq','field',i),lambda g=g:g,mv())
-    pk=mesas(3).fin();c=pk.V[pk.F].mean(1);an=np.arctan2(c[:,0],c[:,2])
+    pk=mesas(3).fin();m_=np.abs(pk.V[:,[0,2]]).max(1);pk.V[:,[0,2]]*=np.minimum(1,248./m_)[:,None] # places are kept in 1/128 m, up to 256 m
+    c=pk.V[pk.F].mean(1);an=np.arctan2(c[:,0],c[:,2])
     for i in range(8):
         k=(an>=-np.pi+i*np.pi/4)&(an<-np.pi+(i+1)*np.pi/4)
         if k.any(): f=pk.F[k];u,j=np.unique(f,return_inverse=True);o=G();o.add(pk.V[u],pk.N[u],pk.U[u],j.reshape(-1,3),'rock',pk.T[u]);o.fin();o.Sn=pk.Sn[u];M.put(('uniq','peaks',i),lambda o=o:o,mv())
@@ -165,5 +166,5 @@ class _L(dict):
         if not dict.__len__(s): dict.update(s,_sea())
         return dict.__getitem__(s,k)
 SEA=_L()
-SOFT={'big','tentB','acap','arck','LlampO','LlampO2','LlampO3','LlampM','LlampL','Lchand','LchandB','boug','lily','reed','carpA','carpB','carpS','cush','monst','bougt','curb','rlr','rlw','rlb','srO','arcm','arce','garl','fest','barch','sdome','squin','palmO','palmT','palmL','hedge2','hedge3','hedgeL','banan','citrus','citrbig','cypr','cyprS','kiosk','parasol','perg'}
+SOFT={'girdO','big','tentB','acap','arck','LlampO','LlampO2','LlampO3','LlampM','LlampL','Lchand','LchandB','boug','lily','reed','carpA','carpB','carpS','cush','monst','bougt','curb','rlr','rlw','rlb','srO','arcm','arce','garl','fest','barch','sdome','squin','palmO','palmT','palmL','hedge2','hedge3','hedgeL','banan','citrus','citrbig','cypr','cyprS','kiosk','parasol','perg'}
 from map3q import props

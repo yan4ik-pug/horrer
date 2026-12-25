@@ -34,12 +34,12 @@ const MLF=[
  [3,'Останній рівень гонки озброєнь: ніж.']];
 let MLB=[];
 // the picture of the chosen map is fetched beforehand
-const mlPic=()=>{(new Image()).src='maps/w'+mapI+'.jpg?v=1'};BOOT.after.push(()=>setTimeout(mlPic,1200));$('mapSel').addEventListener('click',()=>setTimeout(mlPic,60));
+const mlPic=()=>{(new Image()).src='maps/w'+mapI+'.jpg?v=2'};BOOT.after.push(()=>setTimeout(mlPic,1200));$('mapSel').addEventListener('click',()=>setTimeout(mlPic,60));
 const mlNeed=()=>[...new Set([...AGM[mapI].flat(),SK[eqA[0]].ag,SK[eqA[1]].ag])];
 function mlFact(){const e=$('mlF');if(!e)return;if(!MLB.length){const nw=v2on(mapI)?1:0;MLB=MLF.filter(f=>!f[0]||f[0]==1&&nw||f[0]==2&&gm==0||f[0]==3&&gm==4).map(f=>[Math.random()-(f[0]>1?1:0),f[1]]).sort((a,b)=>a[0]-b[0]).map(f=>f[1])}
  e.classList.remove('in');void e.offsetWidth;e.lastChild.textContent=MLB.shift();e.classList.add('in')}
 function mlOpen(){if(ML.on)return;let e=$('ml');if(!e){e=document.createElement('div');e.id='ml';e.innerHTML='<div class="mi"></div><button id="mlX">Назад</button><div class="mw"><small id="mlG"></small><b id="mlN"></b><p id="mlF"><i>Факт</i><span></span></p><div class="mb"><p><span id="mlT"></span><b id="mlP"></b></p><span class="bar"><i id="mlB"></i></span></div></div>';document.body.append(e);$('mlX').onclick=mlBack}
- const i=e.querySelector('.mi');i.style.backgroundImage='url(maps/w'+mapI+'.jpg?v=1),url(data:image/jpeg;base64,'+MBG[mapI]+')';
+ const i=e.querySelector('.mi');i.style.backgroundImage='url(maps/w'+mapI+'.jpg?v=2),url(data:image/jpeg;base64,'+MBG[mapI]+')';
  $('mlG').textContent=GMN[gm]+(gm==5&&CUP&&cupOpp()!=null?': '+CTM[CUP.t][0]+' проти '+CTM[cupOpp()][0]:'');$('mlN').textContent=MAPS[mapI].n;$('mlX').style.display='';
  MLB=[];mlFact();clearInterval(ML.fi);ML.fi=setInterval(mlFact,4600);
  Object.assign(ML,{on:1,p:0,pt:-1,t0:performance.now(),q:null,n:0});mlNeed().forEach(n=>agGet(n));for(const i of [myRf(0),myRf(1),pst(0),pst(1)])glSkinMat(MKEY[W[i].m||W[i].t],skinFor(i));e.className='on';mlSay('Завантажую карту');mlTick()}

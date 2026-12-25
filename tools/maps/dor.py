@@ -6,14 +6,16 @@ from dorr import lfR,frR,ris
 import arch,fac
 from arch import Map,onw,lib2,lib_
 from fac import hole,solid_at,H_
+FRD=1.95 # free place in front of a door
 KEYS=('door','doorS','doorR','roll','rollC')
 # look of the closets of a map: (floor, tint, wall, lower tint, upper tint, height of the lower part), kinds of things inside
 CLO=dict(ind=dict(st=('conc','a4a49c','plaster','8a9a94','d8d8ce',1.25),fill=('shelfm','board','valves','shelfm')),mil=dict(st=('conc','a0a49e','plaster','7f8f78','d6d8cc',1.25),fill=('shelfm','board','valves','shelfm')),old=dict(st=('pave','cdbfa4','plaster','b99a72','e2cfa8',.95),fill=('shelfw','jars','sacks','crates')),oas=dict(st=('terra','d8b090','plaster','c8a88a','ece0cc',.95),fill=('shelfw','jars','sacks','crates')))
 def begin(M,name,DOORS=None):
     """called before the walls are dressed: from now on decorative doors become real ones"""
-    f=name+'_rc.npz';M.dor=dict(L=[],cl=[],box=[],rc=dict(np.load(f)) if os.path.exists(f) else None,cand=[],name=name,log=[],fr=[],mv=[])
+    f=name+'_rc.npz';M.dor=dict(L=[],cl=[],box=[],rc=dict(np.load(f)) if os.path.exists(f) else None,cand=[],name=name,log=[],fr=[],fr2=[],mv=[])
     for i in DOORS or {}:
-        b=M.arches[i]['b'];y=M.arches[i]['y'];w,d=b[2]-b[0],b[3]-b[1];az=not solid_at(M,((b[0]+b[2])/2,y+.6,b[1]-.03)) and not solid_at(M,((b[0]+b[2])/2,y+.6,b[3]+.03));e=1.05;M.dor['fr'].append((b[0]+.05,b[2]-.05,b[1]-e,b[3]+e,y) if az else (b[0]-e,b[2]+e,b[1]+.05,b[3]-.05,y))
+        b=M.arches[i]['b'];y=M.arches[i]['y'];w,d=b[2]-b[0],b[3]-b[1];az=not solid_at(M,((b[0]+b[2])/2,y+.6,b[1]-.03)) and not solid_at(M,((b[0]+b[2])/2,y+.6,b[3]+.03));
+        for e,k in ((1.05,'fr'),(FRD,'fr2')): M.dor[k].append((b[0]+.05,b[2]-.05,b[1]-e,b[3]+e,y) if az else (b[0]-e,b[2]+e,b[1]+.05,b[3]-.05,y))
     return M
 def reach(M,x,z,y,R=4.4):
     """does anybody come there (by the ways of the last run)"""
@@ -64,7 +66,8 @@ def take(M,p,u,v,key,w,h,d,k):
         if D<lw+.42: break
         if solidbox(M,O,X,N,w,m,D,d,max(hd+.12,2.4)): done=(m,D);break
     lm=(p,u,v)
-    def front(k0,k1): b=wbox(O,X,N,-W/2,W/2,0,1,k0,k1);R['fr'].append((b[0],b[1],b[4],b[5],float(O[1])))
+    def front(k0,k1):
+        for q in (0,1): e=(FRD-1.05)*q;b=wbox(O,X,N,-W/2,W/2,0,1,k0-(e if k1<0 else 0),k1+(e if k1>0 else 0));R['fr2' if q else 'fr'].append((b[0],b[1],b[4],b[5],float(O[1])))
     front(-d,1.05)
     def frame():
         if S: M.put(('dfS',w,h,d,key[3]),lambda a,b_:frS(w,h,d,a,b_,key[3]),onw(p,u,v),lm=lm,pt=pt)
@@ -217,12 +220,16 @@ def shift(M,C,at):
     if not C: return None
     for b,y1,d in R['mv']: # it stands on something that was moved
         if abs(at[2]-y1)<.2 and _inb(np.array([[at[0],at[1]]]),b)[0]: R['mv']+=[(dict(c),c['y1'],d) for c in C];return d
-    y=min(c['y0'] for c in C);F=[f for f in R['fr'] if abs(f[4]-y)<1.2]
+    y=min(c['y0'] for c in C);F_=[[f for f in (R['fr']+R['fr2']*z) if abs(f[4]-y)<1.2] for z in (1,0)];F=F_[0]
     def blocks(P): return any(((P[:,0]>f[0])&(P[:,0]<f[1])&(P[:,1]>f[2])&(P[:,1]<f[3])).any() for f in F)
     P=np.concatenate([_pts(c) for c in C if c['y1']>c['y0']+.25] or [np.zeros((0,2))])
     if not len(P) or not blocks(P): return None
     ids={id(c) for c in C};O=[c for c in M.col if id(c) not in ids and abs(c['x']-at[0])<6 and abs(c['z']-at[1])<6 and c['y0']<y+1.6 and c['y1']>y+.2]
-    for r in np.arange(.1,2.9,.1):
+    for r in np.concatenate([np.arange(.1,2.4,.1),np.arange(.1,2.9,.1)+100]):
+        F=F_[0]
+        if r>50:
+            F=F_[1];r-=100
+            if r<.15 and not blocks(P): return None
         for k in range(16):
             d=np.array([math.cos(k*math.pi/8),math.sin(k*math.pi/8)])*r;Q=P+d
             if blocks(Q) or any(solid_at(M,(a,y+.4,b)) for a,b in Q) or not solid_at(M,(at[0]+d[0],y-.06,at[1]+d[1])): continue

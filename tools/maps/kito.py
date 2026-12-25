@@ -221,7 +221,7 @@ def cypress(h=6.5,seed=0,R=.62):
     g=G();r=rnd(seed);u=atl('cypr');g.lathe([(.10,0),(.09,h*.16)],'wood',hx('7a6248'),6);n=7;L=6;f=lambda v:R*(min(1,(v/.30))**.55 if v<.30 else (max(0,1-((v-.30)/.72)**1.7))**.62);g.lathe([(f(v)*.70,h*(.07+.93*v)) for v in np.linspace(.0,.96,8)]+[(0,h*.985)],'grass',W*.40,7)
     for j in range(L):
         v0=j/(L+.35);v1=min(1.,v0+1.55/(L+.35));y0,y1=h*(.055+.945*v0),h*(.055+.945*v1)+.06
-        for i in range(n): o=.5*(j%2);a,b=2*math.pi*(i+o)/n,2*math.pi*(i+1.10+o)/n;ra,rb=f(max(v0,.10))*1.02,f(v1)*.86+.02;P=[(math.cos(b)*ra,y0,math.sin(b)*ra),(math.cos(a)*ra,y0,math.sin(a)*ra),(math.cos(a)*rb,y1,math.sin(a)*rb),(math.cos(b)*rb,y1,math.sin(b)*rb)];t=W*(.92+.3*r.random());N=[(math.cos(q),.35,math.sin(q)) for q in (b,a,a,b)];g.add(P,np.array(N)/1.06,u,[(0,1,2),(0,2,3)],'atl',t,k=2.)
+        for i in range(n): o=.5*(j%2);a,b=2*math.pi*(i+o)/n,2*math.pi*(i+1.10+o)/n;ra,rb=f(max(v0,.10))*1.02,f(v1)*.86+.02;P=[(math.cos(b)*ra,y0,math.sin(b)*ra),(math.cos(a)*ra,y0,math.sin(a)*ra),(math.cos(a)*rb,y1,math.sin(a)*rb),(math.cos(b)*rb,y1,math.sin(b)*rb)];t=np.array([1.16,1.0,.80])*(.90+.28*r.random());N=[(math.cos(q),.35,math.sin(q)) for q in (b,a,a,b)];g.add(P,np.array(N)/1.06,u,[(0,1,2),(0,2,3)],'atl',t,k=2.)
     return g
 def hedge(L=2.,h=1.15,d=.62,seed=0):
     """cut hedge: thick body and a rough edge of leaves"""
@@ -230,18 +230,25 @@ def hedge(L=2.,h=1.15,d=.62,seed=0):
         # the picture of leaves is laid in squares
         P=[np.array(p,float) for p in P];nx,ny=max(1,round(w_/s)),max(1,round(h_/s));u=atl('hedge')
         for i in range(nx):
-            for j in range(ny): f=lambda x,y:P[0]+(P[1]-P[0])*x/nx+(P[3]-P[0])*y/ny;g.quad(f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1),'atl',W*(.92+.12*r.random())*(.80+.25*(j+1)/ny),uv=np.roll(u,2*int(r.integers(2)),0))
+            for j in range(ny): f=lambda x,y:P[0]+(P[1]-P[0])*x/nx+(P[3]-P[0])*y/ny;g.quad(f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1),'atl',np.array([.80,.74,.62])*(.92+.14*r.random())*(.76+.26*(j+1)/ny),uv=np.roll(u,2*int(r.integers(2)),0))
     face([(-L/2,0,d/2),(L/2,0,d/2),(L/2,h,d/2),(-L/2,h,d/2)],L,h);face([(L/2,0,-d/2),(-L/2,0,-d/2),(-L/2,h,-d/2),(L/2,h,-d/2)],L,h);face([(L/2,0,d/2),(L/2,0,-d/2),(L/2,h,-d/2),(L/2,h,d/2)],d,h);face([(-L/2,0,-d/2),(-L/2,0,d/2),(-L/2,h,d/2),(-L/2,h,-d/2)],d,h);face([(-L/2,h,d/2),(L/2,h,d/2),(L/2,h,-d/2),(-L/2,h,-d/2)],L,d);u=atl('ivy',.05,.55,.9,.4)
     for z,sg in ((d/2,1),(-d/2,-1)):
         n=max(1,round(L/.9))
-        for i in range(n): x0,x1=-L/2+L*i/n,-L/2+L*(i+1)/n;P=[(x0,h-.16,z+sg*.03),(x1,h-.16,z+sg*.03),(x1,h+.09,z-sg*.02),(x0,h+.09,z-sg*.02)];g.quad(*(P if sg>0 else P[::-1]),'atl',W*1.05,uv=atl('crown',.1+.1*(i%3),.60,.7,.25)[::1 if sg>0 else -1],n=(0,.5,sg*.86),k=2.)
+        for i in range(n): x0,x1=-L/2+L*i/n,-L/2+L*(i+1)/n;P=[(x0,h-.16,z+sg*.03),(x1,h-.16,z+sg*.03),(x1,h+.09,z-sg*.02),(x0,h+.09,z-sg*.02)];g.quad(*(P if sg>0 else P[::-1]),'atl',W*.94,uv=atl('crown',.1+.1*(i%3),.60,.7,.25)[::1 if sg>0 else -1],n=(0,.5,sg*.86),k=2.)
     return g
 def bougw(w=2.6,h=2.4,seed=0):
-    """flowers that climb on a wall, hang from the top"""
-    g=G();r=rnd(seed);u=atl('boug');n=int(w*h*1.7)
+    """flowers that climb on a wall: two stems from the ground, branches that spread, bunches along them, green leaves between"""
+    g=G();r=rnd(seed);u=atl('boug');v=atl('crown');B=[];K=0
+    def twig(P,a,b): g.tube(P,np.linspace(a,b,len(P)),'wood',hx('7a6248'),4)
+    x0=(r.random()-.5)*.3;y1=h*(.34+.08*r.random());T=np.array([(x0,0,.05),(x0+.06,y1*.5,.06),(x0-.03,y1,.06)]);twig(T,.040,.026);twig(T+[.09,0,.02],.028,.018)
+    n=6
     for i in range(n):
-        x=(r.random()-.5)*w;y=h*(1-r.random()**1.5*(.55+.45*r.random()));s=.62+.42*r.random();z=.10+.22*r.random();a=(r.random()-.5)*.9;b=(r.random()-.5)*.7;c,q=math.cos(a),math.sin(a);X=np.array([c,0,-q]);Y=np.array([math.sin(b)*.5,.92,math.cos(b)*.0+.25]);P=np.array([x,y-s*.5,z]);V=[P-X*s/2,P+X*s/2,P+X*s/2+Y*s,P-X*s/2+Y*s];g.add(V,np.tile((q*.4,.35,.85),(4,1)),np.roll(u,int(r.integers(4)),0),[(0,1,2),(0,2,3)],'atl',W*(.82+.32*r.random()),k=2.)
-    for i in range(3): x=(r.random()-.5)*w*.5;g.tube([(x*.4,0,.04),(x*.7,h*.5,.05),(x,h*.92,.06)],[.03,.022,.012],'wood',hx('7a6248'),4)
+        e=(i+.5)/n*2-1;e+=(r.random()-.5)*.16;H=h*(.94-.20*abs(e)-.10*r.random());P=np.array([(x0,y1*(.72+.28*(1-abs(e))),.06),(x0+(e*w*.44-x0)*.55,y1+(H-y1)*.40,.07),(e*w*.44,H,.09)]);twig(P,.018,.007)
+        for t in np.linspace(.42,1.,4): q=P[0]*(1-t)**2+2*P[1]*t*(1-t)+P[2]*t*t;B.append((q+[(r.random()-.5)*.18,(r.random()-.5)*.12,0],.60+.30*r.random(),t))
+        B.append((P[2]+[(r.random()-.5)*.2,-.34-.2*r.random(),.10],.50+.22*r.random(),.8)) # hangs over
+    for k,(P,s,t) in enumerate(B):
+        gr=k%4==1;z=.05+(.04 if gr else .07+.20*r.random());a=(r.random()-.5)*.9;b=(r.random()-.5)*.5;c,q=math.cos(a),math.sin(a);X=np.array([c,0,-q]);Y=np.array([math.sin(b)*.45,.92,.24]);p=np.array([np.clip(P[0],-w/2+s*.42,w/2-s*.42),min(P[1],h-.1)-s*.45,z]);V=[p-X*s/2,p+X*s/2,p+X*s/2+Y*s,p-X*s/2+Y*s]
+        g.add(V,np.tile((q*.4,.35,.85),(4,1)),np.roll(v if gr else u,int(r.integers(4)) if not gr else 0,0),[(0,1,2),(0,2,3)],'atl',W*((.70 if gr else .74)+.34*r.random()),k=2.)
     return g
 def bougt(seed=0,s=1.): g=G();g.tube([(0,0,0),(.05,.5*s,0)],[.05,.035],'wood',hx('7a6248'),5);g.join(bunch('boug',seed,.62*s,16,W*1.1,.86,1.05,.35),mv(0,.80*s,0));return g
 def jarp(seed=0,s=1.):

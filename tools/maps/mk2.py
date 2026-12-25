@@ -1,4 +1,5 @@
 """second half: drops the unseen, bakes the light, makes lists for drawing, packs"""
+import unst
 import sys,importlib,time,pickle,json,zlib,base64,os,numpy as np,math
 import arch,nav,vis,bake,dor
 from geo import *
@@ -83,7 +84,7 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     fa=F[F[:,0]<na];K=D['K'];leaf=K[fa[:,0]]>1.5;o=np.lexsort((np.arange(len(fa)),leaf,ct));fa=fa[o];cs=ct[o];lf=leaf[o];od=fa.ravel();_,ix=np.unique(od,return_index=True);vs=od[np.sort(ix)];nw=np.full(na,-1);nw[vs]=np.arange(len(vs));fa=nw[fa];X=lambda k:D[k][vs]
     U=wrapuv(X('U'),fa,X('L'),len(vs));assert np.abs(U).max()<63.9,np.abs(U).max();q8=lambda a,s:np.clip(np.round(a*s),0,255).astype(np.uint8)
     sz={}
-    sz['pos']=O.add('aP',np.round(X('V')*128).astype(np.int16),1);sz['n']=O.add('aN',octa(X('N')),1);sz['uv']=O.add('aU',np.round(U*512).astype(np.int16),1);lm=np.round(X('X')*65535).astype(np.uint16);own=X('C')<0;lt=light8(X('lit'));w=np.where(own[:,None],lt.astype(np.uint32)@np.array([1,256,65536,16777216],np.uint32)[:,None],(lm[:,:1].astype(np.uint32)|(lm[:,1:].astype(np.uint32)<<16)))[:,0].astype(np.uint32);sz['lm']=O.add('aL',w.view(np.uint16).reshape(-1,2),1);sz['t']=O.add('aT',np.concatenate([q8(X('T'),196),q8(X('M'),255)[:,None]],1),1);sz['m']=O.add('aM',np.stack([X('L').astype(np.uint8),X('B').astype(np.uint8),flag(X('K'),own)],1),1);sz['i']=O.add('aI',(fa.astype(np.int32)-np.maximum.accumulate(np.concatenate([[0],fa.ravel()[:-1]])).reshape(-1,3)).astype(np.int32).astype(np.int16),0)
+    sz['pos']=O.add('aP',unst.walls(X('V'),fa,X('L'),X('T'),M,log=log),1);sz['n']=O.add('aN',octa(X('N')),1);sz['uv']=O.add('aU',np.round(U*512).astype(np.int16),1);lm=np.round(X('X')*65535).astype(np.uint16);own=X('C')<0;lt=light8(X('lit'));w=np.where(own[:,None],lt.astype(np.uint32)@np.array([1,256,65536,16777216],np.uint32)[:,None],(lm[:,:1].astype(np.uint32)|(lm[:,1:].astype(np.uint32)<<16)))[:,0].astype(np.uint32);sz['lm']=O.add('aL',w.view(np.uint16).reshape(-1,2),1);sz['t']=O.add('aT',np.concatenate([q8(X('T'),196),q8(X('M'),255)[:,None]],1),1);sz['m']=O.add('aM',np.stack([X('L').astype(np.uint8),X('B').astype(np.uint8),flag(X('K'),own)],1),1);sz['i']=O.add('aI',(fa.astype(np.int32)-np.maximum.accumulate(np.concatenate([[0],fa.ravel()[:-1]])).reshape(-1,3)).astype(np.int32).astype(np.int16),0)
     # ---- models
     keys=[];kid={}
     for q in M.inst:
@@ -95,7 +96,7 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     P=[];lib=[];tot=dict(V=0,F=0)
     LV,LN,LU,LT,LM,LF=[],[],[],[],[],[]
     for k in keys:
-        g=M.lib[k];f=g.F;kk=g.K[f[:,0]]>1.5;f=np.concatenate([f[~kk],f[kk]]);od=f.ravel();_,ix=np.unique(od,return_index=True);vs=od[np.sort(ix)];nw=np.full(len(g.V),-1);nw[vs]=np.arange(len(vs));f=nw[f];V=g.V[vs];r=np.abs(V).max();sc=1024 if r<31 else 512 if r<63 else 120;U=wrapuv(g.U[vs],f,g.L[vs],len(vs));S_=getattr(g,'S',np.zeros(len(g.V),int))[vs];LV.append(np.round(V*sc).astype(np.int16));LN.append(octa(g.N[vs]));LU.append(np.clip(np.round(U*512),-32767,32767).astype(np.int16));LT.append(q8(g.T[vs],196));LM.append(np.stack([g.L[vs].astype(np.uint8),(S_|(np.round(np.clip(getattr(g,'Sn',np.zeros(len(g.V)))[vs],0,1)*63).astype(int)<<2)).astype(np.uint8),flag(g.K[vs],np.zeros(len(vs),bool))],1));LF.append((f.astype(np.int32)-np.maximum.accumulate(np.concatenate([[0],f.ravel()[:-1]])).reshape(-1,3)).astype(np.int16));lib.append((len(vs),int((~kk).sum()),int(kk.sum()),sc));g._vs=vs
+        g=M.lib[k];f=g.F;kk=g.K[f[:,0]]>1.5;f=np.concatenate([f[~kk],f[kk]]);od=f.ravel();_,ix=np.unique(od,return_index=True);vs=od[np.sort(ix)];nw=np.full(len(g.V),-1);nw[vs]=np.arange(len(vs));f=nw[f];V=g.V[vs];r=np.abs(V).max();sc=1024 if r<31 else 512 if r<63 else 120;U=wrapuv(g.U[vs],f,g.L[vs],len(vs));S_=getattr(g,'S',np.zeros(len(g.V),int))[vs];LV.append(np.round((unst.unstick(V,f,g.L[vs],g.T[vs])[0] if sc==1024 else V)*sc).astype(np.int16));LN.append(octa(g.N[vs]));LU.append(np.clip(np.round(U*512),-32767,32767).astype(np.int16));LT.append(q8(g.T[vs],196));LM.append(np.stack([g.L[vs].astype(np.uint8),(S_|(np.round(np.clip(getattr(g,'Sn',np.zeros(len(g.V)))[vs],0,1)*63).astype(int)<<2)).astype(np.uint8),flag(g.K[vs],np.zeros(len(vs),bool))],1));LF.append((f.astype(np.int32)-np.maximum.accumulate(np.concatenate([[0],f.ravel()[:-1]])).reshape(-1,3)).astype(np.int16));lib.append((len(vs),int((~kk).sum()),int(kk.sum()),sc));g._vs=vs
     sz['LV']=O.add('lP',np.concatenate(LV),1);sz['LN']=O.add('lN',np.concatenate(LN),1);sz['LU']=O.add('lU',np.concatenate(LU),1);sz['LT']=O.add('lT',np.concatenate(LT),1);sz['LM']=O.add('lM',np.concatenate(LM),1);sz['LF']=O.add('lI',np.concatenate(LF),0);O.add('lib',np.array(lib,np.int32),0)
     # ---- copies, sorted by draw list; the light of their corners
     oi=np.argsort(ci,kind='stable');I=[M.inst[i] for i in oi];cI=ci[oi];A=np.zeros((len(I),12),np.float32);B=np.zeros((len(I),4),np.int16);pt=np.full((len(I),9),196,np.uint8);uo=np.zeros((len(I),2),np.float32);lM=[];lgt=[];own1=[]
@@ -118,13 +119,13 @@ def packit(M,N,D,ct,ci,nc,m,out,L,log=log):
     # ---- ways and bodies
     H=np.where(N['ok'],np.round((N['H']+3)*20)+1,0).astype(np.uint8);L_=[l for l in range(H.shape[2]) if H[...,l].any()];hd['nav']=[N['x0'],N['z0'],N['st'],H.shape[0],H.shape[1],len(L_)]
     O.add('nH',np.concatenate([H[...,l].ravel() for l in L_]),1);O.add('nW',np.concatenate([N['own'][...,l].ravel() for l in L_]),1);O.add('wp',N['W'].astype(np.float32),0);e=np.argwhere(np.triu(N['E'])>0);O.add('we',np.concatenate([e,np.round(N['E'][e[:,0],e[:,1]]*20)[:,None]],1).astype(np.int16),0);O.add('bx',N['box'].astype(np.float32),0);O.add('rp',np.array([[*q['b'],q['y0'],q['y1'],q['ax']=='z',q['k'].get('bot',-9)] for q in M.ramps],np.float32).reshape(-1,8),0)
-    if hasattr(m,'SEA'): P_,A_,I_=D['sea'];O.add('wP',np.round(P_[:,[0,2]]*64).astype(np.int16),0);O.add('wA',A_,0);O.add('wI',I_.astype(np.uint16),0);log('sea',len(P_),len(I_)//3)
+    if hasattr(m,'SEA'): P_,A_,I_=D['sea'];O.add('wP',np.round(P_[:,[0,2]]*64).astype(np.int16),0);O.add('wA',A_,0);O.add('wI',I_.astype(np.uint16),0);hd['sea']=float(m.SEA['y']);log('sea',len(P_),len(I_)//3)
     C,Eg,s=D['prb'];g=np.zeros((H.shape[0]//2+1,H.shape[1]//2+1,len(L_),4),np.uint8)
     for (i,j,l),e,a in zip(C,Eg,s): g[i//2,j//2,l]=[*np.maximum(1,np.clip(np.round(np.sqrt(e/2)*255),0,255)),round(a*255)]
     O.add('pb',g.reshape(-1,4),1);hd['pb']=list(g.shape);hd['sn']=LI.get('snow',0);hd['s']=O.h;hd['gs']=2.;hd['lay']=[FILE.get(k,k) for k in LAY];hd['tile']=[TILE[k] for k in LAY];hd['sc']=[round(float(v),4) for v in L['sun']];hd.update(m.head(M,N));b=b''.join(O.b);z=zlib.compress(b,9)[2:-4];hd['n']=len(b);J=json.dumps(dict(h=hd,d=base64.b64encode(z).decode()),separators=(',',':'),default=float);open(out,'w').write(J);import lod;log('far versions',lod.addlod(out));log('file',len(J)//1024,'KB raw',len(b)//1024,'corners',len(X('V')),'+',sum(lib[kid[q['k']]][0] for q in I),{k:v//1024 for k,v in sz.items()})
 def light8(l):
     e=np.sqrt(np.clip(l[:,:3]/2.,0,1))*255;return np.concatenate([np.round(e/6)*6,np.round(l[:,3:]*15)*17],1).clip(0,255).astype(np.uint8)
-def flag(K,own): return (np.where(K<0,64,0)+np.where(K>1.5,128,0)+np.where((K>0)&(K<1.5),np.round(np.clip(K,0,1)*15),0)+np.where(own,32,0)).astype(np.uint8)
+def flag(K,own): return (np.where(K<0,64,0)+np.where(K<-1.5,1,0)+np.where(K>1.5,128,0)+np.where((K>0)&(K<1.5),np.round(np.clip(K,0,1)*15),0)+np.where(own,32,0)).astype(np.uint8)
 def lmtrans(M,q):
     """matrix world -> light map, with limits"""
     p,u,v=q['lm'];z=arch.chat(p,u,v);c=M.charts[z[4]];d=c['d'];du,dv=c.get('_m',(0,0))

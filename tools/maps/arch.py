@@ -17,7 +17,7 @@ class Map:
         s.specs.append(q);return len(s.specs)-1
     def zone(s,x0,z0,x1,z1,H,wall,roof=None,**k): s.zones.append(dict(b=(x0,z0,x1,z1),H=H,w=s.sp(wall),r=s.sp(roof),k=k));return len(s.zones)-1
     def air(s,x0,z0,x1,z1,y0=0.,y1=None,fl=None,wl=None,cl=None,tag='',**k): s.ops.append(dict(a=1,b=(min(x0,x1),min(z0,z1),max(x0,x1),max(z0,z1)),y0=y0,y1=SKY if y1 is None else y1,f=s.sp(fl),w=s.sp(wl),c=s.sp(cl),tag=tag,k=k));return len(s.ops)-1
-    def solid(s,x0,z0,x1,z1,y0,y1,wall,top=None,bot=None,**k): s.ops.append(dict(a=0,b=(min(x0,x1),min(z0,z1),max(x0,x1),max(z0,z1)),y0=y0,y1=y1,w=s.sp(wall),f=s.sp(top or wall),c=s.sp(bot or top or wall),k=k));return len(s.ops)-1
+    def solid(s,x0,z0,x1,z1,y0,y1,wall,top=None,bot=None,**k): s.ops.append(dict(a=0,b=(min(x0,x1),min(z0,z1),max(x0,x1),max(z0,z1)),y0=y0,y1=y1,w=s.sp(wall),f=s.sp(top or wall),c=s.sp(bot or top or wall),nt=top is None,nb=bot is None,k=k));return len(s.ops)-1
     def ramp(s,x0,z0,x1,z1,y0,y1,ax,fl,steps=0,side=None,**k):
         """sloping floor over the area: y0 at the low coordinate of the axis, y1 at the high one"""
         s.ramps.append(dict(b=(x0,z0,x1,z1),y0=y0,y1=y1,ax=ax,f=fl,steps=steps,side=side,k=k))
@@ -76,8 +76,8 @@ class Map:
                 f=sol[:,S,:]&~sol[:,E,:]
                 if not f.any(): continue
                 O,R_=own[:,S,:],air[:,E,:]
-                if sg>0: sp=np.where(R_>=0,np.array([q['f'] for q in s.ops]+[-1])[R_],-1);zr=np.array([q['r'] if q['r']>=0 else q['w'] for q in s.zones]+[-1]);bl=np.array([q['f'] for q in s.ops]+[-1]);sp2=np.where(O>=1000,bl[np.clip(O-1000,0,None)],zr[np.minimum(O,len(s.zones)-1)]);sp=np.where((sp>=0)&(O<1000),sp,sp2)
-                else: sp=np.where(R_>=0,np.array([q['c'] for q in s.ops]+[-1])[R_],-1);zr=np.array([q['w'] for q in s.zones]+[-1]);bl=np.array([q['c'] for q in s.ops]+[-1]);sp2=np.where(O>=1000,bl[np.clip(O-1000,0,None)],zr[np.minimum(O,len(s.zones)-1)]);sp=np.where((sp>=0)&(O<1000),sp,sp2)
+                if sg>0: sp=np.where(R_>=0,np.array([q['f'] for q in s.ops]+[-1])[R_],-1);zr=np.array([q['r'] if q['r']>=0 else q['w'] for q in s.zones]+[-1]);bl=np.array([q['f'] for q in s.ops]+[-1]);sp2=np.where(O>=1000,bl[np.clip(O-1000,0,None)],zr[np.minimum(O,len(s.zones)-1)]);own_=np.array([bool(q.get('nt')) for q in s.ops]+[False])[np.clip(O-1000,0,None)]&(R_>=0)&~open_[R_];sp=np.where((sp>=0)&((O<1000)|own_),sp,sp2)
+                else: sp=np.where(R_>=0,np.array([q['c'] for q in s.ops]+[-1])[R_],-1);zr=np.array([q['w'] for q in s.zones]+[-1]);bl=np.array([q['c'] for q in s.ops]+[-1]);sp2=np.where(O>=1000,bl[np.clip(O-1000,0,None)],zr[np.minimum(O,len(s.zones)-1)]);own_=np.array([bool(q.get('nb')) for q in s.ops]+[False])[np.clip(O-1000,0,None)]&(R_>=0)&~open_[R_];sp=np.where((sp>=0)&((O<1000)|own_),sp,sp2)
                 op=open_[R_];roof=(R_<0)&(sg>0);key=np.where(f,(sp+1)*4+op*2+roof+1,0)
                 for q in np.unique(key[f]):
                     lb,n=ndi.label(key==q)
@@ -222,7 +222,9 @@ def flush(s):
 import pickle,hashlib,os,types
 KITF=('geo.py','kit1.py','kit2.py','kit3.py','kitp.py','kitq.py','kitr.py');KITM={f[:-3] for f in KITF}
 LIBH=hashlib.md5(b''.join(open(f,'rb').read() for f in KITF)).hexdigest()[:10];LIBF='cache_lib_%s.pk'%LIBH;LIBC=pickle.load(open(LIBF,'rb')) if os.path.exists(LIBF) else {};LIBN=[0]
-def _lk(): return hashlib.md5(repr((LAY,FILE)).encode()).hexdigest()[:6]
+def _lk():
+    import kit1
+    return hashlib.md5(repr((LAY,FILE,sorted(kit1.CELL.items()))).encode()).hexdigest()[:6]
 def _fh(f,seen=None):
     """code of a function and of its helpers that are not in the kits: a changed model is made again"""
     seen=set() if seen is None else seen

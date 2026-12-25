@@ -14,7 +14,61 @@ def _p(M, k, x, z, a, y, dx, dz, da=0.0, **kw):
     return M.prop(k, x + dx * c + dz * s, z - dx * s + dz * c, a + da, y=y, **kw)
 I = lambda r, n: int(r.integers(n))
 
+# round towers: x, z, radius, height, foot, kind of roof, number, more
+TOWERS = [(-9.6, 48.0, 2.5, 12.6, 0, 1, 0, {}), (9.6, 48.0, 2.5, 12.6, 0, 1, 1, {}), (-57.0, 43.4, 3.4, 11.5, 0, 1, 2, {}), (56.0, 43.4, 3.4, 11.5, 0, 1, 3, {}), (-53.9, 5.0, 3.0, 12.6, 0, 1, 4, {}), (44.6, 9.2, 2.6, 13.4, 0, 1, 5, {}), (-0.6, 9.4, 1.9, 13.6, 0, 2, 6, dict(foot=0.25)), (14.6, 9.4, 1.9, 13.6, 0, 2, 7, dict(foot=0.25)),
+          (-54.0, -25.0, 3.2, 12.0, 1.6, 1, 8, {}), (-54.0, -47.0, 3.2, 12.0, 1.6, 1, 9, {}), (54.0, -60.0, 3.2, 14.0, 1.6, 1, 10, {}), (-18.0, -60.0, 3.0, 17.0, 1.6, 1, 11, {}), (18.0, -60.0, 3.0, 17.0, 1.6, 1, 12, {})]
+
+def tres(M):
+    """nothing is hung on the walls where a round tower stands"""
+    M.towers = [q[:3] for q in TOWERS]
+    for p in M.panels:
+        if p.kind != 'w':
+            continue
+        for x, z, R, *_ in TOWERS:
+            c = np.array([x - p.O[0], 0, z - p.O[2]])
+            d = c[0] * p.Nn[0] + c[2] * p.Nn[2]
+            u = c[0] * p.R[0] + c[2] * p.R[2]
+            q = R + 0.55
+            if abs(d) < q:
+                h = math.sqrt(q * q - d * d) + 0.1
+                if u + h > p.us[0] and u - h < p.us[-1]:
+                    p.det.append((u - h, u + h, p.vs[0] - 1, p.vs[-1] + 1))
+
+def wfrm(M):
+    """open windows of the houses: place of the frame outside, reserved on the wall"""
+    import map5 as m
+    M.wfr = []
+    A = [q['y1'] >= arch.SKY - 1 and q['tag'] != 'hall' if q['a'] else False for q in M.ops]
+    def out(x, y, z):
+        i, j, k = (int(np.searchsorted(a, v)) - 1 for a, v in ((M.X, x), (M.Y, y), (M.Z, z)))
+        if not (0 <= i < M.nx and 0 <= j < M.ny and 0 <= k < M.nz):
+            return True
+        return not M.sol[i, j, k] and (M.air_[i, j, k] < 0 or A[M.air_[i, j, k]])
+    for x0, z0, x1, z1, y, h, ar, k, lit, gl in m.GLZ:
+        if gl == 1 or ar:
+            continue
+        ex = m.arch_ax((x0, z0, x1, z1), y, h, M)
+        xc, zc = ((x0 + x1) / 2, (z0 + z1) / 2)
+        w = round((x1 - x0) if ex == 'z' else (z1 - z0), 3)
+        for sg in (-1, 1):
+            f = ((z0, z1) if ex == 'z' else (x0, x1))[sg > 0]
+            P = (xc, y + h / 2, f + sg * .2) if ex == 'z' else (f + sg * .2, y + h / 2, zc)
+            if not out(*P):
+                continue
+            for p in M.panels:
+                if p.kind != 'w' or p.sg != sg or p.ax != (2 if ex == 'z' else 0) or abs(p.at - f) > 1e-3 or p.s.st not in ('timb', 'town'):
+                    continue
+                d = np.array([(xc if ex == 'z' else f) - p.O[0], 0, (f if ex == 'z' else zc) - p.O[2]])
+                u = float(d @ p.R)
+                if not (p.us[0] < u < p.us[-1] and p.vs[0] - .1 < y + h / 2 < p.vs[-1] + .1):
+                    continue
+                p.det.append((u - w - .16, u + w + .16, y - .3, y + h + .2))
+                M.wfr.append((xc if ex == 'z' else f, y, f if ex == 'z' else zc, {('z', 1): 0., ('z', -1): math.pi, ('x', 1): math.pi / 2, ('x', -1): -math.pi / 2}[(ex, sg)], w, h, p.s.shut))
+                break
+
 def pre(M):
+    tres(M)
+    wfrm(M)
     F = M.fix
     dc = lambda k, w, h=None, t=None, r=0: lambda s, p, u, v: (s.decal(p, u, v, w, h or w, k, None, hx(t) if t else W, rot=r), p.det.append((u - w / 2 - 0.1, u + w / 2 + 0.1, v - 0.1, v + (h or w) + 0.1)))
     # letters of the two places

@@ -12,8 +12,8 @@ def onr(g,L,R,a,y=0.,ry=0.):
 def ringy(R,ys): return [(R,float(y)) for y in ys]
 def loop_(h=1.25,cr=1,w=.52):
     """arrow loop: stone frame with a dark cross"""
-    L=G();L.box(-w/2,w/2,-.12,h+.14,-.12,.045,'ashlar',CST*.98,.012,skip='k');q=hx('0e0d0b');L.quad((-.04,0,.047),(.04,0,.047),(.04,h,.047),(-.04,h,.047),'plain',q,n=(0,0,1))
-    if cr: L.quad((-.15,h*.52,.047),(.15,h*.52,.047),(.15,h*.62,.047),(-.15,h*.62,.047),'plain',q,n=(0,0,1))
+    L=G();L.box(-w/2,w/2,-.12,h+.14,-.12,.045,'ashlar',CST*.98,.012,skip='k');q=hx('0e0d0b');L.quad((-.04,0,.058),(.04,0,.058),(.04,h,.058),(-.04,h,.058),'plain',q,n=(0,0,1))
+    if cr: L.quad((-.15,h*.52,.058),(.15,h*.52,.058),(.15,h*.62,.058),(-.15,h*.62,.058),'plain',q,n=(0,0,1))
     return L
 def cone_(R,h,y=0.,seed=0,l='rooft',t=TIL,n=22,over=.0,fin=1,flag=None):
     """pointed roof with a soft bend at the eaves, finial and pennant"""
@@ -57,11 +57,11 @@ def cren(L=3.4,seed=0,d=.46,low=.98,hi=.86,band=1,lp=1):
     for i in range(n):
         x=-L/2+p*(i+.5);w=.98/2*p/1.70
         g.box(x-w,x+w,low,low+hi,-d,0,'castle',var(CST,r,.07),.0,skip='b');g.box(x-w-.05,x+w+.05,low+hi,low+hi+.12,-d-.06,.07,'ashlar',var(CST,r,.05)*1.02,.02)
-        if lp: g.quad(*[(x+a,low+b,.004) for a,b in ((-.035,-.42),(.035,-.42),(.035,.46),(-.035,.46))],'plain',hx('0e0d0b'),n=(0,0,1));g.quad(*[(x+a,low+b,.004) for a,b in ((-.12,.02),(.12,.02),(.12,.10),(-.12,.10))],'plain',hx('0e0d0b'),n=(0,0,1))
+        if lp: g.quad(*[(x+a,low+b,.014) for a,b in ((-.035,-.42),(.035,-.42),(.035,.46),(-.035,.46))],'plain',hx('0e0d0b'),n=(0,0,1));g.quad(*[(x+a,low+b,.014) for a,b in ((-.12,.02),(.12,.02),(.12,.10),(-.12,.10))],'plain',hx('0e0d0b'),n=(0,0,1))
     for i in range(n+1):
         x0,x1=max(-L/2,-L/2+p*(i-.5)+.98/2*p/1.7),min(L/2,-L/2+p*(i+.5)-.98/2*p/1.7)
         if x1-x0>.05: g.box(x0,x1,low,low+.06,-d-.04,.05,'ashlar',var(CST,r,.05),.012,skip='b')
-    if band: g.box(-L/2,L/2,-.24,-.06,-.02,.10,'ashlar',CST*.96,.015,skip='k'+('' if band==2 else 'lr'))
+    if band: g.box(-L/2,L/2,-.24,-.06,-.02,.085,'ashlar',CST*.96,.015,skip='k'+('' if band==2 else 'lr'))
     return g
 def crenc(L,d=.46,low=.98,hi=.86):
     """bodies of the parapet: (x,z,hx,hz,y0,y1)"""
@@ -168,9 +168,9 @@ def brace(w=1.2,h=2.4,kind=0,seed=0):
     return g
 def flbox(w=1.1,seed=0):
     """box with flowers under a window"""
-    g=G();r=rnd(seed);g.box(-w/2,w/2,-.20,0,0,.22,'wood',BEA*1.1,.01,skip='k');u=atl('flow')
-    for i in range(int(w/.22)):
-        x=-w/2+.10+(w-.2)*(i+.5)/int(w/.22);a=(r.random()-.5)*1.1;h=.30+.10*r.random();d=np.array([math.cos(a),0,math.sin(a)])*.20;p=np.array([x,-.03,.11]);t=W*(.85+.3*r.random());g.quad(p-d,p+d,p+d+[0,h,.05],p-d+[0,h,.05],'atl',t,uv=u,n=(0,.6,.8),k=2.);g.quad(p+d,p-d,p-d+[0,h,.05],p+d+[0,h,.05],'atl',t*.9,uv=u,n=(0,.6,.8),k=2.)
+    g=G();r=rnd(seed);g.box(-w/2,w/2,-.20,0,0,.22,'wood',BEA*1.1,.01,skip='k');u=atl('gera')
+    for i in range(max(2,round(w/.34))):
+        x=-w/2+.10+(w-.2)*(i+.5)/max(2,round(w/.34));a=(r.random()-.5)*.8;h=.27+.08*r.random();d=np.array([math.cos(a),0,math.sin(a)])*.27;p=np.array([x,-.03,.11]);t=W*(.85+.3*r.random());g.quad(p-d,p+d,p+d+[0,h,.05],p-d+[0,h,.05],'atl',t,uv=u,n=(0,.6,.8),k=2.);g.quad(p+d,p-d,p-d+[0,h,.05],p+d+[0,h,.05],'atl',t*.9,uv=u,n=(0,.6,.8),k=2.)
     return g
 def winT(w=.95,h=1.25,d=.16,seed=0,shut=1,fb=1,col=None,wt=PLC,wl='plaster',lit=0):
     """window of a town house: small panes in lead, wooden frame, shutters with hearts, flower box"""
@@ -264,7 +264,7 @@ def butt(h=5.,w=.8,d=1.0,seed=0):
         for sg in (1,-1): V=[(sg*(w/2+.03),y1-.02,z+.05),(sg*(w/2+.03),y1-.02,z2-.02),(sg*(w/2+.03),y1+e,z2)];g.add(V,np.tile([sg,0,0],(3,1)),[(v[2],v[1]) for v in V],[(0,1,2)],'ashlar',CST)
     g.box(-w/2-.08,w/2+.08,-.05,.30,-.02,d+.10,'ashlar',CSD,.03,skip='kb');return g
 # ------------------------------------------------------------- trees
-LEA=(('maple',hx('d8863a'),hx('6d5a48')),('birch',hx('d9b444'),hx('dcd8cc')),('oakg',hx('8c8a48'),hx('5e4c3a')),('maple',hx('b8562c'),hx('5e4c3a')))
+LEA=(('maple',hx('d8863a'),hx('bfa48c')),('birch',hx('d9b444'),hx('dcd8cc')),('oakg',hx('8c8a48'),hx('ab927c')),('maple',hx('b8562c'),hx('b0967e')))
 def crownf(E,seed=0,cell='maple',sz=1.5,ct=W,dens=3.3,t=W,free=.26,cf=.80):
     """crown out of lumps: a core of the colour of the leaves, pictures of leaves outside, some stand out"""
     g=G();r=rnd(seed);u=atl(cell);ga=math.pi*(3-math.sqrt(5));E=[(np.asarray(c,float),np.asarray(q,float)) for c,q in E]
@@ -280,28 +280,50 @@ def crownf(E,seed=0,cell='maple',sz=1.5,ct=W,dens=3.3,t=W,free=.26,cf=.80):
             P=[o-A*w/2-B*w/2,o+A*w/2-B*w/2,o+A*w/2+B*w/2,o-A*w/2+B*w/2];n_=nn*.9+np.array([0,.45,0]);n_/=np.linalg.norm(n_);tt=np.asarray(t)*(.66+.34*(y*.5+.5)+.20*r.random());N=np.cross(P[1]-P[0],P[2]-P[0])
             for F in ([(0,1,2),(0,2,3)],[(0,2,1),(0,3,2)]) if fr else ([(0,1,2),(0,2,3)] if N@nn>0 else [(0,2,1),(0,3,2)],): g.add(P,np.tile(n_,(4,1)),u,F,'atl',tt,k=2.)
     return g
+def barkf(g,P,a,b,n=8,t=W,flare=.5,seed=0,ku=5.,kv=1.05,m=None):
+    """trunk or branch with bark: the picture of rock pressed together round the trunk; flare = wide foot with roots"""
+    P=np.asarray(P,float);k=len(P);m=m or max(4,k*2+1);s=np.linspace(0,1,m);q=np.linspace(0,1,k);C=np.stack([np.interp(s,q,P[:,i]) for i in range(3)],1);R=a+(b-a)*s**.8;r=rnd(seed+7);ph=r.random()*6.28;ang=np.linspace(0,2*np.pi,n+1);X=[];U=[];L=0
+    T=np.gradient(C,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]+1e-9;u=np.cross(T[0],(0,0,1) if abs(T[0][2])<.9 else (1,0,0));u/=np.linalg.norm(u)
+    for i in range(m):
+        if i: L+=np.linalg.norm(C[i]-C[i-1])
+        u=u-T[i]*(u@T[i]);u/=np.linalg.norm(u);w=np.cross(T[i],u);f=1+flare*max(0,1-C[i][1]/.9)**2*(1+.5*np.cos(5*ang+ph)) if flare else 1.;rr=R[i]*f*(1+.05*np.cos(3*ang+ph+L*1.3))
+        X.append(C[i]+(u[None]*np.cos(ang)[:,None]+w[None]*np.sin(ang)[:,None])*np.broadcast_to(rr,ang.shape)[:,None]);U.append(np.stack([np.full(n+1,L*kv+ph),ang*max(a,.05)*ku],1))
+    g.sheet(np.array(X),'rock',t,uv=np.array(U),flip=False)
 def autt(kind=0,seed=0,h=6.5,crown=2.2):
     """tree in autumn: 0 maple, 1 birch, 2 oak, 3 red maple; h = height of the middle of the crown"""
     g=G();r=rnd(seed+190);b=r.random()*6.28;k=.25+.35*r.random();ce,ct,tr=LEA[kind];bi=kind==1;hh=h*(1.08 if bi else .92);R=(.19,.13,.27,.19)[kind]*(h/6.5);tl='plaster' if bi else 'wood';cr=crown*(.74 if bi else 1.);cy=crown*(1.25 if bi else .86)
-    P=[(0,-.25,0),(k*.10*math.cos(b),hh*.30,k*.10*math.sin(b)),(k*.5*math.cos(b),hh*.62,k*.5*math.sin(b)),(k*math.cos(b),hh,k*math.sin(b))];limb(g,P,R*1.25,R*.36,7,tl,tr);o=np.array(P[-1])
+    P=[(0,-.25,0),(k*.10*math.cos(b),hh*.30,k*.10*math.sin(b)),(k*.5*math.cos(b),hh*.62,k*.5*math.sin(b)),(k*math.cos(b),hh,k*math.sin(b))];(limb(g,P,R*1.25,R*.36,7,tl,tr) if bi else barkf(g,P,R*1.15,R*.36,9,tr,.55,seed));o=np.array(P[-1])
     if bi:
         for i in range(9): y=hh*(.05+.075*i+.03*r.random());a=r.random()*6.28;L=G();q=R*1.15*(1-.6*y/hh);L.box(-.05,.05,-.012,.012,q*.75,q+.006,'plain',hx('2a2622'),skip='ktb');g.join(L,mv(np.interp(y,[p[1] for p in P],[p[0] for p in P]),y,np.interp(y,[p[1] for p in P],[p[2] for p in P]),ry=a))
     n=9 if not bi else 7;E=[(o+[0,.10*cy,0],(cr*.62,cy*.62,cr*.62))];ga=2.39996
     for i in range(n):
         y=.92-1.42*(i+.5)/n;ro=math.sqrt(max(0,1-y*y));a=b+ga*i+r.normal()*.2;f=.50+.12*r.random();e=o+np.array([math.cos(a)*ro*cr*f,y*cy*f+cy*.10,math.sin(a)*ro*cr*f]);w=cr*(.40+.13*r.random());E.append((e,(w,w*(1.05 if bi else .82),w)))
-        if y<.35: q=np.array(P[2])*(.35+.3*r.random())+o*.4;q[1]=min(q[1],e[1]-.2);limb(g,[q,(q+e)/2+[0,.10,0],e],R*.36,.02,5,tl,tr)
+        if y<.35: q=np.array(P[2])*(.35+.3*r.random())+o*.4;q[1]=min(q[1],e[1]-.2);(limb(g,[q,(q+e)/2+[0,.10,0],e],R*.36,.02,5,tl,tr) if bi else barkf(g,[q,(q+e)/2+[0,.10,0],e],R*.36,.02,5,tr,0,seed+i,m=3))
     g.join(crownf(E,seed*17+kind,ce,1.30*(crown/2.2)**.6,ct));return g
 def bushf(seed=0,s=1.,kind=0):
     """bush in autumn"""
     r=rnd(seed+8);ce,ct,_=LEA[kind] if kind<4 else ('ivy',hx('5a7a34'),0);a=seed*1.7;E=[((0,.40*s,0),(.56*s,.44*s,.54*s)),((.42*s*math.cos(a),.30*s,.40*s*math.sin(a)),(.40*s,.34*s,.40*s)),((-.38*s*math.cos(a+.6),.26*s,-.36*s*math.sin(a+.6)),(.36*s,.30*s,.36*s))];return crownf(E,seed*7+1,ce,.66*s,ct,3.6)
+def framW(w=1.2,h=1.4,seed=0,col=None,shut=1):
+    """oak frame with open shutters round an open window of a house, wall face z=0, front +z"""
+    g=G();r=rnd(seed+171);c=np.asarray(col) if col is not None else BEA
+    for sg in (-1,1): x0,x1=sorted((sg*w/2,sg*(w/2+.14)));g.box(x0,x1,-.02,h+.02,-.12,.055,'wood',var(BEA,r,.08),skip='tb')
+    g.box(-w/2-.20,w/2+.20,h,h+.17,-.12,.075,'wood',BEA*1.05,.01,skip='');g.box(-w/2-.20,w/2+.20,-.14,0,-.14,.12,'wood',BEA,.01,skip='')
+    if shut:
+        for sg in (-1,1):
+            a=(.10+.30*r.random())*(1 if r.random()<.8 else 2.6);L=G();m=3;q=w/2*.98
+            for i in range(m): L.plank(q*i/m+.004,q*(i+1)/m-.004,.02,h-.02,.0,.028,r,c*(.9+.18*r.random()))
+            for y in (h*.18,h*.80): L.box(.02,q-.02,y-.045,y+.045,.028,.046,'wood',c*.82,skip='k')
+            L.quad((.004,.02,-.001),(.004,h-.02,-.001),(q-.004,h-.02,-.001),(q-.004,.02,-.001),'wood',c*.7,n=(0,0,-1));g.join(L,mv(w/2+.14,0,.06,ry=-a) if sg>0 else np.concatenate([mv(-w/2-.14,0,.06,ry=a)[:,:3]@np.diag([-1.,1,1]),[[-w/2-.14],[0],[.06]]],1))
+    return g
 def creepw(w=2.,h=2.2,seed=0,cell='creep',up=0):
-    """red vine on a wall; hangs down from y=0, or climbs up to it"""
-    g=G();r=rnd(seed+3);u=atl(cell);n=max(1,round(w/1.35));b=w/n;m=max(1,round(h/1.6));f=h/m
+    """red vine on a wall; hangs down from y=0, or climbs up to it (up=1): many turned bunches of leaves, no straight edge"""
+    g=G();r=rnd(seed+3);u=atl(cell);n=max(2,round(w/.62));X=[]
     for i in range(n):
-        for j in range(m):
-            x=-w/2+b*(i+.5)+r.normal()*.05;z=.05+.03*j+.02*r.random();e=.16;t=W*(.84+.26*r.random());y1=-j*f*.86;y0=y1-f*1.10
-            if j and r.random()<.18: continue
-            q=u if r.random()<.5 else u[[1,0,3,2]]
-            if up: q=q[[3,2,1,0]]
-            g.quad((x-b*.60,y0,z+.05),(x+b*.60,y0,z+.05),(x+b*.60,y1+e*(j==0),z),(x-b*.60,y1+e*(j==0),z),'atl',t,uv=q,n=(0,.25,.97),k=2.)
+        x=(i+.5)/n*2-1;H=h*(1-.42*abs(x)**1.7)*(.80+.24*r.random());m=max(1,round(H/.95))
+        for j in range(m): X.append((x*(w/2-.34)+r.normal()*.07,H*(j+.5)/m+r.normal()*.05,H/m,j,m))
+    for k,(x,y,f,j,m) in enumerate(X):
+        e=(1.08+.22*r.random());a=r.normal()*.20;b=.62*e;c=max(.62,f*.74)*e;t=W*(.80+.32*r.random());Y=-h+y if up else -y;z=.04+.05*r.random()+.012*(k%3);q=u if r.random()<.5 else u[[1,0,3,2]]
+        if up: q=q[[3,2,1,0]]
+        C,S_=math.cos(a),math.sin(a);P=[(x+p*C-v*S_,Y+p*S_+v*C,z+(.05 if (v<0)!=bool(up) else 0)) for p,v in ((-b,-c),(b,-c),(b,c),(-b,c))];P=[(p[0],min(p[1],.16) if not up else max(p[1],-h-.02),p[2]) for p in P]
+        g.quad(*P,'atl',t,uv=q,n=(0,.25,.97),k=2.)
     return g

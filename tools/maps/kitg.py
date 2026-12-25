@@ -180,7 +180,7 @@ def stocks(seed=0):
     for sg in (1,-1): B_(g,(sg*.78,.25,0),(sg*.78,1.75,0),.14,.14,None,r)
     for y0,y1 in ((1.12,1.32),(1.33,1.53)): g.box(-.72,.72,y0,y1,-.045,.045,'wood',var(BEA,r)*1.05,.012)
     for x,q in ((0,.10),(-.40,.055),(.40,.055)):
-        for sg in (1,-1): L=G();L.lathe([(q,0),(0,0)],'plain',hx('14100c'),12);g.join(L,mv(x,1.325,sg*.047,rx=sg*math.pi/2))
+        for sg in (1,-1): L=G();L.lathe([(q,0),(0,0)],'plain',hx('14100c'),12);g.join(L,mv(x,1.325,sg*.060,rx=sg*math.pi/2))
     return g
 def pumpk(n=5,seed=0):
     """pumpkins"""
@@ -457,7 +457,7 @@ def thronef(seed=0):
     g.join(shieldw(.30,seed),mv(0,2.14,-.04));g.join(ball_(.06,'metal',GOL,(0,2.60,-.09)));return g
 def armor(seed=0,pole=1):
     """standing suit of armour, front +z"""
-    g=G();t=STLM*1.02;k=.75;g.lathe([(.34,0),(.34,.10),(.30,.12),(0,.12)],'wood',BED,8);y0=.12
+    g=G();t=hx('7c838b');k=.95;g.lathe([(.34,0),(.34,.10),(.30,.12),(0,.12)],'wood',BED,8);y0=.12
     L=lambda P,x=0,z=0,sx=1,sz=1,tt=None,n=10:(lambda q:(q.lathe(P,'metal',t if tt is None else tt,n,k=k),g.join(q,mv(x,y0,z,s=(sx,1,sz)))))(G())
     for sg in (1,-1):
         L([(.055,0),(.065,.05),(.055,.10),(.070,.30),(.060,.44),(.080,.48),(.085,.54),(.070,.58),(.098,.74),(.105,.92)],sg*.125,0,1,1.05);q=G();q.box(-.055,.055,0,.07,-.06,.20,'metal',t*.95,.02);g.join(q,mv(sg*.125,y0,.02))

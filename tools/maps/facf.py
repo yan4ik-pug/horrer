@@ -10,18 +10,25 @@ def tk(t): return tuple(np.round(np.asarray(t,float),2))
 LAYW={}
 def band_(s,p,L,y0,y1,n,l,t,r,o=(0,0),u=(-1e9,1e9),j=.06):
     for a,b in L: _sol(s,p,max(a,u[0]),min(b,u[1]),(y0+y1)/2) and strip(s,p,a,b,y0,y1,0,n,l,np.asarray(t)*(1-j/2+j*r.random()),skip='k' if a>=u[0]-.01 and b<=u[1]+.01 else '')
+def _inT(s,p,u,L):
+    """does a round tower swallow this piece of the wall's top"""
+    return any(all(math.hypot(p.O[0]+p.R[0]*q-x,p.O[2]+p.R[2]*q-z)<R+.35 for q in (u-L*.4,u+L*.4)) for x,z,R in getattr(s,'towers',()))
+def _hall(s,p):
+    """inner wall of a hall that has a roof but is open for the builder"""
+    q=p.O+p.R*(p.us[0]+p.us[-1])/2+p.Nn*.3;return any(o['a'] and o['tag']=='hall' and o['b'][0]<=q[0]<=o['b'][2] and o['b'][1]<=q[2]<=o['b'][3] for o in s.ops)
 def fac_cast(s,p):
     """castle wall: sloping foot, bands, corbels and battlements, loops, windows, red vine, banners"""
     q=_base(s,p)
     if q is None: return
     st,r,H,gr,ov,yb,top=q;t=st.t;l=st.l;w=p.w;near=s.near(p);hi=H-yb;cr=st.cr if st.cr is not None else 1
     for u0,u1 in top:
+        if u1-u0<.5: continue
         o0,o1=outer(s,p,u0,-1),outer(s,p,u1,1);e0,e1=(.10 if o0 else 0),(.10 if o1 else 0)
         if hi<2.: strip(s,p,u0-e0*.6,u1+e1*.6,H-.14,H+.01,0,.06,'ashlar',CST,skip='k');continue
         if cr and not any(_walk(s,p,u0+(u1-u0)*k,H) for k in (.1,.5,.9)): # battlements nobody can reach
             if near>-1.6:
                 n=max(1,round((u1-u0)/3.4));L=round((u1-u0)/n,2)
-                for i in range(n): e=int(r.integers(3));wput(s,p,u0+(u1-u0)*(i+.5)/n,H,('cren',L,e),lambda:cren(L,e,band=2,lp=0),lm=0)
+                for i in range(n): e=int(r.integers(3));_inT(s,p,u0+(u1-u0)*(i+.5)/n,L) or wput(s,p,u0+(u1-u0)*(i+.5)/n,H,('cren',L,e),lambda:cren(L,e,band=2,lp=0),lm=0)
                 if hi>5. and st.corb is not None and near>-.9:
                     for i in range(n): u=u0+(u1-u0)*(i+.5)/n;_sol(s,p,u-L/2,u+L/2,H-.55) and wput(s,p,u,H-.24,('corbt',L),lambda:corbt(L,0,.5,.20),lm=0)
             else:
@@ -38,7 +45,8 @@ def fac_cast(s,p):
     if near<=0: far_cast(s,p,yb,r,H);return
     marks(s,p)
     if w<1.6 or hi<2.6: return
-    bw=st.bay or 3.3;n=max(1,round((w-.4)/bw));bw=(w-.4)/n;pd=st.pdoor if st.pdoor is not None else .06;pw=st.pwin if st.pwin is not None else .16;pl=st.ploop if st.ploop is not None else .24;pb=st.pban if st.pban is not None else .08;pg=st.pg if st.pg is not None else .30
+    inh=_hall(s,p);bw=st.bay or 3.3;n=max(1,round((w-.4)/bw));bw=(w-.4)/n;pd=st.pdoor if st.pdoor is not None else .06;pw=st.pwin if st.pwin is not None else .16;pl=st.ploop if st.ploop is not None else .24;pb=st.pban if st.pban is not None else .08;pg=st.pg if st.pg is not None else .30
+    if inh: pd=pw=pl=pg=0;pb=.30
     for i in range(n):
         u=round((p.us[0]+.2+bw*(i+.5))*20)/20;q=r.random();yy=_flat(gr,u,1.9,yb);green=r.random()<pg
         if yy is not None:
@@ -48,7 +56,7 @@ def fac_cast(s,p):
             elif q<pd+pw+pl+pb and yy+4.5<H and s.free(p,u-.7,u+.7,yy+1.5,yy+4.3): e=int(r.integers(3));wput(s,p,u,yy+4.2,('banw',e),lambda:banw(1.05,2.5,'ban%d'%e,e),n=.12,lm=0);p.det.append((u-.75,u+.75,yy+1.5,yy+4.35));green=0
             if green and s.free(p,u-.9,u+.9,yy,yy+1.8): h_=min((2.3,3.2,4.1)[int(r.integers(3))],round(hi*.8,1));e=int(r.integers(4));_sol(s,p,u-1.05,u+1.05,yy+h_*.7) and wput(s,p,u,yy+h_,('creepu',h_,e),lambda:creepw(2.3,h_,e,'creep',1),n=.02,lm=0)
         for y in ([yb+4.9] if hi>7.2 else [])+([yb+8.4] if hi>11. else []): # upper floors
-            if r.random()<.62 and s.free(p,u-.8,u+.8,y-.2,y+2.4) and y+2.6<H: e=int(r.integers(2));wput(s,p,u,y,('winL',e,tk(t),l),lambda:winL(.95,2.05,.36,e,'lead',0,t,l),.95,2.05,.36);p.det.append((u-.85,u+.85,y-.3,y+2.5))
+            if not inh and r.random()<.62 and s.free(p,u-.8,u+.8,y-.2,y+2.4) and y+2.6<H: e=int(r.integers(2));wput(s,p,u,y,('winL',e,tk(t),l),lambda:winL(.95,2.05,.36,e,'lead',0,t,l),.95,2.05,.36);p.det.append((u-.85,u+.85,y-.3,y+2.5))
 def winS(w=.86,h=1.45,d=.34,seed=0,wt=CST,wl='castle'):
     """small stone window with an iron grille"""
     g=G();reveal(g,w,h,d,wt,wl);z=-d+.02;g.quad((-w/2,0,z),(w/2,0,z),(w/2,h,z),(-w/2,h,z),'atl',W*.8,uv=atl('lead',0,.02,1,.62),n=(0,0,1),k=.7);voussoir(g,w,h-.02,.12,0,.05,.20,7,.0,'ashlar',CST,legs=h,seed=seed);g.box(-w/2-.26,w/2+.26,-.17,0,-.04,.12,'ashlar',CST*.98,.02,skip='k')

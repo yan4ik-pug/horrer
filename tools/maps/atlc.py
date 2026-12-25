@@ -29,12 +29,25 @@ def fallen(w=224,h=160,s=5,n=150):
 def creeper(w=192,h=240,s=7):
     """wild vine in autumn, hangs over the edge of a wall"""
     sf,c=cv(w,h);r=rng(s)
-    for q in range(9):
-        x=w*(q+.5)/9+r.normal()*4;L=h*r.uniform(.45,.98);P=[(x+6*np.sin(t*5+q)+r.normal()*1.2,t*L) for t in np.linspace(0,1,26)];line_(c,P,2.2,.8,col('4a3424'),col('6b4a30'))
+    for q in range(11):
+        t_=(q+.5)/11;x=w*(.13+.74*t_)+r.normal()*4;L=h*r.uniform(.55,.96)*(1-.55*abs(2*t_-1)**2.4);top=h*(.05+.20*abs(2*t_-1)**2.+.05*r.random());P=[(x+6*np.sin(t*5+q)+r.normal()*1.2,top+t*(L-top)) for t in np.linspace(0,1,26)];line_(c,P,2.2,.8,col('4a3424'),col('6b4a30'))
         for i,(a,b) in enumerate(P):
             for k in range(int(5*(1-.45*i/26))+1):
-                l=r.uniform(11,20)*(1-.35*i/26);lobed(c,a+r.normal()*w*.055,b+r.normal()*5,r.uniform(.6,2.5),l,ramp(np.array([np.clip(r.normal()*.25+.45,0,1)]),[(0,'5a1c18'),(.35,'9c2c1e'),(.65,'c4482a'),(.85,'d98a3a'),(1,'7c7a34')])[0]*r.uniform(.62,1.08),3)
+                l=r.uniform(11,20)*(1-.35*i/26);lobed(c,a+r.normal()*w*.055,b+r.normal()*5,r.uniform(.6,2.5),l*.92,ramp(np.array([np.clip(r.normal()*.25+.45,0,1)]),[(0,'5a1c18'),(.35,'9c2c1e'),(.65,'c4482a'),(.85,'d98a3a'),(1,'7c7a34')])[0]*r.uniform(.62,1.08),3)
     return done(sf,w,h)
+def bracken(w=256,h=104,s=41):
+    """frond of bracken in autumn, stem on the left: narrow at the tip, slim leaflets, green to rust"""
+    sf,c=cv(w,h,4);r=rng(s);n=19;X=lambda t:5+t*(w-12);Y=lambda t:h/2+5*np.sin(t*2.4)
+    for i in range(n):
+        t=.06+.92*i/(n-1);L=h*.47*(1-t)**.62*min(1,.55+t*4)+3
+        for sd in (-1,1):
+            a=sd*(1.28-.55*t)+r.normal()*.04;cl=ramp(np.array([np.clip(.15+.75*r.random()*(.4+.8*t),0,1)]),[(0,'6a6a2e'),(.35,'94822f'),(.7,'b8892f'),(1,'a8602a')])[0]*(1.05 if sd<0 else .86);x0,y0=X(t),Y(t);m=max(4,int(L/3.6))
+            for k in range(1,m+1):
+                q=k/m;px,py=x0+np.cos(a)*L*q+4*q*q,y0+np.sin(a)*L*q;l=(9.4*(1-q)**.7+2.4)*(L/(h*.47))**.35
+                for e in (-1,1):
+                    b=a+e*1.05;P=[(px,py),(px+np.cos(b-.5)*l*.55,py+np.sin(b-.5)*l*.55),(px+np.cos(b)*l,py+np.sin(b)*l),(px+np.cos(b+.5)*l*.55,py+np.sin(b+.5)*l*.55)];c.drawPath(path(P),pt(cl*(1.06 if e<0 else .90)*r.uniform(.9,1.06)))
+            line_(c,[(x0,y0),(x0+np.cos(a)*L+4,y0+np.sin(a)*L)],1.5,.5,cl*.7,cl*.8)
+    line_(c,[(X(t),Y(t)) for t in np.linspace(0,1,30)],3.4,.8,col('5e4a24'),col('a88a3c'));return done(sf,w,h)
 def straw(w=224,h=96,s=9):
     sf,c=cv(w,h);r=rng(s)
     for i in range(900):
@@ -49,6 +62,18 @@ def flowers(w=160,h=112,s=11):
         c.drawLine(float(x),float(y),float(x+r.normal()*5),float(h),pt(col('5a6a30'),1,1.1))
         for q in range(6): a=q*1.047+i;c.drawCircle(float(x+k*.8*np.cos(a)),float(y+k*.8*np.sin(a)),float(k*.50),pt(cl*r.uniform(.8,1.05)))
         c.drawCircle(float(x),float(y),float(k*.42),pt(col('7a5a22')))
+    return done(sf,w,h)
+def geran(w=168,h=84,s=23):
+    """geraniums for the boxes under the windows: round leaves, red balls of flowers"""
+    sf,c=cv(w,h,4);r=rng(s)
+    for i in range(95):
+        x,y=w*r.uniform(.05,.95),h*(1-abs(r.normal())*.26-.04);k=r.uniform(5,9.5);cl=ramp(np.array([np.clip(r.random()*.7+.3*(1-y/h),0,1)]),[(0,'26401e'),(.5,'44692c'),(1,'7a9a48')])[0]
+        for q in range(7): a=q*.8976+i;c.drawCircle(float(x+k*.52*np.cos(a)),float(y+k*.52*np.sin(a)),float(k*.42),pt(cl*r.uniform(.88,1.05)))
+        c.drawCircle(float(x),float(y),float(k*.6),pt(cl*.92))
+    for i in range(13):
+        x,y=w*(.06+.88*(i+.5)/13)+r.normal()*3,h*r.uniform(.13,.46);k=r.uniform(5.5,8.5);c.drawLine(float(x),float(y),float(x+r.normal()*5),float(h*.95),pt(col('5a7034'),1,1.3));b=col(['c8281e','d8442e','b81e24','e0685a'][i%4])
+        for q in range(20):
+            a,d=r.uniform(0,6.283),k*np.sqrt(r.random());c.drawCircle(float(x+d*np.cos(a)),float(y+d*np.sin(a)*.86),float(r.uniform(1.5,2.5)),pt(b*r.uniform(.68,1.10)*(1.1-.35*(np.sin(a)*d/k>0))))
     return done(sf,w,h)
 def _wear(sf,w,h,s,a=.10):
     c,al=done(sf,w,h);r=rng(s);n=blur(r.normal(size=(h,w)),1.2);n/=n.std();m=blur(r.normal(size=(h,w)),10);m/=m.std();y,x=np.mgrid[0:h,0:w];return np.clip(c*(1+.035*n+a*m*.5+.06*np.sin(x*.42+1.3*np.sin(y*.02)))[...,None],0,1),al
@@ -140,7 +165,7 @@ def make():
     rs('ivy',144,180);rs('A',128,128);rs('B',128,128);rs('grass',208,130);rs('stain',112,90);rs('post1',84,112);rs('post2',84,112);rs('arrow',112,84)
     I['maple']=crownl(224,224,31,620,[(0,'6a2a14'),(.3,'a8441c'),(.55,'cc6a24'),(.8,'e09a38'),(1,'ecc25a')]);I['birch']=leaves(224,224,33,1500,[(0,'6e5a1c'),(.4,'a8862a'),(.75,'cda83c'),(1,'e6ca6a')],(11,19),.42);I['oakg']=crownl(224,224,35,640,[(0,'3a4420'),(.4,'5f6a2c'),(.75,'8c8a3a'),(1,'b89c48')],(15,26),4)
     p=atlb.pine(512,3);I['pine']=(p[0],p[1]);rs('pine',320,160);c,a=I['pine'];y=(c*[.3,.59,.11]).sum(-1);gr=ramp(np.clip((y-.12)*1.2,0,1),[(0,'1d2c1c'),(.4,'33482a'),(1,'5c7040')]);I['pine']=(gr,a)
-    I['creep']=creeper();I['fallen']=fallen();I['straw']=straw();I['flow']=flowers();I['fern']=fern(256,104,41);c,a=I['fern'];y=(c*[.3,.59,.11]).sum(-1);I['fern']=(ramp(np.clip(y*1.7,0,1),[(0,'4a3a1c'),(.5,'8a7434'),(1,'c0a452')]),a)
+    I['creep']=creeper();I['fallen']=fallen();I['straw']=straw();I['flow']=flowers();I['gera']=geran();I['fern']=bracken()
     I['ban0']=banner();I['ban1']=banner(112,256,14,'24464a','e6dcc0',1,'c9a24a');I['ban2']=banner(112,256,15,'d8c8a0','7a1f1c',0,'7a1f1c');I['tap']=tapestry();I['shi0']=shield();I['shi1']=shield(96,112,18,'24464a','e6dcc0',1);I['shi2']=shield(96,112,19,'c9a24a','5a1f1c',2)
     I['rose']=rose();I['lead']=leaded();I['glassc']=glassc(112,208);I['wattle']=wattle()
     I['trM']=broad(112,136,61,[(0,'4a1f10'),(.35,'9a4218'),(.65,'cf7428'),(1,'eeb452')]);I['trB']=broad(96,136,62,[(0,'5a4a1a'),(.4,'a08430'),(.75,'d0ac40'),(1,'eed67a')],1.);I['trO']=broad(112,136,63,[(0,'2a3018'),(.4,'566028'),(.75,'8a8a3a'),(1,'bcae58')]);I['trR']=broad(112,136,64,[(0,'3c120e'),(.4,'86281a'),(.75,'b84a26'),(1,'de8840')])

@@ -3,7 +3,7 @@
 const GL2=R.capabilities.isWebGL2&&'DecompressionStream' in window?R.getContext():null,V2={m:null,want:-1,lay:[],pg:0,bad:{},pr:null,by:{},im:{},z:1};
 const V2T={i1:Int8Array,u1:Uint8Array,i2:Int16Array,u2:Uint16Array,i4:Int32Array,u4:Uint32Array,f4:Float32Array};
 // depth of the relief of every surface in metres
-const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0,snow:.024,rock:.05,brickw:.014,atlb:.004,zel:.003,carv:.012,roofg:.03,grass:.02,terra:.006,atlo:.004,moss:.02,later:.02,relief:.03,pavem:.02,mud:.02,bark:.02,thatch:.02,atlj:.004};
+const V2D={plaster:.007,brick:.014,ashlar:.018,rubble:.045,pave:.02,sand:.02,dirt:.022,wood:.011,pwood:.007,metal:.004,corr:.03,cloth:.004,tiles:.007,conc:.007,plain:0,atl:.004,brickr:.014,slab:.018,cont:.006,asph:.008,gravel:.03,plate:.008,atlp:.004,metalp:.004,corrp:.03,water:0,snow:.024,rock:.05,brickw:.014,atlb:.004,zel:.003,carv:.012,roofg:.03,grass:.02,terra:.006,atlo:.004,moss:.02,later:.02,relief:.03,pavem:.02,mud:.02,bark:.02,thatch:.02,atlj:.004,castle:.026,cobble:.028,rooft:.03,oak:.012,atlc:.004};
 const V2F=[.12,400,60,330];
 function v2sec(h,B,k){const [o,r,c,t,d]=h.s[k],n=r*c,A=new V2T[t](n),w=A.BYTES_PER_ELEMENT,U=new Uint8Array(A.buffer);for(let p=0;p<w;p++){const q=o+p*n;for(let e=0,j=p;e<n;e++,j+=w)U[j]=B[q+e]}
  if(d)for(let i=0;i<c;i++)for(let e=i*r+1,z=(i+1)*r;e<z;e++)A[e]+=A[e-1];return A}

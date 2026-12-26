@@ -28,7 +28,7 @@ const kS=crypto.subtle.importKey('jwk',KEYS.s,{name:'ECDSA',namedCurve:'P-256'},
 async function take(t){try{const o=JSON.parse(t);if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await kV,Uint8Array.from(atob(o.s),c=>c.charCodeAt(0)),E.encode(o.d)))return 0;const d=JSON.parse(o.d);if(d.n>B.n){B=d;M=t;store('shtBL',t);S.forEach(s=>s.ok&&s.keep(BNT+'b',E.encode(M)));show()}return d.n}catch(e){return 0}}
 async function got(t,a,kept,line){if(t==BNT+'b'){const n=await take(TD.decode(a));if(n<B.n&&M)line.keep(BNT+'b',E.encode(M));return}
  if(!t.startsWith(BNT+'p/')||a.length!=256)return;try{const o=JSON.parse(TD.decode(await crypto.subtle.decrypt('RSA-OAEP',await kR,a)));if(!/^\d{5,9}$/.test(o.u)||typeof o.n!='string')return;const now=Date.now(),was=PL[t],at=kept?Math.min(now,+o.t||0):now;
-  if(now-at>5184e6){line.keep(t,[]);return}if(was&&(was.o||0)>=o.t){if(!kept&&was.o===o.t)was.t=now;return}if(!was&&Object.keys(PL).length>5000)return;PL[t]={u:o.u,n:o.n.slice(0,14),s:o.s|0,g:o.g|0,m:o.m|0,t:at,o:+o.t||0};later()}catch(e){}}
+ if(was&&(was.o||0)>=o.t){if(!kept&&was.o===o.t)was.t=now;return}if(!was&&Object.keys(PL).length>20000)return;PL[t]={u:o.u,n:o.n.slice(0,14),s:o.s|0,g:o.g|0,m:o.m|0,t:at,o:+o.t||0};later()}catch(e){}}
 let lt=0;const later=()=>{if(!lt)lt=setTimeout(()=>{lt=0;store('shtPL',PL);show()},250)};
 // what he does, in words
 const doing=p=>!online(p)?p.t?'Був у грі '+D(p.t):'Ще не відкривав оновлену гру':p.s==1?'У кімнаті з другом':p.s==2?'Матч із другом · '+(MAPS[p.m]||''):p.s==3?'Грає з ботами · '+(GMN[p.g]||'')+' · '+(MAPS[p.m]||''):'У меню';

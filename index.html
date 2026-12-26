@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Штурм: Пустеля</title>
-<meta name="claude:search" content="Браузерний 3D-шутер від першої особи українською мовою для телефона й комп’ютера. Гравець обирає одну з 7 карт і режим (5 на 5 із закладанням заряду, змагальний, 2 на 2, перегони озброєнь, кубок), купує зброю, стріляє, кидає гранати й збирає скіни. Реалістичні карти: пустеля, порт, база, оаза, руїни, фортеця, завод. Інші назви: Штурм Пустеля, стрілялка, тактичний шутер, FPS game, shooter.">
+<meta name="claude:search" content="Браузерний 3D-шутер від першої особи українською мовою для телефона й комп’ютера. Гравець обирає одну з 7 карт і режим (5 на 5 із закладанням заряду, змагальний, 2 на 2, перегони озброєнь, кубок), купує зброю, стріляє, кидає гранати й збирає скіни. Суперники — боти, а на сайті гри й у встановленій програмі можна зіграти онлайн із другом: разом проти ботів або один проти одного. Реалістичні карти: пустеля, порт, база, оаза, руїни, фортеця, завод. Інші назви: Штурм Пустеля, стрілялка, тактичний шутер, FPS game, shooter.">
 <style>
 /* VOICE: tense, dusty, military poster
    IDEA: a sun-bleached desert compound seen through a rifle sight
@@ -3366,7 +3366,7 @@ addEventListener('online',lkWake);document.addEventListener('visibilitychange',(
 // One phone keeps the game (the host): bots, score, time, charge. Everybody moves himself, counts his own health and decides what his bullets hit.
 // ON.on: 0 alone, 1 in the room, 2 the match loads, 3 the match; ON.M this phone keeps the running match, ON.G it follows one
 var ON={on:0,host:0,M:false,G:false,code:'',H:new Map(),E:new Map(),me:0,tm:0,vs:0,bt:0,rn:0,dm:[0,0],sh:[],sn:0,nn:0,wait:[],raw:0,kw:null,ui:0,srv:0};
-const ONV='26.12.26 18:15',HOWS=[null,'ножем','гранатою','вогнем','вибух заряду'],howN=h=>Math.max(0,HOWS.indexOf(h));
+const ONV='26.12.26 18:22',HOWS=[null,'ножем','гранатою','вогнем','вибух заряду'],howN=h=>Math.max(0,HOWS.indexOf(h));
 // ON.run: the match stands, its rounds are laid out by the host's word
 const onSet=v=>{ON.on=v;if(v<3)ON.run=0;ON.M=v>1&&!!ON.host;ON.G=v>1&&!ON.host;document.body.classList.toggle('inon',v>1)};
 const onN=(v,d=0)=>typeof v=='number'&&isFinite(v)?v:d,onI=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,onT=(v,n=14)=>typeof v=='string'?v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').slice(0,n):'';
@@ -4044,7 +4044,7 @@ const MBs=n=>Math.round(n/1048576);
 function dlUI(){const b=$('dlR');if(!b)return;const t=DLA.ok?'Гра вся на телефоні, інтернет не потрібен':DLA.on?(DLA.z?'Завантажую: '+MBs(DLA.got)+' із '+MBs(DLA.z)+' МБ':'Рахую файли…'):DLA.err?'Не все завантажилось':'Працюватиме без інтернету';if(b.lastT!==t){b.lastT=t;b.querySelector('small').textContent=t}b.querySelector('button').style.display=DLA.ok||DLA.on?'none':'';b.querySelector('.bar').style.display=DLA.on?'':'none';b.querySelector('.bar i').style.transform='scaleX('+(DLA.z?DLA.got/DLA.z:0)+')'}
 // settings: the app, the carrying of progress
 {const s=$('sets').parentNode,d=document.createElement('div');d.className='apx';d.innerHTML=(SITE?'<div class="apr" id="dlR"><span><b>Гра без інтернету</b><small></small><i class="bar"><i></i></i></span><button>Завантажити</button></div>':'')+'<div class="apr"><span><b>Перенести прогрес</b><small>скіни, гроші, звання</small></span><button id="prB">Код</button></div>';s.insertBefore(d,s.children[1]);if(SITE){$('dlR').querySelector('button').onclick=dlAll;dlUI()}
- {const v=document.createElement('small'),f=()=>{v.textContent='Версія 26.12.26 18:15 · екран '+SCR.w+'×'+SCR.h+(SCR.g?' · сторінка '+(SCR.h-SCR.g)+' · крок '+SCR.n:SCR.hl?' · крок '+SCR.hl:'')+(SET.dq?' · чіткість '+SET.dq+'x'+(RCL_.b?' ('+RCL_.a.toFixed(1)+' / '+RCL_.b.toFixed(1)+' мс)':''):'')};v.className='verl';s.append(v);f();SCR.f.push(f);$('tabs').addEventListener('click',f)}
+ {const v=document.createElement('small'),f=()=>{v.textContent='Версія 26.12.26 18:22 · екран '+SCR.w+'×'+SCR.h+(SCR.g?' · сторінка '+(SCR.h-SCR.g)+' · крок '+SCR.n:SCR.hl?' · крок '+SCR.hl:'')+(SET.dq?' · чіткість '+SET.dq+'x'+(RCL_.b?' ('+RCL_.a.toFixed(1)+' / '+RCL_.b.toFixed(1)+' мс)':''):'')};v.className='verl';s.append(v);f();SCR.f.push(f);$('tabs').addEventListener('click',f)}
  $('prB').onclick=async()=>{const q=sheet('prS','<h2>Перенести прогрес</h2><p>Це твій код. Скопіюй його і встав у грі на іншому телефоні.</p><textarea class="pc1" readonly rows="2"></textarea><p>Маєш код звідти? Встав сюди:</p><div class="pin"><input type="text" placeholder="Код" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Прийняти</button></div><small class="per"></small>'),t=q.querySelector('.pc1');t.value=await progCode();t.onclick=()=>{t.focus();t.setSelectionRange(0,99999)};
   q.querySelector('.pin button').onclick=async()=>{const e=q.querySelector('.per'),o=await BOOT.dec(q.querySelector('.pin input').value.trim().replace(/^.*[?&]p=/,'').replace(/#.*$/,''));if(!o){e.textContent='Код не підходить. Скопіюй його повністю.';return}
    if(!q._s){q._s=1;e.textContent='Теперішній прогрес заміниться. Натисни «Прийняти» ще раз.';return}BOOT.put(o);BOOT.frozen=1;location.reload()}}}

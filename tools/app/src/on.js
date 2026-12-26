@@ -13,8 +13,8 @@ const onId=e=>!e?-1:e.isP?ON.me:e.nid??-1,onEnt=i=>i===ON.me?P:ON.host?(i>0&&i<8
 const onSend1=(h,o)=>{if(h&&h.pr)lkRel(h.pr,o)},onAll=(o,no)=>{for(const h of ON.H.values())if(h.pr&&h.st>1&&h!==no)lkRel(h.pr,o)};
 const onSkins=()=>{const o={};W.forEach((w,i)=>{const s=skinFor(i);if(s>1&&!DEF.includes(s))o[i]=s});return o};
 const onUid=(()=>{let v='';try{v=localStorage.getItem('shtDev')||'';if(!/^[a-z0-9]{8,12}$/.test(v)){v=(lkRnd().toString(36)+lkRnd().toString(36)+'00000000').slice(0,10);localStorage.setItem('shtDev',v)}}catch(e){}return v||lkRnd().toString(36)})();
-const onMine=()=>({n:ACC.n||'Гравець',id:onUid,a:Math.max(0,ACC.a),ag:[SK[eqA[0]].ag,SK[eqA[1]].ag],kt:onI(SK[equip[2]].kt,0,8),sk:onSkins()});
-const onWho=o=>({n:onT(o.n)||'Гравець',id:onT(String(o.id||''),12),a:onI(o.a,0,13),ag:[0,1].map(s=>{const g=Array.isArray(o.ag)?o.ag[s]:-1;return AG[g]&&AG[g].side==s?g:AG.findIndex(q=>q.side==s)}),kt:onI(o.kt,0,8),sk:o.sk&&typeof o.sk=='object'?Object.fromEntries(Object.entries(o.sk).filter(([i,s])=>W[+i]&&Number.isInteger(s)&&SK[s]&&(+i==5?SK[s].w==2:SK[s].w<2)).slice(0,30).map(([i,s])=>[+i,s])):{}});
+const onMine=()=>({n:ACC.n||'Гравець',id:onUid,u:ACC.id,a:Math.max(0,ACC.a),ag:[SK[eqA[0]].ag,SK[eqA[1]].ag],kt:onI(SK[equip[2]].kt,0,8),sk:onSkins()});
+const onWho=o=>({n:onT(o.n)||'Гравець',id:onT(String(o.id||''),12),u:/^\d{5,9}$/.test(o.u)?String(o.u):'',a:onI(o.a,0,13),ag:[0,1].map(s=>{const g=Array.isArray(o.ag)?o.ag[s]:-1;return AG[g]&&AG[g].side==s?g:AG.findIndex(q=>q.side==s)}),kt:onI(o.kt,0,8),sk:o.sk&&typeof o.sk=='object'?Object.fromEntries(Object.entries(o.sk).filter(([i,s])=>W[+i]&&Number.isInteger(s)&&SK[s]&&(+i==5?SK[s].w==2:SK[s].w<2)).slice(0,30).map(([i,s])=>[+i,s])):{}});
 const onVn=v=>{const m=/(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(v);return m?+m[3]*1e8+ +m[2]*1e6+ +m[1]*1e4+ +m[4]*100+ +m[5]:0};
 const onKeep=()=>{try{if(ON.on)localStorage.setItem('shtG',(ON.host?'h':'g')+ON.code+Date.now());else localStorage.removeItem('shtG')}catch(e){}};
 const ONF={
@@ -25,8 +25,8 @@ const ONF={
  gone(p,said){if(ON.host){const h=onGs().find(h=>h.pr===p);if(h)onGone(h,said)}else if(p===ON.pr){ON.pr=null;if(ON.on>1){onLeave();onNote('Друг вийшов із гри. Матч закінчено.')}else{ON.err=said?'end':'lost';ON.H.clear();onUI();if(ON.on)onAgain()}}},
  info(n){ON.srv=n;onUI()},no(){ON.err='full';onUI()},
  full(id){return !LK.P.has(id)&&LK.P.size>=4}};
-function onHost(code){onLeave();Object.assign(ON,{host:1,code:code||String(1e5+lkRnd()%9e5),me:0,tm:0,err:'',ui:1,t0:performance.now(),vd:0});onSet(1);ON.H.set(0,{i:0,tm:0,...onMine(),p:ACC.p});onKeep();lkOpen(1,ON.code,ONF);onUI()}
-function onJoin(code){onLeave();Object.assign(ON,{host:0,code,me:-1,tm:0,err:'',ui:1,t0:performance.now(),vd:0,pr:null,lob:null});onSet(1);onKeep();lkOpen(0,code,ONF);onUI()}
+function onHost(code){onLeave();if(banStop())return;Object.assign(ON,{host:1,code:code||String(1e5+lkRnd()%9e5),me:0,tm:0,err:'',ui:1,t0:performance.now(),vd:0});onSet(1);ON.H.set(0,{i:0,tm:0,...onMine(),p:ACC.p});onKeep();lkOpen(1,ON.code,ONF);onUI()}
+function onJoin(code){onLeave();if(banStop())return;Object.assign(ON,{host:0,code,me:-1,tm:0,err:'',ui:1,t0:performance.now(),vd:0,pr:null,lob:null});onSet(1);onKeep();lkOpen(0,code,ONF);onUI()}
 // the room went away while nobody played: the guest keeps calling
 function onAgain(){const c=ON.code;clearTimeout(ON.ta);ON.ta=setTimeout(()=>{if(ON.on==1&&!ON.host&&!ON.pr&&!LK.P.size)lkOpen(0,c,ONF)},900)}
 function onLeave(){const was=ON.on;if(!was)return;lkClose();clearTimeout(ON.ta);onSet(0);onFree();for(const h of ON.H.values())onTagOff(h);ON.H.clear();ON.E.clear();ON.pr=null;ON.r=null;ON.host=0;ON.me=0;ON.tm=0;ON.wait=[];onKeep();if(was>1)onMenuBack();applyGM(gm);onUI();onHud()}
@@ -37,12 +37,13 @@ function onMenuBack(){onStop();state='menu';needNew=true;clearFires();smokeZ.len
 const onNote=t=>{const q=sheet('onS','<h2>Гра з другом</h2><p></p><a class="sgo">Добре</a>');q.querySelector('p').textContent=t;q.querySelector('.sgo').onclick=()=>q.classList.remove('on')};
 // ---- the room ----
 const onCap=()=>gm==2?(ON.vs?4:2):5;
-function onLob(){if(!ON.host||!ON.on)return;const L=[...ON.H.values()].map(h=>({i:h.i,n:h.n,a:h.a,tm:h.tm,ag:h.ag,kt:h.kt,sk:h.sk,pg:h.pr?Math.round(h.pr.rtt):0,aw:h.pr&&h.pr.aw?1:0}));for(const h of onGs())onSend1(h,{k:'lob',L,you:h.i,tm:h.tm,gm,mp:mapI,vs:ON.vs,bt:ON.bt,on:ON.on});onUI()}
+function onLob(){if(!ON.host||!ON.on)return;const L=[...ON.H.values()].map(h=>({i:h.i,n:h.n,u:h.u,a:h.a,tm:h.tm,ag:h.ag,kt:h.kt,sk:h.sk,pg:h.pr?Math.round(h.pr.rtt):0,aw:h.pr&&h.pr.aw?1:0}));for(const h of onGs())onSend1(h,{k:'lob',L,you:h.i,tm:h.tm,gm,mp:mapI,vs:ON.vs,bt:ON.bt,on:ON.on});onUI()}
 const onTeam=()=>{const g=onGs();if(!ON.vs)return 0;const a=g.filter(h=>h.tm==1).length;return a<=g.length-a?1:0};
 function onHi(p,o){if(o.v!==ONV){lkRel(p,{k:'ver',v:ONV});ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
+ if(banOf(String(o.u))){banKick(p);return}
  let h=onGs().find(h=>h.pr===p||h.id&&h.id===String(o.id));if(h){const old=h.pr;h.pr=p;Object.assign(h,onWho(o));if(old&&old!==p)lkDrop(old);h.st=0}
  else{const i=[1,2,3,4].find(i=>!ON.H.has(i));if(!i){lkRel(p,{k:'full'});return}h={i,tm:onTeam(),pr:p,st:0,k:0,d:0,lv:0,b:null,...onWho(o)};ON.H.set(i,h)}
- p.ph=new Set();ON.vd=0;onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}
+ p.ph=new Set();ON.vd=0;banMet(h);onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}
 function onHostGot(p,o){if(o.k=='hi')return onHi(p,o);const h=onGs().find(h=>h.pr===p);if(!h)return;
  if(o.k=='ph'){if(typeof o.p=='string'&&o.p.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p)){h.p=o.p;onUI()}}
  else if(o.k=='me'){Object.assign(h,onWho(o));onLob()}
@@ -87,9 +88,10 @@ function onGone(h,said){const b=h.b;onTagOff(h);ON.H.delete(h.i);if(ON.M){for(co
   if(!onGs().some(x=>x.pr)){if(ON.on==2){onRoom();return}say(h.n+' вийшов. Далі грають боти',2600)}else say(h.n+' вийшов',2000)}onLob()}
 // ---- the guest ----
 function onGuestGot(o){const k=o.k;
- if(k=='lob'){ON.me=onI(o.you,1,4,ON.me);ON.tm=o.tm?1:0;const S=new Set();for(const e of (Array.isArray(o.L)?o.L:[]).slice(0,5)){const i=onI(e.i,0,4);S.add(i);const h=ON.H.get(i)||{i,k:0,d:0};Object.assign(h,onWho(e),{tm:e.tm?1:0,pg:onI(e.pg,0,99999),aw:e.aw});ON.H.set(i,h)}for(const [i,h] of ON.H)if(!S.has(i)){onTagOff(h);ON.H.delete(i)}
+ if(k=='lob'){ON.me=onI(o.you,1,4,ON.me);ON.tm=o.tm?1:0;const S=new Set();for(const e of (Array.isArray(o.L)?o.L:[]).slice(0,5)){const i=onI(e.i,0,4);S.add(i);const h=ON.H.get(i)||{i,k:0,d:0};Object.assign(h,onWho(e),{tm:e.tm?1:0,pg:onI(e.pg,0,99999),aw:e.aw});ON.H.set(i,h);if(i!==ON.me)banMet(h)}if(banHost())return;for(const [i,h] of ON.H)if(!S.has(i)){onTagOff(h);ON.H.delete(i)}
   ON.lob={gm:onI(o.gm,0,5),mp:onI(o.mp,0,MAPS.length-1),on:o.on};ON.vs=o.vs?1:0;ON.bt=o.bt?1:0;ON.err='';if(ON.on==1&&state!=='play'){clearTimeout(ON.pm);ON.pm=setTimeout(()=>{if(ON.on==1&&!ON.host&&ON.lob&&mapI!==ON.lob.mp)onMap(ON.lob.mp)},500);onAgs().forEach(n=>agGet(n))}onUI();return}
  if(k=='ver'){ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
+ if(k=='ban'){onLeave();ON.ui=0;onUI();banNote();banLoad();return}
  if(k=='full'){ON.err='full';onUI();return}
  if(k=='ph'){const h=ON.H.get(o.i);if(h&&typeof o.p=='string'&&o.p.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p)){h.p=o.p;onUI()}return}
  if(k=='st'){const g=onI(o.gm,0,4,-1),m=onI(o.mp,0,MAPS.length-1,-1);if(g<0||m<0)return;onStop();onFree();state='menu';ON.vs=o.vs?1:0;ON.bt=o.bt?1:0;Object.assign(ON,{r:null,go:0,t1:0,t2:0,wait:[],over:0,ds:'',dm:[0,0],sh:[],late:0,dn:[]});for(const h of ON.H.values())h.lv=h.k=h.d=0;onSet(2);applyGM(g);document.querySelectorAll('#modeSel button').forEach(x=>x.classList.toggle('sel',+x.dataset.g===g));if(mapI!==m)onMap(m);ON.ui=0;onUI();needNew=true;mlOpen();return}
@@ -211,7 +213,7 @@ function onResume(){$('menu').style.display='none';if(touch)$('ctl').style.displ
 const ICO={two:'<svg viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 19c.4-3.600 2.700-5.500 6-5.500s5.600 1.900 6 5.500"/><circle cx="16.800" cy="9" r="2.500"/><path d="M16.700 13.600c2.700 0 4.500 1.500 4.900 4.400"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>'},onDg=c=>c.slice(0,3)+' '+c.slice(3);
 const onLink=()=>APPU+'?g='+ON.code;
 function onOpen(){auUnlock();if(!SITE){const q=sheet('onS','<h2>Гра з другом</h2><p>Грати по мережі можна в самій програмі або на сайті гри: всередині Claude телефонам не дають з’єднатися. Скіни, гроші й нік перейдуть разом із тобою.</p><a class="sgo" target="_blank" rel="noopener">Відкрити гру</a>'),a=q.querySelector('.sgo');a.href=APPU+progTail();progCode().then(c=>a.href=APPU+'?p='+c+progTail());return}
- if(ON.on>1){onMenu();return}ON.ui=1;ON.sg='';onUI()}
+ if(ON.on>1){onMenu();return}if(banStop())return;ON.ui=1;ON.sg='';onUI()}
 function onShut(){if(ON.on==1&&ON.H.size>1&&!onShut.t){const b=$('onl').querySelector('.ox');b.classList.add('sure');b.textContent='Вийти?';onShut.t=setTimeout(()=>{onShut.t=0;ON.sg='';onUI()},2600);return}clearTimeout(onShut.t);onShut.t=0;ON.ui=0;if(ON.on)onLeave();else onUI()}
 async function onShare(copy,b){const u=onLink(),t='Заходь грати зі мною у «Штурм: Пустеля». Код: '+ON.code;if(!copy&&navigator.share){try{await navigator.share({title:'Штурм: Пустеля',text:t,url:u})}catch(e){}return}
  let ok=0;try{await navigator.clipboard.writeText(t+' '+u);ok=1}catch(e){const a=document.createElement('textarea');a.value=t+' '+u;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}const o=b.textContent;b.textContent=ok?'Скопійовано':'Не вийшло';setTimeout(()=>{b.textContent=o},1500)}
@@ -224,7 +226,7 @@ function onUI(){let q=$('onl');if(!ON.ui){if(q)q.classList.remove('on');return}i
  if(!ON.on){q.innerHTML=top('<div class="ob ch"><div class="oc"><b>Створити гру</b><p>Отримаєш код і посилання. Надішли їх другу, і він зайде до тебе.</p><button class="o1" id="onNew">Створити</button></div><div class="oc"><b>У мене є код</b><p>Введи шість цифр, які надіслав друг.</p><input id="onIn" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="000 000" autocomplete="off" aria-label="Код гри"><button class="o1" id="onEn" disabled>Зайти</button></div></div>');
   $('onNew').onclick=()=>{auUnlock();if(gm==5)document.querySelector('#modeSel [data-g="1"]').click();onHost()};const i=$('onIn'),e=$('onEn'),go=()=>{const c=i.value.replace(/\D/g,'');if(c.length==6){auUnlock();i.blur();onJoin(c)}};i.oninput=()=>{const c=i.value.replace(/\D/g,'').slice(0,6);i.value=c.length>3?onDg(c):c;e.disabled=c.length!=6};i.onkeydown=x=>{x.stopPropagation();if(x.key=='Enter')go()};e.onclick=go}
  else{const err=ON.vd==1?['Твоя гра старіша за гру друга.','Оновити гру']:ON.vd==2?['У друга старіша версія. Хай він повністю закриє гру й відкриє знову.']:ON.err=='full'?['У цій грі вже немає вільних місць.']:ON.err=='end'?['Друг закрив кімнату. Чекаю, чи відкриє знову…']:ON.err=='lost'?['Зв’язок зник. Пробую ще раз…']:slow?['Немає зв’язку. Перевір інтернет, я пробую далі.']:far?['Поки не знаходжу гру з цим кодом. Перевір цифри і чи відкрита гра в друга.']:null;
-  const pl=H.map(h=>'<li'+(h.i===ON.me?' class="me"':'')+(ON.vs?' data-t="'+(h.tm?1:0)+'"':'')+'><i data-av="'+h.i+'"></i><span><b data-n="'+h.i+'"></b><small data-pg="'+h.i+'"></small></span>'+(ON.vs?'<em>'+(h.tm?'Команда 2':'Команда 1')+'</em>':'')+'</li>').join('')+(H.length<2?'<li class="wt"><i></i><span><b>'+(ON.host?ON.srv?'Чекаю друга':'Під’єднуюсь':'Шукаю гру')+'</b></span></li>':'');
+  const pl=H.map(h=>'<li'+(h.i===ON.me?' class="me"':'')+(ON.vs?' data-t="'+(h.tm?1:0)+'"':'')+'><i data-av="'+h.i+'"></i><span><b data-n="'+h.i+'"></b><small data-pg="'+h.i+'"></small> <small class="uid">'+(h.u?'ID '+h.u:'')+'</small></span>'+(ON.vs?'<em>'+(h.tm?'Команда 2':'Команда 1')+'</em>':'')+'</li>').join('')+(H.length<2?'<li class="wt"><i></i><span><b>'+(ON.host?ON.srv?'Чекаю друга':'Під’єднуюсь':'Шукаю гру')+'</b></span></li>':'');
   const L='<div class="ol"><div class="ok"><small>Код гри</small><b>'+onDg(ON.code)+'</b></div>'+(ON.host?'<div class="or"><button class="o1" id="onSh">Надіслати другу</button><button class="o2" id="onCp">Копіювати</button></div>':'')+(err?'<p class="oe">'+err[0]+(err[1]?' <button class="o2" id="onUp">'+err[1]+'</button>':'')+'</p>':'')+'<ul class="op">'+pl+'</ul></div>';
   const sel=(id,A,c)=>'<div class="os" id="'+id+'">'+A.map(([v,n])=>'<button data-v="'+v+'"'+(v===c?' class="sel"':'')+'>'+n+'</button>').join('')+'</div>';
   const many=H.length>onCap();

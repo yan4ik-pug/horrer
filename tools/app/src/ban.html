@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src https://api.github.com;base-uri 'none';form-action 'none'">
+<title>Штурм: блокування гравців</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0b0f14;color:#eef2f6;font:16px/1.45 Rubik,system-ui,sans-serif;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:620px;margin:auto;display:grid;gap:26px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 10px}a{color:#8cc4ff}p{margin:0 0 10px;color:#b9c4d0}ol{margin:0 0 14px;padding-left:22px;color:#b9c4d0}li{margin:5px 0}ol b{color:#eef2f6}
+form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:14px;color:#b9c4d0}
+input,select,button{font:inherit;min-height:46px;border-radius:9px}input,select{width:100%;border:1px solid #394655;background:#121922;color:#fff;padding:0 12px;font-size:16px}
+button{border:0;padding:0 16px;font-weight:600;background:#25303d;color:#eef2f6;cursor:pointer}button.red{background:#c9342b;color:#fff}button.green{background:#1f7a46;color:#fff}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #8cc4ff;outline-offset:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ul{list-style:none;margin:0;padding:0}ul li{display:flex;align-items:center;gap:12px;padding:10px 0;margin:0;border-top:1px solid #222c38}ul span{flex:1;min-width:0;overflow-wrap:anywhere}ul b{display:block}ul small{color:#9aa7b5;font-size:13.5px}
+#st{min-height:24px;margin:0}#st.er{color:#ff9d94}#st.ok{color:#7fe0a4}
+</style></head><body><main>
+<header><h1>Блокування гравців</h1><a href="./">До гри</a></header>
+<section id="in" hidden><h2>Вхід</h2><p>Потрібен ключ GitHub. Без нього ніхто інший не зможе нікого заблокувати.</p>
+<ol><li>Відкрий <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">створення ключа на GitHub</a></li><li>Repository access: <b>Only select repositories</b>, обери <b>horrer</b></li><li>Permissions, Repository permissions: <b>Contents</b>, <b>Read and write</b></li><li>Натисни <b>Generate token</b>, скопіюй ключ і встав сюди</li></ol>
+<form id="fi"><label>Ключ<input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required></label><button class="green">Увійти</button></form></section>
+<p id="st" role="status"></p>
+<div id="ad" hidden style="display:grid;gap:26px">
+<section><h2>Заблокувати</h2><form id="fb"><div class="two"><label>ID гравця<input id="id" inputmode="numeric" maxlength="9" placeholder="12345678" autocomplete="off" required></label><label>Нік<input id="nm" maxlength="14" autocomplete="off" placeholder="Необов’язково"></label></div>
+<div class="two"><label>Причина<input id="rs" maxlength="60" value="Чіти" autocomplete="off"></label><label>На скільки<select id="dr"><option value="0">Назавжди</option><option value="1">1 день</option><option value="7">7 днів</option><option value="30">30 днів</option></select></label></div><button class="red">Заблокувати</button></form></section>
+<section><h2>Заблоковані</h2><ul id="bl"></ul></section>
+<section><h2>Нещодавно грали з тобою</h2><ul id="mt"></ul></section>
+<section><button id="out">Забути ключ на цьому пристрої</button></section></div>
+</main><script>
+const A='https://api.github.com/repos/yan4ik-pug/horrer/',F='contents/bans.json',$=i=>document.getElementById(i),KEY='shtAdm';let key='',bans={},busy=0;
+try{key=localStorage.getItem(KEY)||''}catch(e){}
+const st=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
+class Er extends Error{constructor(s,m){super(m);this.s=s}}
+async function api(p,m,b){let r;try{r=await fetch(A+p,{method:m||'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,Accept:'application/vnd.github+json'},body:b?JSON.stringify(b):undefined})}catch(e){throw new Er(0,'Немає зв’язку з GitHub. Перевір інтернет.')}
+ if(!r.ok)throw new Er(r.status,r.status==401?'Ключ не підходить або його термін минув.':r.status==403?'Ключ не має дозволу. Потрібно Contents: Read and write для horrer.':'GitHub відповів помилкою '+r.status+'.');return r.json()}
+const enc=o=>{let s='';for(const c of new TextEncoder().encode(JSON.stringify(o,null,1)+'\n'))s+=String.fromCharCode(c);return btoa(s)},dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+// the list with its mark; null when the branch or the file is not there yet
+async function read(){try{const r=await api(F+'?ref=bans'),o=dec(r.content);if(!o||typeof o.bans!='object'||!o.bans)throw new Er(1,'Файл bans.json пошкоджено, я його не чіпаю.');return{sha:r.sha,bans:o.bans}}catch(e){if(e.s===404)return null;if(e.s==null)throw new Er(1,'Файл bans.json пошкоджено, я його не чіпаю.');throw e}}
+// a branch of its own with one file, apart from the game
+async function make(b){const t=await api('git/trees','POST',{tree:[{path:'bans.json',mode:'100644',type:'blob',content:JSON.stringify({v:1,bans:b},null,1)+'\n'}]}),c=await api('git/commits','POST',{message:'Bans',tree:t.sha,parents:[]});await api('git/refs','POST',{ref:'refs/heads/bans',sha:c.sha})}
+// every change is made on the newest list; if another phone was quicker, once more
+async function change(f,msg){for(let n=0;;n++){const o=await read(),b=o?o.bans:{};f(b);try{if(o)await api(F,'PUT',{message:msg,branch:'bans',sha:o.sha,content:enc({v:1,bans:b})});else await make(b);bans=b;return}catch(e){if((e.s!==409&&e.s!==422)||n>2)throw e;await new Promise(r=>setTimeout(r,500))}}}
+const D=t=>new Date(t).toLocaleString('uk',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),live=b=>b&&(!b.e||b.e>Date.now());
+function row(u,h,s,t,c,f){const l=document.createElement('li'),x=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small'),q=document.createElement('button');b.textContent=h;m.textContent=s;x.append(b,m);q.textContent=t;q.className=c;q.disabled=!!busy;q.onclick=f;l.append(x,q);u.append(l)}
+function none(u,t){if(u.children.length)return;const l=document.createElement('li');l.textContent=t;l.style.color='#9aa7b5';u.append(l)}
+function show(){const B=$('bl'),M=$('mt');B.replaceChildren();M.replaceChildren();
+ for(const [i,b] of Object.entries(bans).sort((a,b)=>(b[1].t||0)-(a[1].t||0)))row(B,b.n||'Без ніка','ID '+i+' · '+(b.r||'без причини')+' · '+(!b.e?'назавжди':live(b)?'до '+D(b.e):'термін минув'),live(b)?'Розблокувати':'Прибрати','green',()=>unban(i,b.n));none(B,'Нікого не заблоковано.');
+ let m={};try{m=JSON.parse(localStorage.getItem('shtMet')||'{}')||{}}catch(e){}
+ for(const [i,p] of Object.entries(m).sort((a,b)=>b[1].t-a[1].t))if(!live(bans[i]))row(M,String(p.n),'ID '+i+' · '+D(p.t),'Обрати','',()=>{$('id').value=i;$('nm').value=p.n;$('rs').focus();scrollTo(0,0)});none(M,'Тут з’являться гравці, з якими ти зіграєш на цьому пристрої.');
+ document.querySelectorAll('#fb button').forEach(b=>b.disabled=!!busy)}
+async function run(f,ok){if(busy)return;busy=1;show();st('Зберігаю…');let r=0;try{await f();st(ok,'ok');r=1}catch(e){st(e.message,'er');if(e.s===401)gate()}busy=0;show();return r}
+const unban=(i,n)=>run(()=>change(b=>{delete b[i]},'Unban '+i),(n||'ID '+i)+' розблоковано. Гра дізнається протягом кількох хвилин.');
+$('fb').onsubmit=async e=>{e.preventDefault();const i=$('id').value.replace(/\D/g,''),n=$('nm').value.trim(),r=$('rs').value.trim(),d=+$('dr').value,t=Date.now();if(!/^\d{8}$/.test(i)){st('ID складається з 8 цифр. Гравець бачить його у своєму профілі.','er');$('id').focus();return}
+ if(await run(()=>change(b=>{b[i]={n,r,t,e:d?t+d*864e5:0}},'Ban '+i),(n||'ID '+i)+' заблоковано. Гра дізнається протягом кількох хвилин.')){$('id').value=$('nm').value=''}};
+function gate(){$('in').hidden=false;$('ad').hidden=true}
+async function enter(){st('Відкриваю список…');try{const p=await api('');if(!p.permissions||!p.permissions.push)throw new Er(403,'Цей ключ не може змінювати horrer.');const o=await read();bans=o?o.bans:{};try{localStorage.setItem(KEY,key)}catch(e){}$('key').value='';$('in').hidden=true;$('ad').hidden=false;st('');show()}catch(e){st(e.message,'er');gate()}}
+$('fi').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();enter()};
+$('out').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}key='';bans={};st('Ключ забуто.');gate()};
+if(key)enter();else gate();
+</script></body></html>

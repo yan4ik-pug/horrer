@@ -1,0 +1,23 @@
+// the page of bans with a pretended GitHub: node net/ban2.js dir (dir/site is made by app/site.py)
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const S=process.argv[2];
+(async()=>{const T=(n,v)=>console.log(v?'ok  ':'FAIL',n);const srv=http.createServer((q,r)=>{let f=path.join(S,'site',new URL(q.url,'http://x').pathname);if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.html':'text/html','.js':'text/javascript','.json':'application/json'}[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(8123);
+ const b=await chromium.launch({args:['--use-gl=swiftshader']});const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,serviceWorkers:'allow'});
+ let file=null,sha=0,conflict=0,log=[];
+ await c.route('https://api.github.com/**',r=>{const q=r.request(),u=new URL(q.url()).pathname.replace('/repos/yan4ik-pug/horrer/',''),m=q.method(),B=q.postData()?JSON.parse(q.postData()):0,h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};const J=(s,o)=>r.fulfill({status:s,headers:h,json:o});if(m=='OPTIONS')return r.fulfill({status:204,headers:h});log.push(m+' '+u);
+  if(q.headers().authorization!='Bearer good')return J(401,{});if(!u)return J(200,{permissions:{push:true}});
+  if(u=='git/trees'){file=B.tree[0].content;sha++;return J(201,{sha:'t'})}if(u=='git/commits')return J(201,{sha:'c'});if(u=='git/refs')return J(201,{});
+  if(m=='GET')return file==null?J(404,{}):J(200,{sha:''+sha,content:Buffer.from(file).toString('base64').replace(/(.{60})/g,'$1\n')});
+  if(conflict){conflict=0;sha++;file=JSON.stringify({v:1,bans:{...JSON.parse(file).bans,'99999999':{n:'Інший',r:'',t:1,e:0}}});return J(409,{})}if(B.sha!=''+sha||B.branch!='bans')return J(409,{});file=Buffer.from(B.content,'base64').toString();sha++;J(200,{})});
+ const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));p.on('console',m=>{if(m.type()=='error'&&/ban\.html|Security/.test(m.text()+m.location().url))console.log('CON',m.text())});
+ await p.goto('http://localhost:8123/');await p.evaluate(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;localStorage.shtMet=JSON.stringify({'10000002':{n:'<i>Вітер',t:Date.now()}})});await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000});
+ await p.goto('http://localhost:8123/ban.html');T('page opens under the worker',/Блокування/.test(await p.title()+await p.textContent('h1')));
+ const st=()=>p.waitForFunction(()=>!/^(Зберігаю|Відкриваю)/.test(document.getElementById('st').textContent)).then(()=>p.textContent('#st'));
+ await p.fill('#key','bad');await p.click('#fi button');T('bad key',/не підходить/.test(await st()));await p.screenshot({path:S+'/login.png'});
+ await p.fill('#key','good');await p.click('#fi button');await st();T('in',await p.isVisible('#ad'));
+ await p.click('#mt button');T('picked',await p.inputValue('#id')=='10000002');await p.click('.red');await st();let o=JSON.parse(file);T('first ban makes branch',o.bans['10000002']?.n=='<i>Вітер'&&log.includes('POST git/refs'));
+ await p.fill('#id','123');await p.click('.red');T('short id refused',/8 цифр/.test(await p.textContent('#st')));
+ conflict=1;await p.fill('#id','22222222');await p.fill('#nm','Рись');await p.selectOption('#dr','7');await p.click('.red');await st();o=JSON.parse(file);T('conflict keeps both',Object.keys(o.bans).length==3&&o.bans['22222222'].e>Date.now()+6e8);await p.screenshot({path:S+'/admin.png',fullPage:true});
+ await p.locator('#bl li',{hasText:'22222222'}).locator('button').click();await st();T('unban',!JSON.parse(file).bans['22222222']);
+ await p.reload();await st();T('key kept',await p.isVisible('#ad'));file='broken{';await p.fill('#id','33333333');await p.click('.red');T('broken file untouched',/пошкоджено/.test(await st())&&file=='broken{');
+ await p.click('#out');T('key forgotten',!(await p.evaluate(()=>localStorage.shtAdm))&&await p.isVisible('#in'));
+ await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

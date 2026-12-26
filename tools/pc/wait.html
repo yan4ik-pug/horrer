@@ -1,0 +1,19 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><title>Штурм: Пустеля</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'unsafe-inline' 'self';script-src 'unsafe-inline'">
+<style>
+@font-face{font-family:Rubik;font-weight:400 700;src:url(wait/rubik-cyrillic.woff2) format('woff2');unicode-range:U+0400-04FF,U+2116}
+@font-face{font-family:Rubik;font-weight:400 700;src:url(wait/rubik-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+html,body{margin:0;height:100%;background:#07090c;overflow:hidden;color:#f4ead8;font-family:Rubik,'Segoe UI',sans-serif;cursor:default;user-select:none}
+i{position:fixed;inset:0;background:url(wait/k.jpg) center 30%/cover no-repeat;animation:a .5s both}@keyframes a{from{opacity:0}}
+.t{position:fixed;left:0;right:0;bottom:62px;text-align:center}.t svg{display:block;width:360px;margin:0 auto;overflow:visible}.t p{font:600 12px Rubik,'Segoe UI',sans-serif;letter-spacing:.62em;text-indent:.62em;color:#e8b878;margin:7px 0 0}
+.b{position:fixed;left:50%;bottom:16px;width:560px;transform:translateX(-50%);opacity:0;transition:opacity .25s}.b.on{opacity:1}.b p{display:flex;justify-content:space-between;margin:0 0 6px;font-size:13px;line-height:1.2;color:#d9cdb8}.b b{color:#ffb35c;font-weight:600}
+.b span{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}.b u{display:block;height:100%;background:linear-gradient(90deg,#ff6a1a,#ffc05a);transform:scaleX(0);transform-origin:0 0}
+.e{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:16px;background:rgba(7,9,12,.82);border-radius:10px;padding:9px 10px 9px 18px;font-size:14px}.e.on{display:flex}.e button{font:600 14px Rubik,'Segoe UI',sans-serif;color:#1d1206;background:linear-gradient(180deg,#ffb35c,#ff7a1f);border:0;border-radius:7px;padding:9px 18px;cursor:pointer}.e button:focus-visible{outline:2px solid #fff}
+</style>
+<i></i><div class="t"><svg viewBox="60 -700 3816 712" aria-label="Штурм"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffe2b4"/><stop offset="1" stop-color="#f0a448"/></linearGradient></defs><path fill="url(#g)" d="__LOGO__"/></svg><p>ПУСТЕЛЯ</p></div>
+<div class="b" id="b"><p><s id="t" style="text-decoration:none">Перевіряю оновлення</s><b id="p"></b></p><span><u id="u"></u></span></div>
+<div class="e" id="e"><s style="text-decoration:none">Немає зв’язку з інтернетом. Для першого запуску він потрібен.</s><button id="r">Спробувати ще раз</button></div>
+<script>
+const $=i=>document.getElementById(i),mb=n=>(n/1048576).toFixed(1).replace('.',',');setTimeout(()=>{if(!$('e').classList.contains('on'))$('b').classList.add('on')},900);
+if(window.PC){PC.onUpd(x=>{if(x.err){$('b').classList.remove('on');$('e').classList.add('on');$('r').focus();addEventListener('online',()=>PC.update());return}$('b').classList.add('on');const k=x.all?x.got/x.all:0;$('t').textContent=k<1?'Завантажую гру: '+mb(x.got)+' із '+mb(x.all)+' МБ':'Запускаю гру';$('p').textContent=Math.round(k*100)+'%';$('u').style.transform='scaleX('+k+')'});$('r').onclick=()=>PC.update()}
+</script></html>

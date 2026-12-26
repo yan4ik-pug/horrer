@@ -4,7 +4,7 @@ H=os.path.realpath(os.path.join(os.path.dirname(__file__),'../..')) if os.path.e
 A=os.path.dirname(os.path.realpath(__file__));SRC=A+'/src' if os.path.exists(A+'/src') else A;O=sys.argv[1];os.makedirs(O,exist_ok=True)
 DIR=['app','d','th','sk','ag','m','t2','sky','tx','fonts']
 for n in os.listdir(O):
-    if n!='.git' and n not in DIR+['maps']: (shutil.rmtree if os.path.isdir(O+'/'+n) else os.remove)(O+'/'+n)
+    if n!='.git' and n not in DIR+['maps','pc']: (shutil.rmtree if os.path.isdir(O+'/'+n) else os.remove)(O+'/'+n)
 def put(a,b):
     if os.path.exists(b) and os.path.getsize(a)==os.path.getsize(b) and open(a,'rb').read()==open(b,'rb').read(): return
     os.makedirs(os.path.dirname(b),exist_ok=True);shutil.copyfile(a,b)
@@ -16,7 +16,7 @@ for i in range(7): want.add(f'maps/{i}.jpg');put(H+f'/maps/{i}.jpg',O+f'/maps/{i
 for f in os.listdir(H+'/maps'):
     if re.fullmatch(r'w\d\.jpg',f): want.add('maps/'+f);put(H+'/maps/'+f,O+'/maps/'+f)
 for r,_,F in os.walk(O):
-    if '.git' in r: continue
+    if '.git' in r or os.path.relpath(r,O).split(os.sep)[0]=='pc': continue
     for f in F:
         q=os.path.relpath(r+'/'+f,O)
         if q not in want: os.remove(O+'/'+q)
@@ -51,4 +51,13 @@ core=['./','app.webmanifest','three.min.js?v=128']+[f'fonts/{f}-{k}.woff2' for f
 wv=re.search(r"maps/w'\+mapI\+'\.jpg\?v=(\d+)",s).group(1);core+=[f'maps/{f}?v={wv}' for f in sorted(os.listdir(O+'/maps')) if f[0]=='w']
 h=hashlib.sha1(b''.join(open(O+'/'+(q.split('?')[0] if q!='./' else 'index.html'),'rb').read() for q in core)).hexdigest()[:10]
 open(O+'/sw.js','w',encoding='utf8').write(open(SRC+'/sw.js',encoding='utf8').read().replace('__VER__',h).replace('__CORE__',json.dumps(core)));open(O+'/.nojekyll','w').close()
+# the list for the program on the computer (tools/pc): every file with the number git gives its content
+pc={};
+for r,_,F in os.walk(O):
+    if '.git' in r.split(os.sep) or os.path.relpath(r,O).split(os.sep)[0]=='pc': continue
+    for f in F:
+        q=os.path.relpath(r+'/'+f,O).replace(os.sep,'/')
+        if q in ('sw.js','.nojekyll','pc.json') or re.match(r'app/s_',q): continue
+        b=open(O+'/'+q,'rb').read();pc[q]=[hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest(),len(b)]
+pc=dict(sorted(pc.items()));json.dump({'id':hashlib.sha1(json.dumps(pc).encode()).hexdigest(),'files':pc},open(O+'/pc.json','w'),separators=(',',':'))
 print(h,len(want),'files',round(sum(os.path.getsize(O+'/'+q) for q in want)/1048576,1),'MB core',len(core))

@@ -1,0 +1,4 @@
+# the installer in the emulator: silent install, what it left, silent uninstall
+cd /tmp/claude-0/s/820588600785/scratchpad/pc; U=wine/drive_c/users/root; L="$U/AppData/Local"; rm -rf "$L/Programs/Shturm"; mkdir -p "$L/Shturm/files"; echo x > "$L/Shturm/files/a"; echo '{}' > "$L/Shturm/game.json"; echo keep > "$L/Shturm/progress"
+./w.sh 60 test.exe /S; echo "код $?"; ls "$L/Programs/Shturm" | tr '\n' ' '; echo; du -sh "$L/Programs/Shturm" | cut -f1; ls "$U/Desktop" "$U/AppData/Roaming/Microsoft/Windows/Start Menu/Programs" 2>/dev/null; WD=-all ./w.sh 20 reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Shturm' 2>/dev/null | tr -d '\r' | head -14
+echo "--- видалення"; ./w.sh 30 "$L/Programs/Shturm/Uninstall.exe" /S; sleep 4; ls "$L/Programs/Shturm" 2>&1 | head -3; ls "$U/Desktop"; ls "$L/Shturm"; WD=-all ./w.sh 20 reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Shturm' 2>&1 | tail -1

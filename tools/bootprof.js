@@ -1,0 +1,10 @@
+// where the time of the start goes: node bootprof.js page [cpu]
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const [,,PG,CPU]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const c=await b.newContext({viewport:{width:956,height:440},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old|bef)\.html$/.test(u)||u.startsWith('/n/')?path.join(__dirname,u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.addInitScript(()=>localStorage.setItem('shturm',JSON.stringify({inv:[],equip:[0,1,64,78,136],money:800,gift6:1,gift7:1,gift8:1,gift9:1,gift10:1})));
+const cd=await c.newCDPSession(p);await cd.send('Emulation.setCPUThrottlingRate',{rate:+CPU||1});await cd.send('Profiler.enable');await cd.send('Profiler.setSamplingInterval',{interval:500});await cd.send('Profiler.start');const t0=Date.now();
+await p.goto('https://game.test/'+PG+'?boot');await p.waitForFunction(()=>!document.getElementById('boot')&&window._T,null,{timeout:100000});const t1=Date.now()-t0;const {profile}=await cd.send('Profiler.stop');
+const N={},by={};for(const n of profile.nodes)N[n.id]=n;const dt=profile.timeDeltas,sm=profile.samples;const self={};for(let i=0;i<sm.length;i++)self[sm[i]]=(self[sm[i]]||0)+dt[i]/1000;
+const tot={};const par={};for(const n of profile.nodes)for(const k of n.children||[])par[k]=n.id;for(const id in self){const n=N[id],k=(n.callFrame.functionName||'(anon)')+' '+(n.callFrame.lineNumber+1);by[k]=(by[k]||0)+self[id];const seen=new Set();let q=+id;while(q){const m=N[q],kk=(m.callFrame.functionName||'(anon)')+' '+(m.callFrame.lineNumber+1);if(!seen.has(kk)){seen.add(kk);tot[kk]=(tot[kk]||0)+self[id]}q=par[q]}}
+const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,34).map(([k,v])=>k+' '+Math.round(v)).join(' | ');console.log('start',t1,'ms\nSELF',top(by),'\nTOTAL',top(tot));await b.close()})();

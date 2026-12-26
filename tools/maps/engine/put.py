@@ -7,7 +7,7 @@ o=json.load(open(f'{out}/{i}.json'));h=o['h']
 if 'lay' not in h:
     from geo import LAY,TILE
     t=dict(TILE);t['pave']=2.9;h['lay']=list(LAY);h['tile']=[t[k] for k in LAY];h['sc']=[2.35,2.0915,1.692]
-json.dump(o,open(f'{G}m/{i}.json','w'),separators=(',',':'));cwd=os.getcwd();os.chdir(S+'mk');import sway;print('leaves in the wind',sway.run(f'{G}m/{i}.json'));os.chdir(cwd)
+json.dump(o,open(f'{G}m/{i}.json','w'),separators=(',',':'));cwd=os.getcwd();os.chdir(S+'mk');import sway;print('leaves in the wind',sway.run(f'{G}m/{i}.json'));import uvfix;print('streaks',uvfix.run(f'{G}m/{i}.json',1));os.chdir(cwd)
 for k in 'lg': shutil.copy(f'{out}/{i}{k}.jpg',f'{G}m/{i}{k}.jpg')
 def tx(n):
     f=f'{G}t2/{n}.webp'

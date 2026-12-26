@@ -43,7 +43,8 @@ FU=(p,v,o)=>FF(p,v,o).then(b=>URL.createObjectURL(new Blob([b],{type:/webp$/.tes
 window.TH0={};[0,1,2,'gl',3,4,'ag',5,6,7,8].forEach(f=>{const im=TH0[f]=new Image(),u='th/'+f+'.webp',v={0:2,5:3}[f]||1;FU(u,v,{p:1}).then(a=>{im.src=a},()=>{im.src=u+'?v='+v})});
 // the first screen: shows how much has come, starts the game, goes away when the menu is ready
 const BOOT=(()=>{const el=i=>document.getElementById(i),A=[__PACKS__],B={D:{},f:null,need:null,then:null,after:[],t0:performance.now()},
- AUTHOR='__AUTHOR__',sum=A.reduce((s,a)=>s+a,0),got=A.map(()=>0);let want=0,shown=0,txt='',pct=-1,on=1,left=A.length+1,run=0;
+ // the eighth pack belongs to the old maps: only a phone that cannot draw the new ones needs it
+ AUTHOR='__AUTHOR__',_=window.WebGL2RenderingContext?A[7]=0:0,sum=A.reduce((s,a)=>s+a,0),got=A.map(()=>0);let want=0,shown=0,txt='',pct=-1,on=1,left=A.length+1,run=0;
  if(AUTHOR){el('bA').innerHTML='<i>Автор гри: </i>';el('bA').append(AUTHOR)}
  {const im=new Image();im.onload=()=>el('bJ').classList.add('on');im.src=matchMedia('(orientation:portrait)').matches?'d/kp.jpg?v=1':'d/k.jpg?v=1'}
  B.say=t=>{if(t!==txt){txt=t;el('bT').textContent=t}};
@@ -60,6 +61,6 @@ const BOOT=(()=>{const el=i=>document.getElementById(i),A=[__PACKS__],B={D:{},f:
  (async()=>{try{const u=new URLSearchParams(location.search).get('p');if(!u||localStorage.getItem('shtImp')===u)return;const o=await B.dec(u);if(!o)return;const h=new URLSearchParams(location.hash.slice(1)),n=(h.get('n')||'').slice(0,14),m=JSON.parse(localStorage.getItem('shturm')||'null');
   if(m&&(m.xp>0||(m.inv||[]).length>1)){const f=q=>'скінів '+(q.inv||[]).length+', гроші $'+(+q.money||0)+', золото '+(+q.gold||0);const y=await new Promise(r=>{const d=document.createElement('div');d.className='be';d.innerHTML='<b>Є два збереження</b><span></span><span></span><p><button>Взяти нове</button><button class="alt">Лишити те, що тут</button></p>';d.children[1].textContent='Нове: '+f(o.shturm);d.children[2].textContent='Тут: '+f(m);d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{d.remove();r(!i)});el('boot').append(d)});localStorage.setItem('shtImp',u);if(!y)return}
   B.put(o);localStorage.setItem('shtImp',u);B.imp=1;if(n&&!localStorage.getItem('shtAcc'))localStorage.setItem('shtAcc',JSON.stringify({n,a:Math.min(13,Math.max(0,h.get('a')|0)),id:(h.get('i')||'').replace(/\D/g,'').slice(0,8),p:'',t:Date.now()}))}catch(e){console.error(e)}})().finally(()=>{left--;go()});B.say('Завантажую зброю');
- A.forEach((n,i)=>FF('d/'+(i+1)+'.json',1,{p:0,n:1e9,on:k=>{got[i]=Math.min(1,k/n)*n;want=.84*got.reduce((s,a)=>s+a,0)/sum},bad:k=>{if(k>1)B.say('Немає інтернету. Пробую ще раз')}}).then(b=>{const o=JSON.parse(new TextDecoder().decode(b));for(const k in o)B.D[k]=Object.assign(B.D[k]||{},o[k]);got[i]=n;want=.84*got.reduce((s,a)=>s+a,0)/sum;B.say('Завантажую зброю');if(!--left)go()}).catch(e=>B.fail(e)));
+ A.forEach((n,i)=>!n?left--:FF('d/'+(i+1)+'.json',1,{p:0,n:1e9,on:k=>{got[i]=Math.min(1,k/n)*n;want=.84*got.reduce((s,a)=>s+a,0)/sum},bad:k=>{if(k>1)B.say('Немає інтернету. Пробую ще раз')}}).then(b=>{const o=JSON.parse(new TextDecoder().decode(b));for(const k in o)B.D[k]=Object.assign(B.D[k]||{},o[k]);got[i]=n;want=.84*got.reduce((s,a)=>s+a,0)/sum;B.say('Завантажую зброю');if(!--left)go()}).catch(e=>B.fail(e)));
  return B})();
 </script>

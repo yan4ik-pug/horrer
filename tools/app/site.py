@@ -48,7 +48,7 @@ json.dump({'name':'Штурм: Пустеля','short_name':'Штурм','descri
 L={q:os.path.getsize(O+'/'+q) for q in sorted(want) if re.match(r'(d/\d+\.json|th/|sk/|ag/|m/|t2/|sky/|tx/|lm/)',q)};json.dump(L,open(O+'/files.json','w'),separators=(',',':'))
 # core of the page: everything it names itself
 core=['./','app.webmanifest','three.min.js?v=128']+[f'fonts/{f}-{k}.woff2' for f in ('rubik','russoone') for k in ('cyrillic','latin')]+sorted(set(re.findall(r'(?:app/icon-\d+\.png|d/\w+\.jpg|maps/\d\.jpg)\?v=\d+',s)))+['files.json']
-core+=[f'maps/{f}?v=1' for f in sorted(os.listdir(O+'/maps')) if f[0]=='w']
+wv=re.search(r"maps/w'\+mapI\+'\.jpg\?v=(\d+)",s).group(1);core+=[f'maps/{f}?v={wv}' for f in sorted(os.listdir(O+'/maps')) if f[0]=='w']
 h=hashlib.sha1(b''.join(open(O+'/'+(q.split('?')[0] if q!='./' else 'index.html'),'rb').read() for q in core)).hexdigest()[:10]
 open(O+'/sw.js','w',encoding='utf8').write(open(SRC+'/sw.js',encoding='utf8').read().replace('__VER__',h).replace('__CORE__',json.dumps(core)));open(O+'/.nojekyll','w').close()
 print(h,len(want),'files',round(sum(os.path.getsize(O+'/'+q) for q in want)/1048576,1),'MB core',len(core))

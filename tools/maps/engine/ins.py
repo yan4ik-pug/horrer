@@ -10,4 +10,4 @@ M=[i for i in range(7) if os.path.exists(H+f'm/{i}.json')];L=[head(i) if i in M 
 z=json.dumps(dict(m=[[os.path.getsize(H+f'm/{i}'+e) for e in ('.json','l.jpg','g.jpg')] if i in M else [] for i in range(max(M)+1)],t={n:os.path.getsize(H+f't2/{n}.webp') for n in sorted({n for l in L for n in l})},l=L),separators=(',',':'))
 js=_r.sub(r'/\*<v2z>\*/.*?/\*</v2z>\*/',lambda m:'/*<v2z>*/'+z+'/*</v2z>*/',js,flags=_r.S);print(z[:200])
 js=js.replace('V2.set(w.x','@@.set(w.x');js=re.sub(r'\bV2\b','BM',js).replace('@@','V2');js=re.sub(r'\bRH\b','RHT',js)
-s=open(G,encoding='utf8').read();a=s.index('// ===== big maps built of ready models');b=s.index('\nbuildMap(0);\n',a);s=s[:a]+js+s[b+1:];open(G,'w',encoding='utf8').write(s);print('in',len(js))
+s=open(G,encoding='utf8').read();a=s.index('// ===== big maps built of ready models');b=s.index('\n// the map that was picked last is loaded first\n',a);s=s[:a]+js+s[b+1:];open(G,'w',encoding='utf8').write(s);print('in',len(js))

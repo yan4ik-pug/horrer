@@ -563,7 +563,7 @@ const BOOT=(()=>{const el=i=>document.getElementById(i),A=[545730,799041,845562,
  return B})();
 </script>
 <!--</boot.html>-->
-<div id="sb"></div><div id="hud">
+<canvas id="skel" style="position:fixed;left:0;top:0;pointer-events:none;display:none"></canvas><div id="sb"></div><div id="hud">
   <div class="top"><span class="pill" id="score"><b>Ви 0</b> : <i>0 Вороги</i></span><span class="pill" id="timer">1:55</span><span class="pill" id="alive">Ворогів: 5</span></div>
   <div class="top" style="margin-top:6px"><span class="pill" id="bombp" style="display:none"></span></div>
   <canvas id="radar" width="200" height="200"></canvas>
@@ -2154,7 +2154,7 @@ const NCS=CASES.length;CASES.push({n:'Дракони',art:'c_a',p:12000,col:'#e0
  {n:'Космос',art:'c_e',p:7000,col:'#9a48ff',pool:[311,313,314,321,329,335,337,339,342,349,361,362,363,372,373,374,375,379,380,387,393,398,399,409,415,419,422]});
 const SLOTN=['Основна зброя','Пістолет','Ніж','Агент','Рукавиці'];
 let gold=30,inv=[],eqW={},equip=DEF.slice(),botCount=5,allyCount=2,money=800,daily={last:null,streak:0},xp=0,freeC={3:1,4:1},gift6=0;
-const SET={sens:1,aimSens:.7,fov:75,bs:1,bo:.9,vol:1,q:3,qv:2,fps:false,aa:true,af:false,lh:false,invY:false,voice:true,post:true,postV:2,lay:{}};
+const SET={sens:1,aimSens:.7,fov:75,bs:1,bo:.9,vol:1,q:3,qv:2,fps:false,aa:true,af:false,lh:false,invY:false,skl:false,sklU:false,voice:true,post:true,postV:2,lay:{}};
 try{const d=JSON.parse(localStorage.getItem('shturm')||'null');if(d){inv=(d.inv||[]).filter(i=>SK[i]);equip=d.equip||equip;if(d.eqw)eqW=d.eqw;else[0,1].forEach(w=>{const k=SK[equip[w]];if(k&&k.id>1&&k.w==w)eqW[k.g]=k.id});equip[0]=0;equip[1]=1;{let rf=0;inv=inv.filter(i=>{if(RMV.has(i)){const k=SK[i];rf+=[80,250,700,2000,6000][k.r]*(k.w==2?2:k.w==3?3:1);return false}return true});if(typeof d.money=='number')d.money+=rf}for(const g in eqW)if(RMV.has(eqW[g]))delete eqW[g];if(RMV.has(equip[2]))equip[2]=19;if(RMV.has(equip[3]))equip[3]=78;if(equip.length<3)equip.push(19);if(equip.length<4)equip.push(78);if(d.freeC)freeC=d.freeC;if(typeof d.money=='number')money=d.money;if(typeof d.gold=='number')gold=d.gold;else gold=30;if(d.daily)daily=d.daily;if(d.set)Object.assign(SET,d.set);if(SET.postV!==2){SET.postV=2;SET.post=true}if(SET.resV!==1){SET.resV=1;if(touch)SET.q=3}if(SET.qv!==2){SET.qv=2;if(SET.q==1)SET.q=3}if(d.xp)xp=d.xp;if(d.gift6)gift6=1}}catch(e){}
 gift6=1;
 let gift7=0,giftShow=false;try{gift7=JSON.parse(localStorage.getItem('shturm')||'{}').gift7||0}catch(e){}const HUNT=SK.findIndex(s=>s.n=='Мисливець');if(!gift7){if(!inv.includes(HUNT))inv.push(HUNT);gift7=1;giftShow=true}
@@ -3886,6 +3886,7 @@ const GCH={"8636315f06a0cac4bdef":100,"97c289b47cf58c219d8d":100,"2ff1fa6d752aa2
 async function redeem(raw){const c=raw.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(.{4})(?=.)/g,'$1-');if(c.length<14){say('Невірний код',2000);return}
  let used=[];try{used=JSON.parse(localStorage.getItem('shtCodes')||'[]')}catch(e){}
  let h;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('shturm-pustelya:'+c));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20)}catch(e){say('Помилка перевірки коду',2000);return}
+ if(h==='d8757708479544cf0a18'){SET.skl=SET.sklU=true;save();setsUI();say('Чит увімкнено: скелети ворогів. Вимикач у налаштуваннях або клавіша H',3500);return}
  const g=GCH[h];if(!g){say('Невірний код',2000);return}if(used.includes(h)){say('Цей код уже використано',2200);return}
  used.push(h);localStorage.setItem('shtCodes',JSON.stringify(used));addGold(g);save();donShop();say('+'+g+' 🪙 золота! Дякую за підтримку ❤️',3000)}
 function addGold(n){gold+=n;const e=$('goldv');if(e)e.textContent=gold;const t=$('goldTop');if(t)t.textContent='🪙 '+gold}
@@ -3932,8 +3933,8 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 // settings
 const SETS=[['sens','Чутливість огляду','r',.3,2.5,.05],['aimSens','Чутливість у прицілі','r',.2,1.5,.05],['fov','Кут огляду','r',60,100,1],
  ['bs','Розмір кнопок','r',.7,1.5,.05],['bo','Непрозорість кнопок','r',.2,1,.05],['vol','Гучність','r',0,1,.05],['q','Графіка','c',['Низька','Середня','Висока','Авто']],
- ['aa','Допомога в прицілюванні','t'],['af','Автовогонь, коли приціл на ворогові','t'],['lh','Режим для лівші (кнопки зліва)','t'],['invY','Інвертувати вертикаль','t'],['voice','Голосові підказки','t'],['fps','Показувати FPS','t']];
-function setsUI(){const el=$('sets');el.innerHTML='';SETS.forEach(([k,n,t,a,b,st])=>{const r=document.createElement('div');r.className='row';const l=document.createElement('label');l.textContent=n;r.append(l);
+ ['aa','Допомога в прицілюванні','t'],['af','Автовогонь, коли приціл на ворогові','t'],['lh','Режим для лівші (кнопки зліва)','t'],['invY','Інвертувати вертикаль','t'],['skl','Скелети ворогів крізь стіни (клавіша H, лише проти ботів)','t'],['voice','Голосові підказки','t'],['fps','Показувати FPS','t']];
+function setsUI(){const el=$('sets');el.innerHTML='';SETS.forEach(([k,n,t,a,b,st])=>{if(k=='skl'&&!SET.sklU)return;const r=document.createElement('div');r.className='row';const l=document.createElement('label');l.textContent=n;r.append(l);
  if(t=='r'){const i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=st;i.value=SET[k];const o=document.createElement('output');const fmt=()=>o.textContent=k=='fov'?SET[k]+'°':k=='vol'||k=='bo'?Math.round(SET[k]*100)+'%':(+SET[k]).toFixed(2);fmt();
   i.oninput=()=>{SET[k]=+i.value;fmt();applySet()};r.append(i,o)}
  else if(t=='t'){const bt=document.createElement('button');bt.className='tg'+(SET[k]?' on':'');bt.textContent=SET[k]?'Увімк.':'Вимк.';bt.onclick=()=>{SET[k]=!SET[k];bt.className='tg'+(SET[k]?' on':'');bt.textContent=SET[k]?'Увімк.':'Вимк.';applySet();if(k=='voice')voice('Голос увімкнено')};r.append(bt)}
@@ -4189,7 +4190,17 @@ function assist(dt,w){autoF=false;if(w.t=='knife')return;
  if(SET.af){afT-=dt;if(afT<=0){afT=.08;cam.getWorldDirection(dir);cam.getWorldPosition(tmp);const h=aimRay(tmp,dir,70);afT_hit=!!(h&&h.object.userData.bot)}autoF=afT_hit}}
 let afT_hit=false;
 const MENUE=$('menu');['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));function SD(id,v){const e=$(id);if(e&&e.style.display!==v)e.style.display=v}
-function loop(now){requestAnimationFrame(loop);const c=performance.now();frame(now);FP.cpu+=performance.now()-c;paceTick(now)}
+// skeletons of the enemies over the picture, seen through walls; never in a match with people
+const SKC=$('skel'),SKX=SKC.getContext('2d'),SKP=[...Array(14)].map(()=>new THREE.Vector3()),SKB=[[0,1],[1,2],[1,3],[3,4],[4,5],[1,6],[6,7],[7,8],[2,9],[9,10],[10,11],[2,12],[12,13]];SKP.push(new THREE.Vector3());SKB.push([13,14]);
+addEventListener('keydown',e=>{if(e.code!='KeyH'||e.repeat||!SET.sklU||state!=='play'||ON.on)return;SET.skl=!SET.skl;save();setsUI();say(SET.skl?'Скелети увімкнено':'Скелети вимкнено',900)});
+function skelTick(){const on=SET.sklU&&SET.skl&&!ON.on&&state==='play'&&P.alive&&!TI.on&&!VIC.on&&MENUE.style.display==='none';SD('skel',on?'block':'none');if(!on)return;
+ const W=SCR.w,H=SCR.h,d=Math.min(2,devicePixelRatio||1),cw=Math.round(W*d),ch=Math.round(H*d),x=SKX;if(SKC.width!==cw||SKC.height!==ch){SKC.width=cw;SKC.height=ch;SKC.style.width=W+'px';SKC.style.height=H+'px'}
+ x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.lineCap='round';
+ for(const b of bots){if(!b.on||!b.alive||b.team!=1||!b.ar)continue;const A=b.ar;
+  [b.head,b.arms,b.pel,A[0].u,A[0].f,A[0].h,A[1].u,A[1].f,A[1].h,b.legs[0],b.knees[0],b.feet[0],b.legs[1],b.knees[1],b.feet[1]].forEach((o,i)=>{const v=SKP[i];if(i)v.setFromMatrixPosition(o.matrixWorld);else v.set(0,.12,0).applyMatrix4(o.matrixWorld);v.applyMatrix4(cam.matrixWorldInverse);v.d=-v.z;if(v.d>.1){v.applyMatrix4(cam.projectionMatrix);v.x=(v.x+1)*W/2;v.y=(1-v.y)*H/2}});
+  if(SKP.some(v=>v.d<=.1))continue;x.beginPath();for(const [i,j] of SKB){x.moveTo(SKP[i].x,SKP[i].y);x.lineTo(SKP[j].x,SKP[j].y)}
+  const h=SKP[0],r=Math.max(1.5,.13*cam.projectionMatrix.elements[5]*H/2/h.d);x.moveTo(h.x+r,h.y);x.arc(h.x,h.y,r,0,6.2832);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=3.5;x.stroke();x.strokeStyle='#ff4a3a';x.lineWidth=1.6;x.stroke()}}
+function loop(now){requestAnimationFrame(loop);const c=performance.now();frame(now);skelTick();FP.cpu+=performance.now()-c;paceTick(now)}
 function frame(now){const rd=(now-last)/1000,dt=Math.min(.05,rd);last=now;PSTM.value=(now/1000)%600;if(ON.on)try{onTick(dt)}catch(e){console.error(e)}if(SKU.length)skUp();dynRes(rd);mzTick(dt);ambTick(dt);if(ML.on==1||ML.on==2)return;
  if(state==='play'||state==='end'){const hold=ML.on||TI.on;
   if(state==='play'&&freezeT>0&&!hold){freezeT-=dt;const n=Math.ceil(freezeT);if(n!==lastN){lastN=n;if(n>0){say(n+'',900);snd(880,.08,.15)}else{say('Вперед!',900);snd(1320,.15,.2)}}}

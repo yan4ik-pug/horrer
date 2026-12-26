@@ -1,0 +1,3 @@
+const two=require('./two.js');(async()=>{const G=await two({map:0,gm:1,vs:0,bt:1});await G.room();await G.H.evaluate(()=>_T.onStart());
+ for(let i=0;i<6;i++){await G.w(3000);for(const p of G.P)console.log(i,p===G.H?'H':'G',JSON.stringify(await p.evaluate(()=>({on:_T.ON.on,ml:_T.ML.on,n:_T.ML.n,t:document.getElementById('mlT')?.textContent,pt:document.getElementById('mlP')?.textContent,st:_T.state,r:!!_T.ON.r,run:_T.ON.run,rn:_T.ON.rn,sts:[..._T.ON.H.values()].map(h=>h.st),t1:_T.ON.t1|0,t2:_T.ON.t2|0,go:_T.ON.go,q:[..._T.LK.P.values()].map(p=>[p.via,p.q.length,p.rs])}))))}
+ console.log(JSON.stringify(G.errs(),null,1));await G.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,600));process.exit(1)});

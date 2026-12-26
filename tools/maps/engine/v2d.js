@@ -22,20 +22,18 @@ function v2dput(m,d){const R_=m.dr,{F,I8,U8,I16,dl,nq,g}=R_,[sx,sy,sz]=m.sun,K=R
 function v2dset(m,d,a){d.a=a;d.dy=1;const B=m.BX,U=d.u*a,op=(d.u?U>1.8:Math.abs(a)>1.05)?1:0;for(const q of d.L){const t=d.u?d.A:d.A+a*q.s,c=Math.cos(t),s=Math.sin(t),r=q.s*(d.l/2-.028),o=q.k*12;B[o]=q.x+r*c;B[o+1]=q.z-r*s;B[o+4]=c;B[o+5]=s;if(d.u){B[o+6]=d.y+.01+U;B[o+7]=d.y+d.h+U}m.dq[q.k-m.nd]=d.gh||q.B&&!q.B.n?2:op;v2dmark(q,t,d.y+U)}}
 // is the place behind a closed door
 const v2din=(c,x,y,z)=>x>c[0]-.05&&x<c[1]+.05&&z>c[4]-.05&&z<c[5]+.05&&y>c[2]-.3&&y<c[3]+.1;
-const V2DS={t:0,b:null,ev:[],n:0,th:0,tp:0,hd:null};let V2TL=-1;// leaf touched by the last push
-function v2dgo(d,to,by,quiet){const m=V2.m;if(d.to===to&&!(to&&d.p<1&&d.a1===0))return;const a1=to>0?d.ai:to<0?-d.ao:0;d.to=to;d.a0=d.a;d.a1=a1;d.p=0;d.w=0;d.gh=0;if(quiet){d.p=1;v2dset(m,d,a1);return}
- const q={x:d.x,y:d.y,z:d.z};if(to||d.u)sbPlay(d.u?'gate':d.m==2?'doorM':'doorW',q,d.u?.75:.62,RJ(.07),0,5,d.u?46:38);if(by&&by.isP){heard(d.x,d.z,0,14);V2DS.ev.push([d.i,to,++V2DS.n]);if(V2DS.ev.length>10)V2DS.ev.shift()}}
+const V2DS={t:0,b:null,th:0,tp:0,hd:null};let V2TL=-1;// leaf touched by the last push
+function v2dgo(d,to,by,quiet){const m=V2.m;if(d.to===to&&!(to&&d.p<1&&d.a1===0))return;const a1=to>0?d.ai:to<0?-d.ao:0;d.nt=performance.now();d.to=to;d.a0=d.a;d.a1=a1;d.p=0;d.w=0;d.gh=0;if(quiet){d.p=1;v2dset(m,d,a1);return}
+ const q={x:d.x,y:d.y,z:d.z};if(to||d.u)sbPlay(d.u?'gate':d.m==2?'doorM':'doorW',q,d.u?.75:.62,RJ(.07),0,5,d.u?46:38);if(by&&by.isP)heard(d.x,d.z,0,14);if(by&&ON.on>2&&(by.isP||ON.M))onDoor(d)}
 // opens away from the one who does it
 function v2duse(d,p,by){if(d.to){v2dgo(d,0,by);return}const o=(p.x-d.x)*d.nx+(p.z-d.z)*d.nz>0;v2dgo(d,o?(d.ai?1:-1):(d.ao?-1:1),by)}
-function v2dreset(){const m=V2.m;if(!m||!m.dr)return;v2breset(m);for(const d of m.dr.D){d.to=d.s;d.p=1;d.w=0;d.gh=0;v2dset(m,d,d.s>0?d.ai:d.s<0?-d.ao:0)}V2DS.b=null;V2DS.ev=[]}
+function v2dreset(){const m=V2.m;if(!m||!m.dr)return;v2breset(m);for(const d of m.dr.D){d.to=d.s;d.p=1;d.w=0;d.gh=0;v2dset(m,d,d.s>0?d.ai:d.s<0?-d.ao:0)}V2DS.b=null}
 function v2dkey(){const d=V2DS.b;if(d&&P.alive&&state==='play'){V2DS.tp=2;v2duse(d,P,P)}}
 // a finger on a door: the leaf under this place of the screen, if it is near and nothing stands before it
 function v2dtap(x,y){const m=V2.m;if(!m||!m.dr||!P.alive||state!=='play')return null;const r=R.domElement.getBoundingClientRect(),v=new THREE.Vector3((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(cam).sub(cam.position).normalize(),o=cam.position,B=m.BX;let best=null,bt=3.6;
  for(const d of m.dr.D){if(Math.abs(d.x-o.x)>6||Math.abs(d.z-o.z)>6||Math.abs(d.y+1-o.y)>4)continue;for(const q of d.L){if(q.B&&!q.B.n)continue;const k=q.k*12,c=B[k+4],s=B[k+5],X=o.x-B[k],Z=o.z-B[k+1],O=[X*c-Z*s,o.y-(B[k+6]+B[k+7])/2,X*s+Z*c],D=[v.x*c-v.z*s,v.y,v.x*s+v.z*c],H=[B[k+2]+.05,(B[k+7]-B[k+6])/2+.05,B[k+3]+.10];let a=0,b=bt;for(let i=0;i<3&&a<=b;i++){if(Math.abs(D[i])<1e-6){if(Math.abs(O[i])>H[i])a=1e9;continue}const u=(-H[i]-O[i])/D[i],w=(H[i]-O[i])/D[i];a=Math.max(a,Math.min(u,w));b=Math.min(b,Math.max(u,w))}if(a<=b&&a<bt){bt=a;best=d}}
   if(d.u&&d.to){const n=v.x*d.nx+v.z*d.nz,t=((d.x-o.x)*d.nx+(d.z-o.z)*d.nz)/n;if(t>0&&t<bt){const X=o.x+v.x*t-d.x,Z=o.z+v.z*t-d.z,Y=o.y+v.y*t-d.y;if(Math.abs(X*d.nz-Z*d.nx)<d.W/2&&Y>0&&Y<d.h+.3){bt=t;best=d}}}}
  if(!best)return null;const h=v2ray(o.x,o.y,o.z,v.x,v.y,v.z,bt);if(h>=0&&h<bt-.2&&!best.L.some(q=>q.k===RH.b))return null;V2DS.tp=2;v2duse(best,P,P);return best}
-// what other players did with the doors: [door, state, number]
-function v2dnet(id,L){const m=V2.m;if(!m||!m.dr||!Array.isArray(L))return;const S=V2DS.sn=V2DS.sn||{};let k=S[id]||0;for(const e of L.slice(-10)){if(!Array.isArray(e)||!(e[2]>k))continue;k=e[2];const d=m.dr.D[e[0]];if(d&&e[1]===5)v2bnet(d,e);if(d&&(e[1]===0||e[1]===1||e[1]===-1))v2dgo(d,e[1])}S[id]=k}
 // how deep a round person stands in the leaves of a door
 function v2dhit(m,d,x,z,r){const B=m.BX;let e=0;for(const q of d.L){if(q.B&&!q.B.n)continue;const o=q.k*12,dx=x-B[o],dz=z-B[o+1],u=Math.abs(dx*B[o+4]-dz*B[o+5])-B[o+2],v=Math.abs(dx*B[o+5]+dz*B[o+4])-B[o+3];if(u>r||v>r)continue;const g=u<0&&v<0?r-Math.max(u,v):r-Math.hypot(Math.max(0,u),Math.max(0,v));if(g>e)e=g}return e}
 function v2dtick(dt){const m=V2.m;if(!m||!m.dr)return;const D=m.dr.D;v2bfly(dt);V2DS.sh=(V2DS.sh||0)+dt;
@@ -43,7 +41,7 @@ function v2dtick(dt){const m=V2.m;if(!m||!m.dr)return;const D=m.dr.D;v2bfly(dt);
  for(const d of D){if(d.p>=1)continue;const T=d.u?(d.a1?1.15:.95):d.a1?.5:.42;let left=dt;while(left>0&&d.p<1){const s=Math.min(left,.02);left-=s;const a=d.a,p0=d.p;d.p=Math.min(1,d.p+s/T);const u=d.p,k=d.u?u*u*(3-2*u):d.a1?1-(1-u)*(1-u)*(1-u*.35):u*u*(1.6-.6*u);v2dset(m,d,d.a0+(d.a1-d.a0)*k);if(d.gh)continue;
    // people in the way are pushed; who has no room stops the leaf
    let bad=null;for(const e of ents()){if(!e.alive||e.remote)continue;const q=ep(e);if(d.u?d.a1>0:!e.isP&&Math.abs(d.a)>1.05)continue;if(Math.abs(q.x-d.x)>d.W+.9||Math.abs(q.z-d.z)>d.W+.9||q.y>d.y+d.h||q.y+1.7<d.y+(d.u?d.u*d.a:0))continue;const r=e.isP?.33:.3;if(v2dhit(m,d,q.x,q.z,r)<=0)continue;if(d.u&&d.a>.06){bad=e;break}const x=q.x,z=q.z;v2push(q,r+.01,q.y);if(v2dhit(m,d,q.x,q.z,r)>.07||Math.hypot(q.x-x,q.z-z)>.4){q.x=x;q.z=z;bad=e;break}}
-   if(bad){d.p=p0;v2dset(m,d,a);d.w+=s;if(d.w>.9){d.w=0;const q=ep(bad);if(d.a1&&d.c&&v2din(d.c,q.x,q.y+1,q.z)){d.gh=1;v2dset(m,d,a)}else{const t=d.a1?0:d.a0>0?1:-1;d.to=t;d.a0=d.a;d.a1=t>0?d.ai:t<0?-d.ao:0;d.p=0}}break}}
+   if(bad){d.p=p0;v2dset(m,d,a);d.w+=s;if(d.w>.9){d.w=0;const q=ep(bad);if(d.a1&&d.c&&v2din(d.c,q.x,q.y+1,q.z)){d.gh=1;v2dset(m,d,a)}else{const t=d.a1?0:d.a0>0?1:-1;d.to=t;d.a0=d.a;d.a1=t>0?d.ai:t<0?-d.ao:0;d.p=0;d.nt=performance.now();if(ON.on>2&&(bad.isP||ON.M))onDoor(d)}}break}}
   if(d.p>=1){if(d.gh){d.gh=0;v2dset(m,d,d.a)}if(!d.a1)sbPlay(d.u?'dshutG':d.m==2?'dshutM':'dshutW',d,.7,RJ(.07),0,5,42)}}
  // bots open what stands in their way
  if((V2DS.t-=dt)<=0){V2DS.t=.1;for(const b of bots){if(!b.on||!b.alive||b.remote||!b.tgt)continue;const q=b.g.position;for(const d of D){if(d.to||d.br&&d.L.every(q=>q.B&&!q.B.n))continue;const dx=q.x-d.x,dz=q.z-d.z;if(Math.abs(dx)>2.3||Math.abs(dz)>2.3||Math.abs(q.y-d.y)>1.2)continue;const s0=dx*d.nx+dz*d.nz;if(Math.abs(s0)>1.7)continue;let x=q.x,z=q.z,a=s0;const P_=b.path&&b.path.length?b.path:[b.tgt];for(let k=0;k<P_.length&&k<3;k++){const n=P_[k],e=(n.x-d.x)*d.nx+(n.z-d.z)*d.nz;if(a*e<=0&&a!==e){const t=a/(a-e),u=(x+(n.x-x)*t-d.x)*d.nz-(z+(n.z-z)*t-d.z)*d.nx;if(Math.abs(u)<d.W/2+.45){v2duse(d,q,b);break}}x=n.x;z=n.z;a=e;if(Math.abs(e)>2.2)break}}}

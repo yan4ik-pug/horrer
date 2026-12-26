@@ -1,6 +1,6 @@
 // ---- account: nick, number and picture; they stay on this phone ----
 const ACC={n:'',id:'',a:-1,p:'',t:0};try{const a=JSON.parse(localStorage.getItem('shtAcc')||'null');if(a&&typeof a.n=='string'&&a.n)Object.assign(ACC,{n:a.n.slice(0,14),id:String(a.id||''),a:a.a|0,p:typeof a.p=='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.p)?a.p:'',t:+a.t||0})}catch(e){}
-if(ACC.n){P.name=ACC.n;NET.name=ACC.n}
+if(ACC.n)P.name=ACC.n;
 function avSet(e,a,p){e.style.backgroundImage='url('+(p||'d/av.jpg?v=1')+')';e.style.backgroundSize=p?'cover':'700% 200%';e.style.backgroundPosition=p?'center':(a%7)/6*100+'% '+(a/7|0)*100+'%';return e}
 const avEl=(a,p)=>{const e=document.createElement('i');e.className='av';return avSet(e,a,p)};
 function accUI(){const b=$('prof');if(!b)return;const r=RANKS[rankOf(xp)][0];b.querySelector('b').textContent=ACC.n||'Гравець';b.querySelector('small').textContent=r+(ACC.id?' · ID '+ACC.id:'');avSet(b.querySelector('.av'),Math.max(0,ACC.a),ACC.p)}
@@ -19,7 +19,7 @@ function regOpen(ed,done){let q=$('reg');if(!q){q=document.createElement('div');
  nm.oninput=()=>{if(sm.className)say_(h0)};
  f.onsubmit=e=>{e.preventDefault();const n=nm.value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim().slice(0,14);if([...n].length<2){say_('Нік має бути від 2 до 14 символів',1);q.classList.remove('bad');void q.offsetWidth;q.classList.add('bad');nm.focus();return}
   nm.blur();Object.assign(ACC,{n,a:cur.a,p:cur.p,id:ACC.id||(1e7+Math.random()*9e7|0)+'',t:ACC.t||Date.now()});try{localStorage.setItem('shtAcc',JSON.stringify(ACC))}catch(x){}
-  P.name=NET.name=n;accUI();q.className='';done&&done()}}
+  P.name=n;accUI();q.className='';done&&done()}}
 $('prof').onclick=()=>regOpen(1);accUI();
 // the first screen goes away when the menu has its pictures and the agent; a new player makes an account first
 BOOT.need=()=>{const L=Object.keys(TH0),e=AGF[SK[equip[3]].ag];return L.filter(f=>THA[f]&&THA[f].ok).length/L.length*.55+(e&&e.m&&PV.m?.45:0)};

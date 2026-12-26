@@ -32,5 +32,5 @@ function dlUI(){const b=$('dlR');if(!b)return;const t=DLA.ok?'Гра вся на
   q.querySelector('.pin button').onclick=async()=>{const e=q.querySelector('.per'),o=await BOOT.dec(q.querySelector('.pin input').value.trim().replace(/^.*[?&]p=/,'').replace(/#.*$/,''));if(!o){e.textContent='Код не підходить. Скопіюй його повністю.';return}
    if(!q._s){q._s=1;e.textContent='Теперішній прогрес заміниться. Натисни «Прийняти» ще раз.';return}BOOT.put(o);BOOT.frozen=1;location.reload()}}}
 BOOT.after.push(()=>{if(!SITE)return;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});urlKeep();if(BOOT.imp)say('Прогрес перенесено: '+inv.length+' скінів, $'+money,3500);
- if(ALONE)setTimeout(dlAll,4000);else if(!sessionStorage.shtAsk){sessionStorage.shtAsk=1;setTimeout(()=>{if(state!='play'&&!$('giftPop'))appOpen()},900)}});
+ if(ALONE)setTimeout(dlAll,4000);else if(!sessionStorage.shtAsk)setTimeout(()=>{if(state!='play'&&!$('giftPop')&&!ON.on){sessionStorage.shtAsk=1;appOpen()}},900)});
 appCard();

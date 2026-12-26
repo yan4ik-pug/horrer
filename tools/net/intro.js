@@ -1,0 +1,6 @@
+// the picture of the team with the friend, the table of scores, the loading screen: node net/intro.js map vs
+const two=require('./two.js');const [,,MP='5',VS='0']=process.argv;
+(async()=>{const G=await two({n:2,vp:[{width:956,height:440},{width:320,height:180}],map:+MP,gm:1,vs:+VS,bt:1,save:[{},{}]});const [a,b]=G.P;await b.evaluate(()=>{_T.eqW[0]=310;_T.eqW[1]=0;_T.equip[2]=76});await G.room();await G.w(900);const sh=(p,n)=>p.screenshot({path:__dirname+'/shot/in_'+n+'.jpg',type:'jpeg',quality:88});
+ // the guest loads slower: his gate is held
+ await a.evaluate(()=>_T.onStart());await a.waitForFunction(()=>_T.ML.on==1,null,{timeout:20000});await G.w(1200);await sh(a,'0load');await Promise.all(G.P.map(p=>p.waitForFunction(()=>_T.ON.on==3,null,{timeout:160000})));await a.waitForFunction(()=>_T.TI.on,null,{timeout:20000});await G.w(2300);await sh(a,'1team');await a.evaluate(()=>document.getElementById('ti').click());await b.evaluate(()=>{if(_T.TI.on)document.getElementById('ti').click()});await G.fight();await a.evaluate(()=>{_T.freezeT=60;_T.showSB(true)});await G.w(900);await sh(a,'2score');
+ console.log('ERR',JSON.stringify(G.errs().map(L=>L.filter(s=>!/fetching the script/.test(s)))));await G.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)});

@@ -10,6 +10,7 @@ const two=require('./two.js'),br=require('./broker.js');const S=process.argv[2],
  await J.evaluate(c=>_T.onJoin(c),G.code);await H.waitForFunction(()=>_T.ON.H.size==2,null,{timeout:15000});T('may come back',1);
  await A.fill('#why','Чіти <b>x</b>');const t=Date.now();await btn('Заблокувати назавжди').click();await J.waitForFunction(()=>_T.ON.on==0,null,{timeout:8000});console.log('ban took',Date.now()-t,'ms');b=await st(J);T('banned at once',b.b&&/Чіти <b>x/.test(b.sheet)&&b.mark=='10000002');await G.w(1500);a=await st(H);T('host room lives',a.on==1&&a.n==1);
  await A.screenshot({path:S+'/p2.png'});await clr(J);await J.evaluate(c=>_T.onJoin(c),G.code);b=await st(J);T('cannot join',b.on==0&&!!b.sheet);
+ await clr(J);await J.evaluate(()=>document.getElementById('go').click());await G.w(500);T('no play with bots',await J.evaluate(()=>_T.state==='menu'&&!_T.ML.on&&!!document.querySelector('#banS.on')));
  // a phone that hides the list from itself
  await J.evaluate(()=>{BAN.L={};localStorage.removeItem('shtBan')});await J.evaluate(c=>_T.onJoin(c),G.code);await G.w(4000);a=await st(H);b=await st(J);T('host turns away',a.n==1&&b.on==0);
  // a forged and a stale list

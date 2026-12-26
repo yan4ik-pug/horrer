@@ -1,0 +1,9 @@
+// a match with bots: thrown out, banned in the middle, let in again: node net/ban3.js out_dir program.html
+const two=require('./two.js'),br=require('./broker.js');const S=process.argv[2],F=process.argv[3];
+(async()=>{const T=(n,v)=>console.log(v?'ok  ':'FAIL',n);const G=await two({n:1,vp:{width:812,height:375}}),p=G.H;const c=await G.b.newContext();await br(c,{});const A=await c.newPage();await A.goto('file://'+F);const btn=t=>A.locator('#R button',{hasText:t}).first().click();
+ const play=async()=>{await p.evaluate(()=>{document.querySelectorAll('.sht.on').forEach(e=>e.classList.remove('on'));document.getElementById('go').click()});return p.waitForFunction(()=>_T.state==='play',null,{timeout:25000}).then(()=>1,()=>0)},
+  out=()=>p.waitForFunction(()=>_T.state==='menu'&&!_T.ML.on&&!_T.TI.on&&document.getElementById('menu').style.display==='grid',null,{timeout:6000}).then(()=>1,()=>0),txt=()=>p.evaluate(()=>document.querySelector('.sht.on')?.textContent||'');
+ T('match with bots runs',await play());await A.waitForFunction(()=>document.body.innerText.includes('Грає з ботами'),null,{timeout:12000});await G.w(2500);await A.locator('#L .p').first().click();
+ await btn('Вигнати');T('thrown out',await out()&&/вигнав/.test(await txt()));T('may play again',await play());await G.w(1500);
+ await btn('Заблокувати назавжди');T('ban stops the match',await out()&&/ні з ботами/.test(await txt()));await p.screenshot({path:S+'/b3.png'});await p.evaluate(()=>{document.querySelectorAll('.sht.on').forEach(e=>e.classList.remove('on'));document.getElementById('go').click()});await G.w(800);T('no new match',await out()&&!!await txt());
+ await btn('Розблокувати');await G.w(800);T('unbanned plays',await play());console.log('ERR',JSON.stringify(G.errs()));await G.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)});

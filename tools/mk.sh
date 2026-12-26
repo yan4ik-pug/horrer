@@ -7,7 +7,7 @@ sed -i 's/function loop(now){requestAnimationFrame(loop);/function loop(now){req
 python3 - <<'P'
 p='/tmp/claude-0/s/820588600785/scratchpad/test.html';s=open(p,encoding='utf8').read()
 a="<body>\n";assert s.count(a)==1
-s=s.replace(a,a+"<script>window.__boot=/boot/.test(location.search);if(!/reg/.test(location.search)&&!localStorage.shtAcc)localStorage.shtAcc='{\"n\":\"Тест\",\"id\":\"10000001\",\"a\":0}';if(!/boot/.test(location.search))document.write('<style>#boot,#ml,#ti{display:none!important}</style>')</script>\n");open(p,'w',encoding='utf8').write(s)
+s=s.replace(a,a+"<script>if(/boot/.test(location.search))sessionStorage.__b=1;window.__boot=!!sessionStorage.__b;if(!/reg/.test(location.search)&&!localStorage.shtAcc)localStorage.shtAcc='{\"n\":\"Тест\",\"id\":\"10000001\",\"a\":0}';if(!/boot/.test(location.search))document.write('<style>#boot,#ml,#ti{display:none!important}</style>')</script>\n");open(p,'w',encoding='utf8').write(s)
 P
 python3 - <<'P'
 p='/tmp/claude-0/s/820588600785/scratchpad/test.html';s=open(p,encoding='utf8').read();a="function mlOpen(){"

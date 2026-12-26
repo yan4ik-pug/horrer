@@ -52,9 +52,9 @@ function mlTick(){if(ML.on!==1)return;const L=mlNeed(),a=L.filter(n=>AGF[n]&&AGF
  if(m>=1&&g&&(a>=1||t>45000&&L.some(n=>AGF[n]&&AGF[n].m))&&t>900){if(onGate(1)){mlGo();return}mlSay('Чекаю друга')}setTimeout(mlTick,80)}
 // one heavy thing per frame, so that the bar moves on
 function mlGo(){ML.on=2;$('mlX').style.display='none';mlSay('Готую матч');const fr=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)}),
- Q=[()=>{$('menu').style.display='none';if(ON.on>1)ON.run=1;startMatch();state='play';resetRound();if(mode==2)freezeT=99;roundXP=0;roundKills=0;applyLayout();upd()},
+ Q=[()=>{$('menu').style.display='none';if(ON.on>1)ON.run=1;startMatch();state='play';resetRound();if(mode==2)freezeT=99;roundXP=0;roundKills=0;if(ON.G)onStashIn();applyLayout();upd()},
   ...bots.map(b=>()=>{if(b.on)lodAll(b)}),()=>{RDM.n===-1&&radar();radar()},...mlNeed().map(n=>()=>{const m=AGF[n]&&AGF[n].m;if(m){R.initTexture(m.map);if(m.normalMap)R.initTexture(m.normalMap)}}),
-  ()=>{for(let i=0;i<8&&SKU.length;i++)skUp()},()=>warmFX(),()=>resCal(0),()=>resCal(1),()=>resCal(2),()=>{if(mode==1)tiStart(0)},()=>wuTick()];
+  ()=>{for(let i=0;i<8&&SKU.length;i++)skUp()},()=>warmFX(),()=>resCal(0),()=>resCal(1),()=>resCal(2),()=>{if(mode==1&&!(ON.G&&ON.r.mid))tiStart(0)},()=>wuTick()];
  (async()=>{const n=Q.length;for(let i=0;i<n;i++){await fr();if(!ML.on)return;try{Q[i]()}catch(e){console.error(e)}mlBar(.88+.09*(i+1)/n)}
   // the first pictures are drawn behind the screen: it opens when they run evenly
   ML.on=3;ML.n=0;ML.ok=0;const t1=performance.now();let last_=t1;const see=()=>{if(ML.on!==3)return;const t=performance.now(),d=t-last_;last_=t;ML.n++;ML.ok=d<48?ML.ok+1:0;mlBar(.97+.03*Math.min(1,ML.n/10));
@@ -62,7 +62,7 @@ function mlGo(){ML.on=2;$('mlX').style.display='none';mlSay('Готую матч
 // with a friend: both begin at the same moment
 function mlEnd(){if(ML.on!==3)return;if(!onGate(2)){mlSay('Чекаю друга');setTimeout(mlEnd,60);return}ML.on=0;clearInterval(ML.fi);const e=$('ml');e.className='on off';setTimeout(()=>{if(!ML.on)e.className=''},460);if(TI.on)tiShow();else fightOn();setTimeout(agDrop,6000)}
 // the fight begins: the time before it starts to run
-function fightOn(){if(state!=='play')return;last=performance.now();freezeT=mode==2?.01:10;lastN=-1;if(touch)$('ctl').style.display='block';DRW=0;PMT=9;fireT=.25;if(AC)sbPlay('draw',null,.2,RJ());upd();
+function fightOn(){if(state!=='play')return;last=performance.now();freezeT=mode==2||ON.G&&ON.r.mid?.01:10;lastN=-1;if(touch)$('ctl').style.display='block';DRW=0;PMT=9;fireT=.25;if(AC)sbPlay('draw',null,.2,RJ());upd();
  if(mode==1){setTimeout(taskSay,250);if(canBuy())setTimeout(()=>{if(canBuy())say('Час закупівлі: натисни КУПИТИ',1900)},3000)}else say(gm==0?'Набери '+DMT+' вбивств':'Кожне вбивство дає нову зброю',2400);voice(mode==2?'Вперед!':defR?'Захищаємо точки':'Атакуємо')}
 const taskSay=()=>{if(state==='play'&&mode==1)say(defR?'ЗАХИСТ: не дай ворогам закласти заряд':bombC===P?'АТАКА: заряд у тебе! Заклади його на A або B':'АТАКА: заряд несе '+(bombC?bombC.name:'союзник')+'. Прикривай його',2800)};
 // every size of a body and its weapon is made before the fight, not in it

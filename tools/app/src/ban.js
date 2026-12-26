@@ -1,5 +1,5 @@
 // ===== bans: the author's program (tools/ban) shows everybody who plays and turns players away =====
-// A banned player keeps the game against bots but not the match with a friend. The list is signed: only the program's key can change it.
+// A banned player cannot play at all, with people or with bots. The list is signed: only the program's key can change it.
 // It comes through the public message servers, stays on the phone and goes from phone to phone when they meet in a room.
 //<<mq
 const BNT='shturm-horrer/1/',BNS=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt']];
@@ -28,16 +28,18 @@ async function banTake(t){try{if(typeof t!='string'||t.length>3e5||t===BAN.m)ret
 // the phone remembers the banned number: another account on it does not help until that number is let go
 function banMe(){let m='';try{m=localStorage.getItem('shtBan')||''}catch(e){}const i=banOf(ACC.id)?ACC.id:banOf(m)?m:'';try{if(i)localStorage.setItem('shtBan',i);else if(m&&BAN.ok)localStorage.removeItem('shtBan')}catch(e){}return i?{i,...banOf(i)}:null}
 const banTill=b=>b.e?'до '+new Date(b.e).toLocaleString('uk',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'назавжди';
-function banNote(){const b=banMe(),q=sheet('banS','<h2>Акаунт заблоковано</h2><p class="b1"></p><p class="b2"></p><p>Грати з ботами можна, гра з іншими гравцями закрита.</p><a class="sgo">Зрозуміло</a>');
+function banNote(){const b=banMe(),q=sheet('banS','<h2>Акаунт заблоковано</h2><p class="b1"></p><p class="b2"></p><p>Поки діє блокування, грати не можна ні з друзями, ні з ботами.</p><a class="sgo">Зрозуміло</a>');
  q.querySelector('.b1').textContent=b?'Причина: '+(b.r||'порушення правил гри')+'. Блокування '+banTill(b)+'.':'Тебе не пустили в цю гру: акаунт у списку заблокованих.';q.querySelector('.b2').textContent='Твій ID: '+(b?b.i:ACC.id);q.querySelector('.sgo').onclick=()=>q.classList.remove('on')}
-// stops the way into the match with a friend
-function banStop(){if(!banMe())return 0;if(ON.on)onLeave();ON.ui=0;onUI();banUI();banNote();return 1}
+// out of any match, also from its loading and its last picture
+const banIn=()=>state!=='menu'||ML.on||TI.on||VIC.on,banOut=()=>{if(ON.on)onLeave();if(banIn())onMenuBack()};
+// stops the way into every match
+function banStop(){if(!banMe())return 0;banOut();ON.ui=0;onUI();banUI();banNote();return 1}
 function banUI(){const b=banMe();let e=$('banB');if(!b){if(e)e.remove();return}if(!e){e=document.createElement('button');e.id='banB';e.onclick=banNote;$('onBtn').before(e)}e.textContent='Акаунт заблоковано '+banTill(b)}
 // the host turns somebody away; the word goes first, the line is cut a moment later
 function banKick(p){lkRel(p,{k:'ban'});setTimeout(()=>{if(LK.P.get(p.id)===p)lkDrop(p)},900)}
-function banApply(){banUI();const k=BAN.K[ACC.id]||0;let l=0;try{l=+localStorage.getItem('shtKick')||0;if(k>l)localStorage.setItem('shtKick',k)}catch(e){}if(!ON.on)return;if(banStop())return;
- if(k>l&&Math.abs(Date.now()-k)<3e5){onLeave();ON.ui=0;onUI();onNote('Автор гри вигнав тебе з цього матчу.');return}
- if(ON.host){for(const h of onGs())if(h.pr&&!h.bk&&banOf(h.u)){h.bk=1;say(h.n+' заблокований',2600);banKick(h.pr)}}else banHost()}
+function banApply(){banUI();const k=BAN.K[ACC.id]||0;let l=0;try{l=+localStorage.getItem('shtKick')||0;if(k>l)localStorage.setItem('shtKick',k)}catch(e){}if((ON.on||banIn())&&banStop())return;
+ if(k>l&&Math.abs(Date.now()-k)<3e5&&(ON.on||banIn())){banOut();ON.ui=0;onUI();onNote('Автор гри вигнав тебе з цього матчу.');$('onS').querySelector('h2').textContent='Тебе вигнали';return}
+ if(!ON.on)return;if(ON.host){for(const h of onGs())if(h.pr&&!h.bk&&banOf(h.u)){h.bk=1;say(h.n+' заблокований',2600);banKick(h.pr)}}else banHost()}
 function banHost(){const h=ON.H.get(0);if(ON.host||!h||!banOf(h.u))return 0;onLeave();ON.ui=0;onUI();onNote('Гравця, який створив цю гру, заблоковано.');return 1}
 // ---- who plays now: nick, number and what he does, locked so that only the author's program can read it ----
 const banDo=()=>({u:ACC.id,n:ACC.n,s:document.hidden?-1:ON.on==1?1:ON.on>1?2:state==='menu'?0:3,g:gm,m:mapI});
@@ -45,5 +47,5 @@ async function banSay(f){if(!ACC.n||!ACC.id||!BAN.S.some(s=>s.ok))return;const d
   const a=new Uint8Array(await crypto.subtle.encrypt('RSA-OAEP',await BAN.kr,new TextEncoder().encode(JSON.stringify({...d,t}))));for(const s of BAN.S)s.keep(BAN.tp,a)}catch(e){}}
 function banNet(on){if(on&&!BAN.S.length)BAN.S=BNS.map(([u])=>banMq(u,[BNT+'b'],(t,a)=>banTake(new TextDecoder().decode(a)),()=>banSay(1)));else if(!on){const L=BAN.S;BAN.S=[];L.forEach(s=>s.end())}}
 BOOT.after.push(()=>{if(ACC.n&&!ACC.id){ACC.id=(1e7+Math.random()*9e7|0)+'';try{localStorage.setItem('shtAcc',JSON.stringify(ACC))}catch(e){}accUI()}
- try{const t=localStorage.getItem('shtBanL');if(t)banTake(t)}catch(e){}if(!SITE)return;banNet(1);setInterval(()=>{banSay();banUI()},4000);
+ try{const t=localStorage.getItem('shtBanL');if(t)banTake(t)}catch(e){}if(!SITE)return;banNet(1);setInterval(()=>{banSay();banUI();if(banIn())banStop()},4000);
  let h=0;document.addEventListener('visibilitychange',()=>{clearTimeout(h);if(document.hidden){banSay(1);h=setTimeout(()=>{if(!ON.on)banNet(0)},3000)}else{banNet(1);banSay(1)}})});

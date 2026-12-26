@@ -41,7 +41,7 @@ function onLob(){if(!ON.host||!ON.on)return;const L=[...ON.H.values()].map(h=>({
 const onTeam=()=>{const g=onGs();if(!ON.vs)return 0;const a=g.filter(h=>h.tm==1).length;return a<=g.length-a?1:0};
 function onHi(p,o){if(o.v!==ONV){lkRel(p,{k:'ver',v:ONV});ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
  if(BAN.m&&BAN.n>onN(o.bn))lkRel(p,{k:'bl',m:BAN.m});else if(BAN.n<onN(o.bn))lkRel(p,{k:'bq'});
- if(banOf(String(o.u))){banKick(p);return}
+ if(banBad(String(o.u))){banKick(p);return}
  let h=onGs().find(h=>h.pr===p||h.id&&h.id===String(o.id));if(h){const old=h.pr;h.pr=p;Object.assign(h,onWho(o));if(old&&old!==p)lkDrop(old);h.st=0;h.bg=0}
  else{const i=[1,2,3,4].find(i=>!ON.H.has(i));if(!i){lkRel(p,{k:'full'});return}h={i,tm:onTeam(),pr:p,st:0,k:0,d:0,lv:0,b:null,...onWho(o)};ON.H.set(i,h)}
  p.ph=new Set();ON.vd=0;onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}

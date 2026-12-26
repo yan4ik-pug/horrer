@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Штурм: гравці</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;background:#0b0f14;color:#eef2f6;font:16px/1.4 'Segoe UI',system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}
+header{grid-column:1/3;display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid #222c38}h1{font-size:19px;margin:0}
+#net{margin-left:auto;color:#a5b1be;font-size:14px}#net.no{color:#ff9d94}
+input{font:inherit;color:#fff;background:#121922;border:1px solid #394655;border-radius:8px;height:40px;padding:0 12px;min-width:0}
+button{font:inherit;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600;background:#25303d;color:#eef2f6;cursor:pointer}button:hover{filter:brightness(1.15)}button.sel{background:#dfe7ef;color:#10161d}button.red{background:#c9342b;color:#fff}button.gr{background:#1f7a46;color:#fff}
+:focus-visible{outline:2px solid #8cc4ff;outline-offset:-2px}
+#left{display:flex;flex-direction:column;min-height:0}.bar{display:flex;gap:8px;padding:14px 22px}.bar button{min-height:40px}.bar input{flex:1}
+#L{overflow:auto;padding:0 12px 20px;flex:1}.p{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:13px;align-items:center;width:100%;min-height:58px;background:none;text-align:left;font-weight:400;padding:6px 12px}.p:hover{background:#141c26}.p.on{background:#1d2937}.p i{width:10px;height:10px;border-radius:50%;background:#4a5665}.p i.l{background:#43d17c}.p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p small{color:#a5b1be;font-size:13.5px}.p em{font-style:normal;font-weight:600;font-size:13px;color:#ff9d94}
+#L p,#R p{color:#a5b1be;margin:0}#L p{padding:14px 12px}
+#R{border-left:1px solid #222c38;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:14px}#R h2{margin:0;font-size:24px;overflow-wrap:anywhere}#R label{display:grid;gap:5px;color:#a5b1be;font-size:14px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g button{padding:0 6px}
+#say{min-height:22px}#say.ok{color:#7fe0a4!important}#say.er{color:#ff9d94!important}
+@media(max-width:760px){body{height:auto;display:block}#R{border-left:0;border-top:1px solid #222c38}#L{max-height:50vh}}
+</style></head><body>
+<header><h1>Штурм: гравці</h1><span id="net" class="no">Під’єднуюсь…</span></header>
+<div id="left"><div class="bar"><button data-f="0" class="sel">Усі</button><button data-f="1">Онлайн</button><button data-f="2">Заблоковані</button><input id="q" type="search" placeholder="Нік або ID" aria-label="Пошук"></div><div id="L"></div></div>
+<aside id="R"></aside>
+<script>
+/*MQ*/
+const KEYS=/*KEYS*/,MAPS=/*MAPS*/,GMN=/*GMN*/,$=i=>document.getElementById(i),E=new TextEncoder(),TD=new TextDecoder(),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// PL: players by their topic; B: the list of bans {n,b,k}, M: the same as it is sent
+let PL=load('shtPL',{}),B={n:0,b:{},k:{}},M='',flt=0,cur='',ready=0,S=[],msg=['',''],busy=0;
+const live=b=>b&&(!b.e||b.e>Date.now()),D=t=>new Date(t).toLocaleString('uk',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',...(new Date(t).getFullYear()!=new Date().getFullYear()?{year:'numeric'}:{})}),online=p=>p.s>=0&&Date.now()-p.t<15e4;
+const kS=crypto.subtle.importKey('jwk',KEYS.s,{name:'ECDSA',namedCurve:'P-256'},false,['sign']),kV=crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:KEYS.s.x,y:KEYS.s.y},{name:'ECDSA',namedCurve:'P-256'},false,['verify']),kR=crypto.subtle.importKey('jwk',KEYS.r,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+async function take(t){try{const o=JSON.parse(t);if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await kV,Uint8Array.from(atob(o.s),c=>c.charCodeAt(0)),E.encode(o.d)))return 0;const d=JSON.parse(o.d);if(d.n>B.n){B=d;M=t;store('shtBL',t);S.forEach(s=>s.ok&&s.keep(BNT+'b',E.encode(M)));show()}return d.n}catch(e){return 0}}
+async function got(t,a,kept,line){if(t==BNT+'b'){const n=await take(TD.decode(a));if(n<B.n&&M)line.keep(BNT+'b',E.encode(M));return}
+ if(!t.startsWith(BNT+'p/')||a.length!=256)return;try{const o=JSON.parse(TD.decode(await crypto.subtle.decrypt('RSA-OAEP',await kR,a)));if(!/^\d{5,9}$/.test(o.u)||typeof o.n!='string')return;const now=Date.now(),was=PL[t],at=kept?Math.min(now,+o.t||0):now;
+  if(now-at>5184e6){line.keep(t,[]);return}if(was&&(was.o||0)>=o.t){if(!kept&&was.o===o.t)was.t=now;return}if(!was&&Object.keys(PL).length>5000)return;PL[t]={u:o.u,n:o.n.slice(0,14),s:o.s|0,g:o.g|0,m:o.m|0,t:at,o:+o.t||0};later()}catch(e){}}
+let lt=0;const later=()=>{if(!lt)lt=setTimeout(()=>{lt=0;store('shtPL',PL);show()},250)};
+// what he does, in words
+const doing=p=>!online(p)?p.t?'Був у грі '+D(p.t):'Не в мережі':p.s==1?'У кімнаті з другом':p.s==2?'Матч із другом · '+(MAPS[p.m]||''):p.s==3?'Грає з ботами · '+(GMN[p.g]||'')+' · '+(MAPS[p.m]||''):'У меню';
+function all(){const R=new Map();for(const p of Object.values(PL)){const o=R.get(p.u);if(!o||p.t>o.t)R.set(p.u,p)}for(const i in B.b)if(!R.has(i))R.set(i,{u:i,n:B.b[i].n||'Без ніка',s:-1,t:0});return[...R.values()].sort((a,b)=>online(b)-online(a)||(online(a)?a.n.localeCompare(b.n,'uk'):b.t-a.t))}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let sigL='',sigR='';
+function show(){const A=all(),n=S.filter(s=>s.ok).length,on=A.filter(online).length;$('net').className=n?'':'no';$('net').textContent=n?'Онлайн: '+on+' · усього гравців: '+A.length:'Немає зв’язку. Перевір інтернет, я пробую далі.';
+ const q=$('q').value.trim().toLowerCase(),F=A.filter(p=>(flt!=1||online(p))&&(flt!=2||live(B.b[p.u]))&&(p.n+' '+p.u).toLowerCase().includes(q)),sl=JSON.stringify([F.map(p=>[p.u,p.n,doing(p),online(p),!!live(B.b[p.u])]),cur,flt]);
+ if(sl!==sigL){sigL=sl;const f=document.activeElement&&document.activeElement.dataset.u;$('L').replaceChildren(...F.map(p=>{const b=el('button','p'+(p.u===cur?' on':'')),x=el('span');b.dataset.u=p.u;x.append(el('b','',p.n),el('small','','ID '+p.u+' · '+doing(p)));b.append(el('i',online(p)?'l':''),x,el('em','',live(B.b[p.u])?'Заблоковано':''));b.onclick=()=>{cur=p.u;msg=['',''];show()};return b}));
+  if(!F.length)$('L').append(el('p','',q?'Нікого не знайдено.':flt==2?'Нікого не заблоковано.':flt==1?'Зараз ніхто не грає.':'Гравці з’являться тут, щойно відкриють оновлену гру.'));if(f){const e=$('L').querySelector('[data-u="'+f+'"]');if(e)e.focus()}}
+ const p=A.find(p=>p.u===cur),b=p&&live(B.b[p.u])?B.b[p.u]:null,net=p&&online(p)&&(p.s==1||p.s==2),sr=JSON.stringify([p&&[p.u,p.n,doing(p)],b,net,msg,busy]);if(sr===sigR)return;sigR=sr;const R=$('R'),old=$('why')?$('why').value:'Чіти';R.replaceChildren();
+ if(!p){R.append(el('p','','Вибери гравця зі списку.'));return}const h=el('div');h.append(el('h2','',p.n),el('p','','ID '+p.u),el('p','',doing(p)));R.append(h);const bt=(t,c,f)=>{const e=el('button',c,t);e.disabled=!!busy;e.onclick=f;return e};
+ if(b){R.append(el('p','','Заблоковано '+(b.e?'до '+D(b.e):'назавжди')+'. Причина: '+(b.r||'не вказана')+'.'),bt('Розблокувати','gr',()=>act(p,o=>{delete o.b[p.u]},p.n+' розблоковано')))}
+ else{const l=el('label','','Причина'),i=el('input');i.id='why';i.maxLength=60;i.value=old;l.append(i);const ban=d=>act(p,o=>{const t=Date.now();o.b[p.u]={n:p.n,r:$('why').value.trim(),t,e:d?t+d*864e5:0}},p.n+' заблоковано'),g=el('div','g');g.append(bt('1 день','',()=>ban(1)),bt('7 днів','',()=>ban(7)),bt('30 днів','',()=>ban(30)));R.append(l,bt('Заблокувати назавжди','red',()=>ban(0)),el('p','','Або на час:'),g);if(net)R.append(bt('Вигнати з матчу','',()=>act(p,o=>{o.k[p.u]=Date.now()},p.n+': вигнано')))}
+ const s=el('p',msg[1],msg[0]);s.id='say';s.setAttribute('role','status');R.append(s)}
+async function act(p,f,ok){if(busy)return;if(!ready||!S.some(s=>s.ok)){msg=['Ще немає зв’язку. Спробуй за кілька секунд.','er'];show();return}busy=1;try{const o=JSON.parse(JSON.stringify(B)),t=Date.now();for(const i in o.k)if(t-o.k[i]>6e5)delete o.k[i];for(const i in o.b)if(!live(o.b[i]))delete o.b[i];f(o);o.n=Math.max(t,B.n+1);const d=JSON.stringify(o),g=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},await kS,E.encode(d)));
+  B=o;M=JSON.stringify({d,s:btoa(String.fromCharCode(...g))});store('shtBL',M);const n=S.filter(s=>s.keep(BNT+'b',E.encode(M))).length;msg=n?[ok,'ok']:['Не надіслалось. Надішлю, щойно з’явиться зв’язок.','er']}catch(e){msg=['Помилка: '+e.message,'er']}busy=0;show()}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{flt=+b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('sel',x===b));show()});$('q').oninput=show;
+(async()=>{const t=load('shtBL','');if(t)await take(t);S=BNS.map(([u])=>banMq(u,[BNT+'b',BNT+'p/+'],got,m=>{
+ // the kept list comes first; without one this server gets ours
+ setTimeout(()=>{if(M&&m.ok)m.keep(BNT+'b',E.encode(M));ready=1;show()},2500);show()}));show();setInterval(show,5000)})();
+</script></body></html>

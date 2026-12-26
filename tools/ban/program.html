@@ -16,11 +16,11 @@ button{font:inherit;border:0;border-radius:8px;min-height:44px;padding:0 16px;fo
 @media(max-width:760px){body{height:auto;display:block}#R{border-left:0;border-top:1px solid #222c38}#L{max-height:50vh}}
 </style></head><body>
 <header><h1>Штурм: гравці</h1><span id="net" class="no">Під’єднуюсь…</span></header>
-<div id="left"><div class="bar"><button data-f="0" class="sel">Усі</button><button data-f="1">Онлайн</button><button data-f="2">Заблоковані</button><input id="q" type="search" placeholder="Нік або ID" aria-label="Пошук"></div><div id="L"></div></div>
+<div id="left"><div class="bar"><button data-f="0" class="sel">Усі</button><button data-f="1">Онлайн</button><button data-f="2">Заблоковані</button><input id="q" type="search" placeholder="Нік або повний ID" aria-label="Пошук"></div><div id="L"></div></div>
 <aside id="R"></aside>
 <script>
 /*MQ*/
-const KEYS=/*KEYS*/,MAPS=/*MAPS*/,GMN=/*GMN*/,$=i=>document.getElementById(i),E=new TextEncoder(),TD=new TextDecoder(),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const KEYS=/*KEYS*/,MAPS=/*MAPS*/,GMN=/*GMN*/,SEED=/*SEED*/,$=i=>document.getElementById(i),E=new TextEncoder(),TD=new TextDecoder(),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // PL: players by their topic; B: the list of bans {n,b,k}, M: the same as it is sent
 let PL=load('shtPL',{}),B={n:0,b:{},k:{}},M='',flt=0,cur='',ready=0,S=[],msg=['',''],busy=0;
 const live=b=>b&&(!b.e||b.e>Date.now()),D=t=>new Date(t).toLocaleString('uk',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',...(new Date(t).getFullYear()!=new Date().getFullYear()?{year:'numeric'}:{})}),online=p=>p.s>=0&&Date.now()-p.t<15e4;
@@ -31,14 +31,14 @@ async function got(t,a,kept,line){if(t==BNT+'b'){const n=await take(TD.decode(a)
   if(now-at>5184e6){line.keep(t,[]);return}if(was&&(was.o||0)>=o.t){if(!kept&&was.o===o.t)was.t=now;return}if(!was&&Object.keys(PL).length>5000)return;PL[t]={u:o.u,n:o.n.slice(0,14),s:o.s|0,g:o.g|0,m:o.m|0,t:at,o:+o.t||0};later()}catch(e){}}
 let lt=0;const later=()=>{if(!lt)lt=setTimeout(()=>{lt=0;store('shtPL',PL);show()},250)};
 // what he does, in words
-const doing=p=>!online(p)?p.t?'Був у грі '+D(p.t):'Не в мережі':p.s==1?'У кімнаті з другом':p.s==2?'Матч із другом · '+(MAPS[p.m]||''):p.s==3?'Грає з ботами · '+(GMN[p.g]||'')+' · '+(MAPS[p.m]||''):'У меню';
-function all(){const R=new Map();for(const p of Object.values(PL)){const o=R.get(p.u);if(!o||p.t>o.t)R.set(p.u,p)}for(const i in B.b)if(!R.has(i))R.set(i,{u:i,n:B.b[i].n||'Без ніка',s:-1,t:0});return[...R.values()].sort((a,b)=>online(b)-online(a)||(online(a)?a.n.localeCompare(b.n,'uk'):b.t-a.t))}
+const doing=p=>!online(p)?p.t?'Був у грі '+D(p.t):'Ще не відкривав оновлену гру':p.s==1?'У кімнаті з другом':p.s==2?'Матч із другом · '+(MAPS[p.m]||''):p.s==3?'Грає з ботами · '+(GMN[p.g]||'')+' · '+(MAPS[p.m]||''):'У меню';
+function all(){const R=new Map();for(const p of Object.values(PL)){const o=R.get(p.u);if(!o||p.t>o.t)R.set(p.u,p)}for(const i in B.b)if(!R.has(i))R.set(i,{u:i,n:B.b[i].n||'Без ніка',s:-1,t:0});for(const [i,n] of SEED)if(!R.has(i))R.set(i,{u:i,n,s:-1,t:0});const f=$('q').value.replace(/\s/g,'');if(/^\d{8}$/.test(f)&&!R.has(f))R.set(f,{u:f,n:'Гравець '+f,s:-1,t:0});return[...R.values()].sort((a,b)=>online(b)-online(a)||(online(a)?a.n.localeCompare(b.n,'uk'):b.t-a.t))}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let sigL='',sigR='';
 function show(){const A=all(),n=S.filter(s=>s.ok).length,on=A.filter(online).length;$('net').className=n?'':'no';$('net').textContent=n?'Онлайн: '+on+' · усього гравців: '+A.length:'Немає зв’язку. Перевір інтернет, я пробую далі.';
  const q=$('q').value.trim().toLowerCase(),F=A.filter(p=>(flt!=1||online(p))&&(flt!=2||live(B.b[p.u]))&&(p.n+' '+p.u).toLowerCase().includes(q)),sl=JSON.stringify([F.map(p=>[p.u,p.n,doing(p),online(p),!!live(B.b[p.u])]),cur,flt]);
  if(sl!==sigL){sigL=sl;const f=document.activeElement&&document.activeElement.dataset.u;$('L').replaceChildren(...F.map(p=>{const b=el('button','p'+(p.u===cur?' on':'')),x=el('span');b.dataset.u=p.u;x.append(el('b','',p.n),el('small','','ID '+p.u+' · '+doing(p)));b.append(el('i',online(p)?'l':''),x,el('em','',live(B.b[p.u])?'Заблоковано':''));b.onclick=()=>{cur=p.u;msg=['',''];show()};return b}));
-  if(!F.length)$('L').append(el('p','',q?'Нікого не знайдено.':flt==2?'Нікого не заблоковано.':flt==1?'Зараз ніхто не грає.':'Гравці з’являться тут, щойно відкриють оновлену гру.'));if(f){const e=$('L').querySelector('[data-u="'+f+'"]');if(e)e.focus()}}
+  if(!F.length)$('L').append(el('p','',q?'Нікого не знайдено. Щоб забанити того, кого тут немає, введи всі 8 цифр його ID.':flt==2?'Нікого не заблоковано.':flt==1?'Зараз ніхто не грає.':'Гравці з’являться тут, щойно відкриють оновлену гру.'));if(f){const e=$('L').querySelector('[data-u="'+f+'"]');if(e)e.focus()}}
  const p=A.find(p=>p.u===cur),b=p&&live(B.b[p.u])?B.b[p.u]:null,net=p&&online(p)&&p.s>0,sr=JSON.stringify([p&&[p.u,p.n,doing(p)],b,net,msg,busy]);if(sr===sigR)return;sigR=sr;const R=$('R'),old=$('why')?$('why').value:'Чіти';R.replaceChildren();
  if(!p){R.append(el('p','','Вибери гравця зі списку.'));return}const h=el('div');h.append(el('h2','',p.n),el('p','','ID '+p.u),el('p','',doing(p)));R.append(h);const bt=(t,c,f)=>{const e=el('button',c,t);e.disabled=!!busy;e.onclick=f;return e};
  if(b){R.append(el('p','','Заблоковано '+(b.e?'до '+D(b.e):'назавжди')+'. Причина: '+(b.r||'не вказана')+'.'),bt('Розблокувати','gr',()=>act(p,o=>{delete o.b[p.u]},p.n+' розблоковано')))}

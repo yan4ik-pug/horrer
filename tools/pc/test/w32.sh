@@ -1,0 +1,3 @@
+#!/bin/bash
+# wine with 32 and 64 bits in a clean environment: bash w32.sh seconds cmd…
+D=/tmp/claude-0/s/820588600785/scratchpad/pc; T=$1; shift; env -i HOME=/root PATH=/usr/bin:/bin:/usr/sbin WINEPREFIX=$D/wine32 WINEARCH=win64 WINEDLLOVERRIDES="winedbg.exe=d" LANG=C.UTF-8 LC_ALL=C.UTF-8 WINEDEBUG=${WD:--all} DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY $(env | grep '^SHT_') timeout $T /usr/lib/wine/wine "$@"

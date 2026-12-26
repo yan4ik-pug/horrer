@@ -7,5 +7,6 @@ cp $S/{reqs.js,bootprof.js,badmap.js,lastm.js,newsp.js,fx.py,qdoor.js,qinv.js,sh
 cp $S/sk/{gk,cl,wa,wb,pnew,chk2,gz,pbig,models,bake,pt,expgeo,bgun,parts,wpack,dims,partbox,topy,pack,n120,n120a,n120b,n120d,packx,cfront,edn,dsheet,dsheet2,grid0}.py $S/sk/{nb,nw,pn,rowp,cmpr,cbox}.sh $S/sk/{photo,pv2,thumbs,gunpng,cbox}.js tools/skins/
 cp $S/fp/{grips,grip2,gunsdf,hand,n10,nrows}.py $S/fp/n10.sh tools/gloves/; cp $S/fp/n/*.json tools/gloves/n10/
 cp $S/mk/*.py $S/mk/*.sh $S/mk/DESIGN.md $S/mk/cell*.json tools/maps/ && rm -f tools/maps/_rf.py tools/maps/_tr.py && cp $S/v2/*.js $S/v2/{ins,put,grid}.py $S/n2/lod.mjs $S/cam5.js $S/film.js $S/brv.py $S/vt.js $S/lookat.py $S/walk.js $S/walkseq.js $S/poses.js $S/slide.js $S/twist.js $S/v5.sh $S/v5b.sh $S/qk/v3a.sh $S/qk/v3b.sh tools/maps/engine/
+mkdir -p tools/net; cp $S/net/*.js tools/net/
 cp $S/kf/{kgeo,kmake,put,g3,g3pic,k2,k3,rows,arm,gap,gapfix}.py $S/kf/rows.json $S/{kn.js,ks.js,kfilm.js,kfs.sh,ki.sh,kbtn.js,hold3.js,tkn.js,twist.js} tools/knives/; cp $S/{menu,buy,netm}.js tools/menu/
 git status --short | grep -v "^ M tools\|^?? tools" | head -20; git status --short | wc -l

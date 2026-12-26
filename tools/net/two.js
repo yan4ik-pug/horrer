@@ -11,7 +11,7 @@ module.exports=async function(o={}){const code=o.code||String(100000+Math.random
    if(o.lag||o.loss){const S=RTCDataChannel.prototype.send;RTCDataChannel.prototype.send=function(d){const c=this,u=c.label=='u';if(u&&Math.random()<(o.loss||0))return;const t=performance.now()+(o.lag||0)/2+Math.random()*(o.jit||10),q=c.__q=Math.max(c.__q||0,u?0:t);const at=u?t:Math.max(t,q);const cp=d instanceof Uint8Array?d.slice():d;setTimeout(()=>{try{S.call(c,cp)}catch(e){}},at-performance.now())}}
    if(o.init)eval(o.init)},{i,o:{nortc:o.nortc&&(o.nortc===1||o.nortc===i+1),lag:o.lag,loss:o.loss,jit:o.jit,init:o.init}});
   if(o.save)await p.addInitScript(({s})=>{if(!localStorage.shturm)localStorage.shturm=JSON.stringify(s)},{s:o.save[i]||{}});
-  await p.goto('https://game.test/'+(o.page||'testA.html')+'?boot'+(o.q?o.q(i,code):''));await p.waitForFunction(()=>window._T&&_T.BM&&_T.BM.m&&_T.GNP.ok,null,{timeout:90000});await p.evaluate(()=>{document.getElementById('giftPop')?.remove()});return p};
+  await p.goto('https://game.test/'+(o.pages?o.pages[i]:o.page||'testA.html')+'?boot'+(o.q?o.q(i,code):''));await p.waitForFunction(()=>window._T&&_T.BM&&_T.BM.m&&_T.GNP.ok,null,{timeout:90000});await p.evaluate(()=>{document.getElementById('giftPop')?.remove()});return p};
  const P=await Promise.all([...Array(N)].map((_,i)=>mk(i)));const H=P[0];
  const G={b,P,H,code,w,ev:(p,f,a)=>p.evaluate(f,a),errs:()=>P.map(p=>p.E),
   // the room: everybody in it

@@ -1,0 +1,6 @@
+# a click shorter than one picture still fires (phone and computer)
+sub("recoil=0,firedOnce=false,nades=1,","recoil=0,firedOnce=false,fireQ=0,nades=1,")
+sub("fx=t.clientX;fy=t.clientY;firing=true;firedOnce=false;$(id).classList.add('on')","fx=t.clientX;fy=t.clientY;firing=true;firedOnce=false;fireQ=performance.now();$(id).classList.add('on')")
+sub(" if(e.button==0){firing=true;firedOnce=false}if(e.button==1)"," if(e.button==0){firing=true;firedOnce=false;fireQ=performance.now()}if(e.button==1)")
+sub("assist(dt,w);if((firing||autoF)&&(w.auto||w.t=='knife'||!firedOnce||autoF)){shoot();firedOnce=true}}","assist(dt,w);if((firing||autoF||fireQ&&performance.now()-fireQ<400)&&(w.auto||w.t=='knife'||!firedOnce||autoF)){shoot();firedOnce=true}fireQ=0}")
+sub("if(c=='KeyR')reload();if(c=='KeyF')inspStart();","if(c=='Space'&&freezeT<=0)jump=true;if(c=='KeyR')reload();if(c=='KeyF')inspStart();")

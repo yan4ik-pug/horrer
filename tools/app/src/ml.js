@@ -26,8 +26,12 @@ const MLF=[
  [0,'Снайперка без прицілу майже не влучає. Спершу натисни приціл.'],
  [0,'Програли раунд? За кожну поразку підряд дають більше грошей.'],
  [0,'Купувати зброю можна в перші 15 секунд раунду, біля своєї бази.'],
- [0,'Натисни на рахунок угорі, щоб побачити обидві команди.'],
- [1,'Щоб відчинити двері, просто натисни на них.'],
+ [0,'Натисни на рахунок угорі, щоб побачити обидві команди.',1],
+ [0,'Tab показує рахунок і обидві команди.',2],
+ [0,'Колесо миші перемикає зброю, а Q бере попередню.',2],
+ [0,'Клавіша 4 обирає, яку гранату кине G.',2],
+ [1,'Щоб відчинити двері, просто натисни на них.',1],
+ [1,'Двері відчиняє клавіша E.',2],
  [1,'Двері можна розбити кулями, ножем або гранатою.'],
  [1,'Зачинені двері ховають тебе, але дошки кулі пробивають.'],
  [2,'Перемагає той, хто перший набере 30 вбивств.'],
@@ -36,7 +40,7 @@ let MLB=[];
 // the picture of the chosen map is fetched beforehand
 const mlPic=()=>{(new Image()).src='maps/w'+mapI+'.jpg?v=5'};BOOT.after.push(()=>setTimeout(mlPic,1200));$('mapSel').addEventListener('click',()=>setTimeout(mlPic,60));
 const mlNeed=()=>[...new Set([...AGM[mapI].flat(),SK[eqA[0]].ag,SK[eqA[1]].ag,...onAgs()])];
-function mlFact(){const e=$('mlF');if(!e)return;if(!MLB.length){const nw=v2on(mapI)?1:0;MLB=MLF.filter(f=>!f[0]||f[0]==1&&nw||f[0]==2&&gm==0||f[0]==3&&gm==4).map(f=>[Math.random()-(f[0]>1?1:0),f[1]]).sort((a,b)=>a[0]-b[0]).map(f=>f[1])}
+function mlFact(){const e=$('mlF');if(!e)return;if(!MLB.length){const nw=v2on(mapI)?1:0;MLB=MLF.filter(f=>(!f[2]||(f[2]==1)==touch)&&(!f[0]||f[0]==1&&nw||f[0]==2&&gm==0||f[0]==3&&gm==4)).map(f=>[Math.random()-(f[0]>1?1:0),f[1]]).sort((a,b)=>a[0]-b[0]).map(f=>f[1])}
  e.classList.remove('in');void e.offsetWidth;e.lastChild.textContent=MLB.shift();e.classList.add('in')}
 function mlOpen(){if(ML.on)return;let e=$('ml');if(!e){e=document.createElement('div');e.id='ml';e.innerHTML='<div class="mi"></div><button id="mlX">Назад</button><div class="mw"><small id="mlG"></small><b id="mlN"></b><p id="mlF"><i>Факт</i><span></span></p><div class="mb"><p><span id="mlT"></span><b id="mlP"></b></p><span class="bar"><i id="mlB"></i></span></div></div>';document.body.append(e);$('mlX').onclick=mlBack}
  const i=e.querySelector('.mi');i.style.backgroundImage='url(maps/w'+mapI+'.jpg?v=5),url(data:image/jpeg;base64,'+MBG[mapI]+')';
@@ -62,8 +66,8 @@ function mlGo(){ML.on=2;$('mlX').style.display='none';mlSay('Готую матч
 // with a friend: both begin at the same moment
 function mlEnd(){if(ML.on!==3)return;if(!onGate(2)){mlSay('Чекаю друга');setTimeout(mlEnd,60);return}ML.on=0;clearInterval(ML.fi);const e=$('ml');e.className='on off';setTimeout(()=>{if(!ML.on)e.className=''},460);if(TI.on)tiShow();else fightOn();setTimeout(agDrop,6000)}
 // the fight begins: the time before it starts to run
-function fightOn(){if(state!=='play')return;last=performance.now();freezeT=mode==2||ON.G&&ON.r.mid?.01:10;lastN=-1;if(touch)$('ctl').style.display='block';DRW=0;PMT=9;fireT=.25;if(AC)sbPlay('draw',null,.2,RJ());upd();
- if(mode==1){setTimeout(taskSay,250);if(canBuy())setTimeout(()=>{if(canBuy())say('Час закупівлі: натисни КУПИТИ',1900)},3000)}else say(gm==0?'Набери '+DMT+' вбивств':'Кожне вбивство дає нову зброю',2400);voice(mode==2?'Вперед!':defR?'Захищаємо точки':'Атакуємо')}
+function fightOn(){if(state!=='play')return;last=performance.now();freezeT=mode==2||ON.G&&ON.r.mid?.01:10;lastN=-1;if(touch)$('ctl').style.display='block';else plock();DRW=0;PMT=9;fireT=.25;if(AC)sbPlay('draw',null,.2,RJ());upd();
+ if(mode==1){setTimeout(taskSay,250);if(canBuy())setTimeout(()=>{if(canBuy())say('Час закупівлі: натисни '+(touch?'КУПИТИ':'B'),1900)},3000)}else say(gm==0?'Набери '+DMT+' вбивств':'Кожне вбивство дає нову зброю',2400);voice(mode==2?'Вперед!':defR?'Захищаємо точки':'Атакуємо')}
 const taskSay=()=>{if(state==='play'&&mode==1)say(defR?'ЗАХИСТ: не дай ворогам закласти заряд':bombC===P?'АТАКА: заряд у тебе! Заклади його на A або B':'АТАКА: заряд несе '+(bombC?bombC.name:'союзник')+'. Прикривай його',2800)};
 // every size of a body and its weapon is made before the fight, not in it
 function lodAll(b){b.g.updateMatrixWorld(true);for(const lv of [1,2,0]){b._lv=null;botLODb(b,lv)}}
@@ -86,7 +90,7 @@ function tiStart(half){const s=mySide(),ref=SPW?(defR?SPW.ct:SPW.t):{x:P.x,y:P.y
  const fx=Math.sin(c.a),fz=Math.cos(c.a),rx=fz,rz=-fx,ord=L.length==2?[.5,-.5]:[0,-1,1,-2,2];L.forEach((o,i)=>{const k=ord[i],x=c.x+rx*k*1.06-fx*Math.abs(k)*.52,z=c.z+rz*k*1.06-fz*Math.abs(k)*.52,y=BM.m?floorAt(x,z,c.y+.5):0;o.g.position.set(x,y,z);o.g.rotation.set(0,c.a+Math.PI-k*.13,0);o.k=k;o.ph=i*1.7;tiLit(o)});
  Object.assign(TI,{on:1,T:0,c,L,s,half});document.body.classList.add('tib');
  let e=$('ti');if(!e){e=document.createElement('div');e.id='ti';document.body.append(e);e.addEventListener('click',()=>{if(TI.on&&!ML.on&&TI.T>.7)tiEnd()})}
- e.innerHTML='<div class="th"><i>'+(s?'<svg viewBox="0 0 24 24"><path d="M12.6 1.8c.5 4.1 5.9 6.400 5.900 12.200a6.500 6.500 0 0 1-13 0c0-2.600 1.300-4.300 2.600-5.500 0 2 .8 3 1.900 3.400.9-3.300.4-6.600 2.600-10.100z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 1.800l8.300 3v6.400c0 5.200-3.500 9.200-8.300 11-4.800-1.800-8.300-5.800-8.300-11V4.800z"/><path d="M7.700 11.700l3.100 3.100 5.600-6" class="ln"/></svg>')+'</i><div><small></small><b></b><span></span></div></div><u>Торкнись, щоб пропустити</u><div class="tc"></div>';
+ e.innerHTML='<div class="th"><i>'+(s?'<svg viewBox="0 0 24 24"><path d="M12.6 1.8c.5 4.1 5.9 6.400 5.900 12.200a6.500 6.500 0 0 1-13 0c0-2.600 1.300-4.300 2.600-5.500 0 2 .8 3 1.900 3.400.9-3.300.4-6.600 2.600-10.100z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 1.800l8.300 3v6.400c0 5.200-3.500 9.200-8.300 11-4.800-1.800-8.300-5.800-8.300-11V4.800z"/><path d="M7.700 11.700l3.100 3.100 5.600-6" class="ln"/></svg>')+'</i><div><small></small><b></b><span></span></div></div><u>'+(touch?'Торкнись':'Натисни пробіл')+', щоб пропустити</u><div class="tc"></div>';
  e.querySelector('small').textContent=half?'Зміна сторін':gm==5&&CUP?CTM[CUP.t][0]+' грає за':'Ти граєш за';e.querySelector('b').textContent=(s?'БОЙОВИКИ':'СПЕЦНАЗ');e.querySelector('.th span').textContent=defR?'Захист: не дай закласти заряд на A і B':'Атака: заклади заряд на A або B';
  const T=e.querySelector('.tc');[...L].sort((a,b)=>a.k-b.k).forEach((o,i)=>{const d=document.createElement('div');d.className=o.me?'me':'';d.style.animationDelay=(.35+i*.08)+'s';d.append(o.me?avEl(ACC.a<0?0:ACC.a,ACC.p):onAv(o.m));const n=document.createElement('span');n.textContent=o.n;d.append(n);T.append(d)});
  TI.cls=(s?'t':'ct')+' on';if(!ML.on)tiShow();return 1}

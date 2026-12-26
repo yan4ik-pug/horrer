@@ -14,7 +14,7 @@ function regOpen(ed,done){let q=$('reg');if(!q){q=document.createElement('div');
  const show=()=>{avSet(av,cur.a,cur.p);[...ra.children].forEach((e,i)=>e.classList.toggle('sel',!cur.p&&i==cur.a))},say_=(t,er)=>{sm.textContent=t;sm.className=er?'er':''};
  for(let i=0;i<14;i++){const e=avEl(i);e.onclick=()=>{cur.a=i;cur.p='';show()};ra.append(e)}show();if(cur.a>3)requestAnimationFrame(()=>{ra.scrollLeft=ra.children[cur.a].offsetLeft-ra.offsetLeft-70});
  f.querySelector('input[type=file]').onchange=async e=>{const g=e.target.files&&e.target.files[0];e.target.value='';if(!g)return;say_('Відкриваю фото…');try{cur.p=await accShot(g);show();say_('Фото додано')}catch(x){say_('Це фото не відкрилось, спробуй інше',1)}};
- const b=document.createElement('button');b.type='submit';b.textContent=ed?'Зберегти':'Почати гру';rb.append(b);
+ const b=document.createElement('button');b.type='submit';b.textContent=ed?'Зберегти':'Почати гру';rb.append(b);if(!ed&&SITE){const c=document.createElement('button');c.type='button';c.className='rt';c.textContent=PC_||!touch?'Вже граєш на телефоні? Забери свій прогрес':'Вже маєш акаунт? Забери його з іншого пристрою';c.onclick=()=>trOpen(1);f.append(c)}
  if(ed){const c=document.createElement('button');c.type='button';c.className='alt';c.textContent='Закрити';c.onclick=()=>{q.className=''};rb.append(c)}
  nm.oninput=()=>{if(sm.className)say_(h0)};
  f.onsubmit=e=>{e.preventDefault();const n=nm.value.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim().slice(0,14);if([...n].length<2){say_('Нік має бути від 2 до 14 символів',1);q.classList.remove('bad');void q.offsetWidth;q.classList.add('bad');nm.focus();return}

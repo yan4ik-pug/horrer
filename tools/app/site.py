@@ -15,7 +15,6 @@ for d in DIR:
 for i in range(7): want.add(f'maps/{i}.jpg');put(H+f'/maps/{i}.jpg',O+f'/maps/{i}.jpg')
 for f in os.listdir(H+'/maps'):
     if re.fullmatch(r'w\d\.jpg',f): want.add('maps/'+f);put(H+'/maps/'+f,O+'/maps/'+f)
-for f in ('ban.html','ban.webmanifest'): want.add(f);put(SRC+'/'+f,O+'/'+f)
 for r,_,F in os.walk(O):
     if '.git' in r: continue
     for f in F:

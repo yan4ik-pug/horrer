@@ -3367,7 +3367,7 @@ addEventListener('online',lkWake);document.addEventListener('visibilitychange',(
 // One phone keeps the game (the host): bots, score, time, charge. Everybody moves himself, counts his own health and decides what his bullets hit.
 // ON.on: 0 alone, 1 in the room, 2 the match loads, 3 the match; ON.M this phone keeps the running match, ON.G it follows one
 var ON={on:0,host:0,M:false,G:false,code:'',H:new Map(),E:new Map(),me:0,tm:0,vs:0,bt:1,rn:0,dm:[0,0],sh:[],sn:0,nn:0,wait:[],raw:0,kw:null,ui:0,srv:0};
-const ONV='26.12.26 18:12',HOWS=[null,'ножем','гранатою','вогнем','вибух заряду'],howN=h=>Math.max(0,HOWS.indexOf(h));
+const ONV='26.12.26 18:23',HOWS=[null,'ножем','гранатою','вогнем','вибух заряду'],howN=h=>Math.max(0,HOWS.indexOf(h));
 // ON.run: the match stands, its rounds are laid out by the host's word
 const onSet=v=>{ON.on=v;if(v<3)ON.run=0;ON.M=v>1&&!!ON.host;ON.G=v>1&&!ON.host;document.body.classList.toggle('inon',v>1)};
 const onN=(v,d=0)=>typeof v=='number'&&isFinite(v)?v:d,onI=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,onT=(v,n=14)=>typeof v=='string'?v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').slice(0,n):'';
@@ -3383,7 +3383,7 @@ const onWho=o=>({n:onT(o.n)||'Гравець',id:onT(String(o.id||''),12),u:/^\d
 const onVn=v=>{const m=/(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(v);return m?+m[3]*1e8+ +m[2]*1e6+ +m[1]*1e4+ +m[4]*100+ +m[5]:0};
 const onKeep=()=>{try{if(ON.on)localStorage.setItem('shtG',(ON.host?'h':'g')+ON.code+Date.now());else localStorage.removeItem('shtG')}catch(e){}};
 const ONF={
- up(p){if(ON.host)return;ON.pr=p;ON.err='';ON.phs=0;ON.mi=JSON.stringify(onMine());lkRel(p,{k:'hi',v:ONV,...onMine()});onUI()},
+ up(p){if(ON.host)return;ON.pr=p;ON.err='';ON.phs=0;ON.mi=JSON.stringify(onMine());lkRel(p,{k:'hi',v:ONV,bn:BAN.n,...onMine()});onUI()},
  msg(p,o){if(!o||typeof o.k!='string')return;if(ON.host)onHostGot(p,o);else if(p===ON.pr)onGuestGot(o)},
  bin(p,d){onBin(p,d)},
  away(){onHud();onUI()},back(){onHud();onUI()},
@@ -3405,11 +3405,12 @@ const onCap=()=>gm==2?(ON.vs?4:2):5;
 function onLob(){if(!ON.host||!ON.on)return;const L=[...ON.H.values()].map(h=>({i:h.i,n:h.n,u:h.u,a:h.a,tm:h.tm,ag:h.ag,kt:h.kt,sk:h.sk,pg:h.pr?Math.round(h.pr.rtt):0,aw:h.pr&&h.pr.aw?1:0}));for(const h of onGs())onSend1(h,{k:'lob',L,you:h.i,tm:h.tm,gm,mp:mapI,vs:ON.vs,bt:ON.bt,on:ON.on});onUI()}
 const onTeam=()=>{const g=onGs();if(!ON.vs)return 0;const a=g.filter(h=>h.tm==1).length;return a<=g.length-a?1:0};
 function onHi(p,o){if(o.v!==ONV){lkRel(p,{k:'ver',v:ONV});ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
+ if(BAN.m&&BAN.n>onN(o.bn))lkRel(p,{k:'bl',m:BAN.m});else if(BAN.n<onN(o.bn))lkRel(p,{k:'bq'});
  if(banOf(String(o.u))){banKick(p);return}
  let h=onGs().find(h=>h.pr===p||h.id&&h.id===String(o.id));if(h){const old=h.pr;h.pr=p;Object.assign(h,onWho(o));if(old&&old!==p)lkDrop(old);h.st=0}
  else{const i=[1,2,3,4].find(i=>!ON.H.has(i));if(!i){lkRel(p,{k:'full'});return}h={i,tm:onTeam(),pr:p,st:0,k:0,d:0,lv:0,b:null,...onWho(o)};ON.H.set(i,h)}
- p.ph=new Set();ON.vd=0;banMet(h);onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}
-function onHostGot(p,o){if(o.k=='hi')return onHi(p,o);const h=onGs().find(h=>h.pr===p);if(!h)return;
+ p.ph=new Set();ON.vd=0;onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}
+function onHostGot(p,o){if(o.k=='hi')return onHi(p,o);if(o.k=='bl')return void banTake(o.m);const h=onGs().find(h=>h.pr===p);if(!h)return;
  if(o.k=='ph'){if(typeof o.p=='string'&&o.p.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p)){h.p=o.p;onUI()}}
  else if(o.k=='me'){Object.assign(h,onWho(o));onLob()}
  else if(o.k=='bg'){h.bg=o.v?1:0;onHud();if(ON.M)onAll({k:'bg',i:h.i,v:h.bg},h)}
@@ -3453,10 +3454,12 @@ function onGone(h,said){const b=h.b;onTagOff(h);ON.H.delete(h.i);if(ON.M){for(co
   if(!onGs().some(x=>x.pr)){if(ON.on==2){onRoom();return}say(h.n+' вийшов. Далі грають боти',2600)}else say(h.n+' вийшов',2000)}onLob()}
 // ---- the guest ----
 function onGuestGot(o){const k=o.k;
- if(k=='lob'){ON.me=onI(o.you,1,4,ON.me);ON.tm=o.tm?1:0;const S=new Set();for(const e of (Array.isArray(o.L)?o.L:[]).slice(0,5)){const i=onI(e.i,0,4);S.add(i);const h=ON.H.get(i)||{i,k:0,d:0};Object.assign(h,onWho(e),{tm:e.tm?1:0,pg:onI(e.pg,0,99999),aw:e.aw});ON.H.set(i,h);if(i!==ON.me)banMet(h)}if(banHost())return;for(const [i,h] of ON.H)if(!S.has(i)){onTagOff(h);ON.H.delete(i)}
+ if(k=='lob'){ON.me=onI(o.you,1,4,ON.me);ON.tm=o.tm?1:0;const S=new Set();for(const e of (Array.isArray(o.L)?o.L:[]).slice(0,5)){const i=onI(e.i,0,4);S.add(i);const h=ON.H.get(i)||{i,k:0,d:0};Object.assign(h,onWho(e),{tm:e.tm?1:0,pg:onI(e.pg,0,99999),aw:e.aw});ON.H.set(i,h)}if(banHost())return;for(const [i,h] of ON.H)if(!S.has(i)){onTagOff(h);ON.H.delete(i)}
   ON.lob={gm:onI(o.gm,0,5),mp:onI(o.mp,0,MAPS.length-1),on:o.on};ON.vs=o.vs?1:0;ON.bt=o.bt?1:0;ON.err='';if(ON.on==1&&state!=='play'){clearTimeout(ON.pm);ON.pm=setTimeout(()=>{if(ON.on==1&&!ON.host&&ON.lob&&mapI!==ON.lob.mp)onMap(ON.lob.mp)},500);onAgs().forEach(n=>agGet(n))}onUI();return}
  if(k=='ver'){ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
- if(k=='ban'){onLeave();ON.ui=0;onUI();banNote();banLoad();return}
+ if(k=='ban'){onLeave();ON.ui=0;onUI();banNote();return}
+ if(k=='bl'){banTake(o.m);return}
+ if(k=='bq'){if(BAN.m&&ON.pr)lkRel(ON.pr,{k:'bl',m:BAN.m});return}
  if(k=='full'){ON.err='full';onUI();return}
  if(k=='ph'){const h=ON.H.get(o.i);if(h&&typeof o.p=='string'&&o.p.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p)){h.p=o.p;onUI()}return}
  if(k=='st'){const g=onI(o.gm,0,4,-1),m=onI(o.mp,0,MAPS.length-1,-1);if(g<0||m<0)return;onStop();onFree();state='menu';ON.vs=o.vs?1:0;ON.bt=o.bt?1:0;Object.assign(ON,{r:null,go:0,t1:0,t2:0,wait:[],over:0,ds:'',dm:[0,0],sh:[],late:0,dn:[]});for(const h of ON.H.values())h.lv=h.k=h.d=0;onSet(2);applyGM(g);document.querySelectorAll('#modeSel button').forEach(x=>x.classList.toggle('sel',+x.dataset.g===g));if(mapI!==m)onMap(m);ON.ui=0;onUI();needNew=true;mlOpen();return}
@@ -3609,15 +3612,35 @@ BOOT.after.push(()=>{let m=null;try{m=/^([hg])(\d{6})(\d+)$/.exec(localStorage.g
 $('onBtn').onclick=onOpen;$('onQ').onclick=()=>{const b=$('onQ');if(!b._s){b._s=1;b.textContent='Точно вийти?';setTimeout(()=>{b._s=0;b.textContent='Вийти з матчу'},2600);return}b._s=0;b.textContent='Вийти з матчу';onLeave()};
 //on.js>>
 //<<ban.js
-// ===== bans: a list kept by the author on GitHub (branch bans), changed on the page ban.html =====
-// A banned player keeps the game against bots but not the match with a friend. His own phone stops him, and the phones of others turn him away.
-const BNU='https://raw.githubusercontent.com/yan4ik-pug/horrer/bans/bans.json',BAN={L:{},ok:0,t:0};
-const banRead=o=>{const L={};if(o&&o.bans&&typeof o.bans=='object')for(const i in o.bans){const b=o.bans[i];if(/^\d{5,9}$/.test(i)&&b&&typeof b=='object')L[i]={r:onT(b.r,60),e:onN(b.e),t:onN(b.t)}}return L};
-try{BAN.L=banRead(JSON.parse(localStorage.getItem('shtBans')||'null'))}catch(e){}
+// ===== bans: the author's program (tools/ban) shows everybody who plays and turns players away =====
+// A banned player keeps the game against bots but not the match with a friend. The list is signed: only the program's key can change it.
+// It comes through the public message servers, stays on the phone and goes from phone to phone when they meet in a room.
+//<<mq
+const BNT='shturm-horrer/1/',BNS=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://test.mosquitto.org:8081/mqtt']];
+// a message server: subscribes to subs; got(topic,bytes,kept,line), up(line)
+function banMq(url,subs,got,up){const E=new TextEncoder(),D=new TextDecoder(),m={url,ok:0,dead:0};let ws=null,buf=new Uint8Array(0),tr=0,tm=0,pg=0,rx=0;
+ const str=s=>{const b=E.encode(s);return[b.length>>8,b.length&255,...b]},
+  pkt=(h,...p)=>{let n=0;for(const a of p)n+=a.length;const l=[];let k=n;do{const b=k&127;k>>=7;l.push(k?b|128:b)}while(k);const o=new Uint8Array(1+l.length+n);o[0]=h;o.set(l,1);let q=1+l.length;for(const a of p){o.set(a,q);q+=a.length}return o},
+  out=a=>{try{if(ws&&ws.readyState===1){ws.send(a);return 1}}catch(e){}return 0},
+  shut=()=>{clearTimeout(tm);clearInterval(pg);m.ok=0;buf=new Uint8Array(0);if(ws){const w=ws;ws=null;w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}},
+  again=()=>{shut();if(!m.dead)tm=setTimeout(open,Math.min(60000,1500*1.8**tr++))};
+ function open(){shut();if(m.dead)return;let w;try{w=new WebSocket(url,'mqtt')}catch(e){again();return}ws=w;w.binaryType='arraybuffer';tm=setTimeout(again,12000);
+  w.onopen=()=>out(pkt(0x10,str('MQTT'),[4,2,0,60],str('b'+[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36)).join(''))));w.onclose=w.onerror=()=>{if(ws===w)again()};
+  w.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);rx=Date.now();b.set(buf);b.set(a,buf.length);buf=b;for(;;){if(buf.length<2)return;let n=0,k=1,s=0,c;do{if(k>=buf.length)return;c=buf[k++];n|=(c&127)<<s;s+=7}while(c&128&&s<28);if(n>3e5){again();return}if(buf.length<k+n)return;const h=buf[0],d=buf.slice(k,k+n);buf=buf.slice(k+n);
+   if(h>>4==2){if(d[1]){tr=8;again();return}out(pkt(0x82,[0,1],...subs.map(s=>[...str(s),0])))}
+   else if(h>>4==9){clearTimeout(tm);m.ok=1;tr=0;pg=setInterval(()=>{if(Date.now()-rx>75000)again();else out(pkt(0xC0))},25000);up(m)}
+   else if(h>>4==3){const l=d[0]<<8|d[1];got(D.decode(d.subarray(2,2+l)),d.slice(2+l+(h&6?2:0)),h&1,m)}if(!ws)return}}}
+ m.keep=(t,a)=>m.ok&&out(pkt(0x31,str(t),a));m.end=()=>{m.dead=1;out(pkt(0xE0));shut()};open();return m}
+//mq>>
+const BNP={"s":["b6nkuQLHOjLecfYbg_uMUVz5YT7qNpsFjC1I8eWr45s","PmgnBWpWD2YwWIIwgF12syNNvTDp9B7cOjT6mUp7kkU"],"r":"sR-OgChRpab7_alXi9zxN2XrVhJquLdBUKt_urU-TXCkIzz3EN_YS61XAfuKxi3ZfVdXRj2HxR4N6U4fBJ3f-32x2eyuvkaguzvmjiVzd21wNDpGZmpADGez88OLQGXk3IEuXtj0WQ9nBzE8veTlbh6DcIJgc0ZmAyRKPq9-46BOkJxlmJQB99MEpHEp82uzHtgGTv8q8bhByCCdD-CGMXhL_zlO5Uq8Fn0420jEosl52qvgab-6Jt4cGVYP6Bp_yUO4xkMSEvSqhbMOfeJfnrQV63y1bk5pPLDtAOp7Mr1F1KhC1YosKjuShBf1TiwRIX8VX4UQ9wP6TaS3jE8nBQ"},BAN={L:{},K:{},n:0,m:'',ok:0,S:[],ks:null,kr:null,tp:''};
+const banRead=(o,k)=>{const L={};if(o&&typeof o=='object')for(const i in o){const b=o[i];if(/^\d{5,9}$/.test(i)&&b)L[i]=k?onN(b):{r:onT(b.r,60),e:onN(b.e)}}return L};
 const banOf=i=>{const b=Object.hasOwn(BAN.L,i)?BAN.L[i]:null;return b&&(!b.e||b.e>Date.now())?b:null};
+// a list is taken only with the right signature and only if it is newer
+async function banTake(t){try{if(typeof t!='string'||t.length>3e5||t===BAN.m)return;const o=JSON.parse(t);if(typeof o.d!='string'||typeof o.s!='string')return;if(!BAN.ks)BAN.ks=crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:BNP.s[0],y:BNP.s[1]},{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},await BAN.ks,Uint8Array.from(atob(o.s),c=>c.charCodeAt(0)),new TextEncoder().encode(o.d)))return;const d=JSON.parse(o.d);if(!(d.n>BAN.n))return;
+  Object.assign(BAN,{n:d.n,m:t,ok:1,L:banRead(d.b),K:banRead(d.k,1)});try{localStorage.setItem('shtBanL',t)}catch(e){}banApply();if(ON.on&&ON.host)for(const h of onGs())if(h.pr)lkRel(h.pr,{k:'bl',m:t})}catch(e){}}
 // the phone remembers the banned number: another account on it does not help until that number is let go
 function banMe(){let m='';try{m=localStorage.getItem('shtBan')||''}catch(e){}const i=banOf(ACC.id)?ACC.id:banOf(m)?m:'';try{if(i)localStorage.setItem('shtBan',i);else if(m&&BAN.ok)localStorage.removeItem('shtBan')}catch(e){}return i?{i,...banOf(i)}:null}
-async function banLoad(){BAN.t=performance.now();try{const r=await fetch(BNU,{cache:'no-cache'});if(!r.ok)return;const o=await r.json();if(!o||!o.bans)return;BAN.L=banRead(o);BAN.ok=1;try{localStorage.setItem('shtBans',JSON.stringify(o))}catch(e){}banApply()}catch(e){}}
 const banTill=b=>b.e?'до '+new Date(b.e).toLocaleString('uk',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'назавжди';
 function banNote(){const b=banMe(),q=sheet('banS','<h2>Акаунт заблоковано</h2><p class="b1"></p><p class="b2"></p><p>Грати з ботами можна, гра з іншими гравцями закрита.</p><a class="sgo">Зрозуміло</a>');
  q.querySelector('.b1').textContent=b?'Причина: '+(b.r||'порушення правил гри')+'. Блокування '+banTill(b)+'.':'Тебе не пустили в цю гру: акаунт у списку заблокованих.';q.querySelector('.b2').textContent='Твій ID: '+(b?b.i:ACC.id);q.querySelector('.sgo').onclick=()=>q.classList.remove('on')}
@@ -3626,15 +3649,18 @@ function banStop(){if(!banMe())return 0;if(ON.on)onLeave();ON.ui=0;onUI();banUI(
 function banUI(){const b=banMe();let e=$('banB');if(!b){if(e)e.remove();return}if(!e){e=document.createElement('button');e.id='banB';e.onclick=banNote;$('onBtn').before(e)}e.textContent='Акаунт заблоковано '+banTill(b)}
 // the host turns somebody away; the word goes first, the line is cut a moment later
 function banKick(p){lkRel(p,{k:'ban'});setTimeout(()=>{if(LK.P.get(p.id)===p)lkDrop(p)},900)}
-function banApply(){banUI();if(!ON.on)return;if(banStop())return;if(ON.host){for(const h of onGs())if(h.pr&&!h.bk&&banOf(h.u)){h.bk=1;say(h.n+' заблокований',2600);banKick(h.pr)}}else banHost()}
+function banApply(){banUI();const k=BAN.K[ACC.id]||0;let l=0;try{l=+localStorage.getItem('shtKick')||0;if(k>l)localStorage.setItem('shtKick',k)}catch(e){}if(!ON.on)return;if(banStop())return;
+ if(k>l&&Math.abs(Date.now()-k)<3e5){onLeave();ON.ui=0;onUI();onNote('Автор гри вигнав тебе з цього матчу.');return}
+ if(ON.host){for(const h of onGs())if(h.pr&&!h.bk&&banOf(h.u)){h.bk=1;say(h.n+' заблокований',2600);banKick(h.pr)}}else banHost()}
 function banHost(){const h=ON.H.get(0);if(ON.host||!h||!banOf(h.u))return 0;onLeave();ON.ui=0;onUI();onNote('Гравця, який створив цю гру, заблоковано.');return 1}
-// whom this phone played with: the page of bans shows them, so that nobody has to ask for a number
-function banMet(h){if(!h.u||h.u===ACC.id)return;try{const M=JSON.parse(localStorage.getItem('shtMet')||'{}'),o=M[h.u];if(o&&o.n===h.n&&Date.now()-o.t<6e4)return;M[h.u]={n:h.n,t:Date.now()};localStorage.setItem('shtMet',JSON.stringify(Object.fromEntries(Object.entries(M).sort((a,b)=>b[1].t-a[1].t).slice(0,40))))}catch(e){}}
+// ---- who plays now: nick, number and what he does, locked so that only the author's program can read it ----
+const banDo=()=>({u:ACC.id,n:ACC.n,s:document.hidden?-1:ON.on==1?1:ON.on>1?2:state==='menu'?0:3,g:gm,m:mapI});
+async function banSay(f){if(!ACC.n||!ACC.id||!BAN.S.some(s=>s.ok))return;const d=banDo(),j=JSON.stringify(d),t=Date.now();if(!f&&j===BAN.j&&t-BAN.t<6e4)return;BAN.j=j;BAN.t=t;try{if(!BAN.kr)BAN.kr=crypto.subtle.importKey('jwk',{kty:'RSA',e:'AQAB',n:BNP.r,alg:'RSA-OAEP-256'},{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);if(!BAN.tp)BAN.tp=BNT+'p/'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('p'+onUid)))].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const a=new Uint8Array(await crypto.subtle.encrypt('RSA-OAEP',await BAN.kr,new TextEncoder().encode(JSON.stringify({...d,t}))));for(const s of BAN.S)s.keep(BAN.tp,a)}catch(e){}}
+function banNet(on){if(on&&!BAN.S.length)BAN.S=BNS.map(([u])=>banMq(u,[BNT+'b'],(t,a)=>banTake(new TextDecoder().decode(a)),()=>banSay(1)));else if(!on){const L=BAN.S;BAN.S=[];L.forEach(s=>s.end())}}
 BOOT.after.push(()=>{if(ACC.n&&!ACC.id){ACC.id=(1e7+Math.random()*9e7|0)+'';try{localStorage.setItem('shtAcc',JSON.stringify(ACC))}catch(e){}accUI()}
- banUI();if(!SITE)return;banLoad();setInterval(()=>{if(!document.hidden&&performance.now()-BAN.t>(ON.on?12e4:6e5))banLoad();else banUI()},3e4)});
-document.addEventListener('visibilitychange',()=>{if(SITE&&!document.hidden&&performance.now()-BAN.t>12e4)banLoad()});
-// seven taps on the version in the settings open the page of bans
-{let n=0,t=0;document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.verl'))return;const x=performance.now();n=x-t<900?n+1:1;t=x;if(n>=7){n=0;if(SITE)location.href='ban.html'}})}
+ try{const t=localStorage.getItem('shtBanL');if(t)banTake(t)}catch(e){}if(!SITE)return;banNet(1);setInterval(()=>{banSay();banUI()},4000);
+ let h=0;document.addEventListener('visibilitychange',()=>{clearTimeout(h);if(document.hidden){banSay(1);h=setTimeout(()=>{if(!ON.on)banNet(0)},3000)}else{banNet(1);banSay(1)}})});
 //ban.js>>
 function psp(){P.vy=0;if(BM.m){const q=mode==2?v2spawn(0):BM.m.sp.t[Math.random()*8|0];P.x=q.x;P.y=q.y;P.z=q.z;P.yaw=Math.atan2(P.x,P.z);return}const PS=MAPS[mapI].ps||{x:0,z:-34*MSC};P.x=PS.x+(Math.random()-.5)*6;P.z=PS.z;P.y=0;P.yaw=Math.PI}
 // --- розумні боти ---
@@ -4070,7 +4096,7 @@ const MBs=n=>Math.round(n/1048576);
 function dlUI(){const b=$('dlR');if(!b)return;const t=DLA.ok?'Гра вся на телефоні, інтернет не потрібен':DLA.on?(DLA.z?'Завантажую: '+MBs(DLA.got)+' із '+MBs(DLA.z)+' МБ':'Рахую файли…'):DLA.err?'Не все завантажилось':'Працюватиме без інтернету';if(b.lastT!==t){b.lastT=t;b.querySelector('small').textContent=t}b.querySelector('button').style.display=DLA.ok||DLA.on?'none':'';b.querySelector('.bar').style.display=DLA.on?'':'none';b.querySelector('.bar i').style.transform='scaleX('+(DLA.z?DLA.got/DLA.z:0)+')'}
 // settings: the app, the carrying of progress
 {const s=$('sets').parentNode,d=document.createElement('div');d.className='apx';d.innerHTML=(SITE?'<div class="apr" id="dlR"><span><b>Гра без інтернету</b><small></small><i class="bar"><i></i></i></span><button>Завантажити</button></div>':'')+'<div class="apr"><span><b>Перенести прогрес</b><small>скіни, гроші, звання</small></span><button id="prB">Код</button></div>';s.insertBefore(d,s.children[1]);if(SITE){$('dlR').querySelector('button').onclick=dlAll;dlUI()}
- {const v=document.createElement('small'),f=()=>{v.textContent='Версія 26.12.26 18:12 · екран '+SCR.w+'×'+SCR.h+(SCR.g?' · сторінка '+(SCR.h-SCR.g)+' · крок '+SCR.n:SCR.hl?' · крок '+SCR.hl:'')+(SET.dq?' · чіткість '+SET.dq+'x'+(RCL_.b?' ('+RCL_.a.toFixed(1)+' / '+RCL_.b.toFixed(1)+' мс)':''):'')};v.className='verl';s.append(v);f();SCR.f.push(f);$('tabs').addEventListener('click',f)}
+ {const v=document.createElement('small'),f=()=>{v.textContent='Версія 26.12.26 18:23 · екран '+SCR.w+'×'+SCR.h+(SCR.g?' · сторінка '+(SCR.h-SCR.g)+' · крок '+SCR.n:SCR.hl?' · крок '+SCR.hl:'')+(SET.dq?' · чіткість '+SET.dq+'x'+(RCL_.b?' ('+RCL_.a.toFixed(1)+' / '+RCL_.b.toFixed(1)+' мс)':''):'')};v.className='verl';s.append(v);f();SCR.f.push(f);$('tabs').addEventListener('click',f)}
  $('prB').onclick=async()=>{const q=sheet('prS','<h2>Перенести прогрес</h2><p>Це твій код. Скопіюй його і встав у грі на іншому телефоні.</p><textarea class="pc1" readonly rows="2"></textarea><p>Маєш код звідти? Встав сюди:</p><div class="pin"><input type="text" placeholder="Код" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Прийняти</button></div><small class="per"></small>'),t=q.querySelector('.pc1');t.value=await progCode();t.onclick=()=>{t.focus();t.setSelectionRange(0,99999)};
   q.querySelector('.pin button').onclick=async()=>{const e=q.querySelector('.per'),o=await BOOT.dec(q.querySelector('.pin input').value.trim().replace(/^.*[?&]p=/,'').replace(/#.*$/,''));if(!o){e.textContent='Код не підходить. Скопіюй його повністю.';return}
    if(!q._s){q._s=1;e.textContent='Теперішній прогрес заміниться. Натисни «Прийняти» ще раз.';return}BOOT.put(o);BOOT.frozen=1;location.reload()}}}

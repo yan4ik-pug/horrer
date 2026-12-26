@@ -18,7 +18,7 @@ const onWho=o=>({n:onT(o.n)||'Гравець',id:onT(String(o.id||''),12),u:/^\d
 const onVn=v=>{const m=/(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(v);return m?+m[3]*1e8+ +m[2]*1e6+ +m[1]*1e4+ +m[4]*100+ +m[5]:0};
 const onKeep=()=>{try{if(ON.on)localStorage.setItem('shtG',(ON.host?'h':'g')+ON.code+Date.now());else localStorage.removeItem('shtG')}catch(e){}};
 const ONF={
- up(p){if(ON.host)return;ON.pr=p;ON.err='';ON.phs=0;ON.mi=JSON.stringify(onMine());lkRel(p,{k:'hi',v:ONV,...onMine()});onUI()},
+ up(p){if(ON.host)return;ON.pr=p;ON.err='';ON.phs=0;ON.mi=JSON.stringify(onMine());lkRel(p,{k:'hi',v:ONV,bn:BAN.n,...onMine()});onUI()},
  msg(p,o){if(!o||typeof o.k!='string')return;if(ON.host)onHostGot(p,o);else if(p===ON.pr)onGuestGot(o)},
  bin(p,d){onBin(p,d)},
  away(){onHud();onUI()},back(){onHud();onUI()},
@@ -40,11 +40,12 @@ const onCap=()=>gm==2?(ON.vs?4:2):5;
 function onLob(){if(!ON.host||!ON.on)return;const L=[...ON.H.values()].map(h=>({i:h.i,n:h.n,u:h.u,a:h.a,tm:h.tm,ag:h.ag,kt:h.kt,sk:h.sk,pg:h.pr?Math.round(h.pr.rtt):0,aw:h.pr&&h.pr.aw?1:0}));for(const h of onGs())onSend1(h,{k:'lob',L,you:h.i,tm:h.tm,gm,mp:mapI,vs:ON.vs,bt:ON.bt,on:ON.on});onUI()}
 const onTeam=()=>{const g=onGs();if(!ON.vs)return 0;const a=g.filter(h=>h.tm==1).length;return a<=g.length-a?1:0};
 function onHi(p,o){if(o.v!==ONV){lkRel(p,{k:'ver',v:ONV});ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
+ if(BAN.m&&BAN.n>onN(o.bn))lkRel(p,{k:'bl',m:BAN.m});else if(BAN.n<onN(o.bn))lkRel(p,{k:'bq'});
  if(banOf(String(o.u))){banKick(p);return}
  let h=onGs().find(h=>h.pr===p||h.id&&h.id===String(o.id));if(h){const old=h.pr;h.pr=p;Object.assign(h,onWho(o));if(old&&old!==p)lkDrop(old);h.st=0}
  else{const i=[1,2,3,4].find(i=>!ON.H.has(i));if(!i){lkRel(p,{k:'full'});return}h={i,tm:onTeam(),pr:p,st:0,k:0,d:0,lv:0,b:null,...onWho(o)};ON.H.set(i,h)}
- p.ph=new Set();ON.vd=0;banMet(h);onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}
-function onHostGot(p,o){if(o.k=='hi')return onHi(p,o);const h=onGs().find(h=>h.pr===p);if(!h)return;
+ p.ph=new Set();ON.vd=0;onLob();if(ON.on>1){h.st=1;h.rr=-1;h.b=h.b||null;onSend1(h,onStartWord());if(ON.on==3)say(h.n+' повертається в гру',2200)}else sbPlay('tick',null,.4)}
+function onHostGot(p,o){if(o.k=='hi')return onHi(p,o);if(o.k=='bl')return void banTake(o.m);const h=onGs().find(h=>h.pr===p);if(!h)return;
  if(o.k=='ph'){if(typeof o.p=='string'&&o.p.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p)){h.p=o.p;onUI()}}
  else if(o.k=='me'){Object.assign(h,onWho(o));onLob()}
  else if(o.k=='bg'){h.bg=o.v?1:0;onHud();if(ON.M)onAll({k:'bg',i:h.i,v:h.bg},h)}
@@ -88,10 +89,12 @@ function onGone(h,said){const b=h.b;onTagOff(h);ON.H.delete(h.i);if(ON.M){for(co
   if(!onGs().some(x=>x.pr)){if(ON.on==2){onRoom();return}say(h.n+' вийшов. Далі грають боти',2600)}else say(h.n+' вийшов',2000)}onLob()}
 // ---- the guest ----
 function onGuestGot(o){const k=o.k;
- if(k=='lob'){ON.me=onI(o.you,1,4,ON.me);ON.tm=o.tm?1:0;const S=new Set();for(const e of (Array.isArray(o.L)?o.L:[]).slice(0,5)){const i=onI(e.i,0,4);S.add(i);const h=ON.H.get(i)||{i,k:0,d:0};Object.assign(h,onWho(e),{tm:e.tm?1:0,pg:onI(e.pg,0,99999),aw:e.aw});ON.H.set(i,h);if(i!==ON.me)banMet(h)}if(banHost())return;for(const [i,h] of ON.H)if(!S.has(i)){onTagOff(h);ON.H.delete(i)}
+ if(k=='lob'){ON.me=onI(o.you,1,4,ON.me);ON.tm=o.tm?1:0;const S=new Set();for(const e of (Array.isArray(o.L)?o.L:[]).slice(0,5)){const i=onI(e.i,0,4);S.add(i);const h=ON.H.get(i)||{i,k:0,d:0};Object.assign(h,onWho(e),{tm:e.tm?1:0,pg:onI(e.pg,0,99999),aw:e.aw});ON.H.set(i,h)}if(banHost())return;for(const [i,h] of ON.H)if(!S.has(i)){onTagOff(h);ON.H.delete(i)}
   ON.lob={gm:onI(o.gm,0,5),mp:onI(o.mp,0,MAPS.length-1),on:o.on};ON.vs=o.vs?1:0;ON.bt=o.bt?1:0;ON.err='';if(ON.on==1&&state!=='play'){clearTimeout(ON.pm);ON.pm=setTimeout(()=>{if(ON.on==1&&!ON.host&&ON.lob&&mapI!==ON.lob.mp)onMap(ON.lob.mp)},500);onAgs().forEach(n=>agGet(n))}onUI();return}
  if(k=='ver'){ON.vd=onVn(o.v)>onVn(ONV)?1:2;onUI();return}
- if(k=='ban'){onLeave();ON.ui=0;onUI();banNote();banLoad();return}
+ if(k=='ban'){onLeave();ON.ui=0;onUI();banNote();return}
+ if(k=='bl'){banTake(o.m);return}
+ if(k=='bq'){if(BAN.m&&ON.pr)lkRel(ON.pr,{k:'bl',m:BAN.m});return}
  if(k=='full'){ON.err='full';onUI();return}
  if(k=='ph'){const h=ON.H.get(o.i);if(h&&typeof o.p=='string'&&o.p.length<16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(o.p)){h.p=o.p;onUI()}return}
  if(k=='st'){const g=onI(o.gm,0,4,-1),m=onI(o.mp,0,MAPS.length-1,-1);if(g<0||m<0)return;onStop();onFree();state='menu';ON.vs=o.vs?1:0;ON.bt=o.bt?1:0;Object.assign(ON,{r:null,go:0,t1:0,t2:0,wait:[],over:0,ds:'',dm:[0,0],sh:[],late:0,dn:[]});for(const h of ON.H.values())h.lv=h.k=h.d=0;onSet(2);applyGM(g);document.querySelectorAll('#modeSel button').forEach(x=>x.classList.toggle('sel',+x.dataset.g===g));if(mapI!==m)onMap(m);ON.ui=0;onUI();needNew=true;mlOpen();return}

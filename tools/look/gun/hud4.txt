@@ -1,0 +1,1 @@
+const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>1000&&t<9000?t*12:t,...a);T.freezeT=0;const B=T.bots.filter(b=>b.on),P=T.P;await w(300);T.hurt(B[0],500,P,true);await w(200);await shot('a');return {n:B.length}

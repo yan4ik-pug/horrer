@@ -1,0 +1,6 @@
+node err.js
+node t118.js
+node scr2.js testA.html norm
+node lay.js testA.html 956 440
+node lay.js testA.html 580 276
+node rcal.js testA.html

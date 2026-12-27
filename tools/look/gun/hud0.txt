@@ -1,0 +1,6 @@
+T.freezeT=0;const P=T.P;P.x=43;P.y=1.5;P.z=-21;P.yaw=-.75;P.pitch=-.06;await w(900);
+const B=T.bots.filter(b=>b.on),e=B.filter(b=>b.team==1),a=B.filter(b=>b.team==0);
+window.__k&&0;try{T.killT&&0}catch(x){}
+P.armor=80;P.helm=1;P.hp=64;
+if(T.hurt){T.hurt(e[0],500,P,true);T.hurt(a[0],500,e[1],false);T.hurt(e[2],500,a[1],false)}
+await w(1400);await shot('a');return {k:!!T.hurt,n:B.length}

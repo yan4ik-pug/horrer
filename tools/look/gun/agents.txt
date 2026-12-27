@@ -1,0 +1,6 @@
+T.v2pon(1);T.V2PP.cal=1;T.v2fx(1);T.freezeT=1e9;const P=T.P;P.x=43;P.y=1.5;P.z=-21;P.yaw=-.75;P.pitch=-.06;
+const f=[-Math.sin(P.yaw),-Math.cos(P.yaw)],r=[f[1]*-1,f[0]];let k=0;const pl=(d,s)=>[P.x+f[0]*d+r[0]*s,1.5,P.z+f[1]*d+r[1]*s];
+const spots=[pl(3.2,-1.2),pl(4.2,1.3),pl(6.5,-2.6),pl(8,.4),pl(9.5,3.2)];
+for(const b of T.bots){if(!b.on)continue;const a=spots[k++];if(!a){b.g.position.y=-50;continue}b.g.position.set(...a);b.g.rotation.y=P.yaw+Math.PI+(k-3)*.35;b.ft=null;b.aim=1}
+await w(1500);await shot('a');P.yaw=2.4;const f2=[-Math.sin(P.yaw),-Math.cos(P.yaw)],r2=[-f2[1],f2[0]];k=0;for(const b of T.bots){if(!b.on)continue;const D=[[3.4,-1.2],[4.4,1.2],[6.5,-2.4],[8,.2],[9.5,3]][k++];if(!D)break;b.g.position.set(P.x+f2[0]*D[0]+r2[0]*D[1],1.5,P.z+f2[1]*D[0]+r2[1]*D[1]);b.g.rotation.y=P.yaw+Math.PI+(k-3)*.35;b.ft=null}
+await w(1200);await shot('b');return {n:T.V2PS.n,k}

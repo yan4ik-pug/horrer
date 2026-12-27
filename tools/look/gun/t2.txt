@@ -1,0 +1,9 @@
+node lay.js testA.html 844 390
+node fgt.js testA.html 5 7 5
+node scr2.js testA.html dead
+node pc/play.js 1280 720 h1
+node net/on2.js '{}' h1
+node pc/more.js victory
+node pc/more.js bomb
+node pc/more.js esc
+node pc/more.js frame

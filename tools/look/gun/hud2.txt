@@ -1,0 +1,10 @@
+const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>1000&&t<9000?t*12:t,...a);const sty=document.createElement('style');sty.textContent='#streak.on{animation-duration:60s!important}#re.on{animation-duration:90s!important}';document.head.append(sty);
+T.freezeT=0;const P=T.P;P.x=43;P.y=1.5;P.z=-21;P.yaw=-.75;P.pitch=-.06;await w(500);
+const B=T.bots.filter(b=>b.on),e=B.filter(b=>b.team==1),a=B.filter(b=>b.team==0);
+P.armor=80;P.helm=1;P.hp=64;a[1].hp=40;
+T.hurt(a[0],500,e[1],false);T.hurt(e[2],500,a[1],false);await w(100);T.hurt(e[3],500,P,false);await w(100);T.hurt(e[0],500,P,true);
+B.forEach(b=>{b.remote=1});await w(250);await shot('a');
+const s0=T.sites[0];T.plant(s0,a[1],[s0.x,s0.y||0,s0.z]);await w(400);await shot('b');
+B.forEach(b=>{b.remote=0});T.hurt(P,900,e[1],true);await w(400);await shot('c');
+await w(1800);await shot('d');
+T.endRound(true,'x',4);await w(500);await shot('e');T.showSB(true);await w(200);await shot('f');return {st:T.state}

@@ -1,0 +1,4 @@
+node pc/more.js victory
+W=640 H=400 CR=1 node q6/gun.js 0 rl0 "[43,1.5,-21,-0.75,-0.05]" "0,4,10" "T.reload();window.__fr=1;T.reloadT=T.W[T.wi].rl*.75" "T.reloadT=T.W[T.wi].rl*.45" "T.reloadT=T.W[T.wi].rl*.15"
+node net/pic.js h1 956 440
+node pc/duo.js pc 1

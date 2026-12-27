@@ -1,0 +1,6 @@
+const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>1000&&t<9000?t*12:t,...a);
+const P=T.P,s0=T.sites[0];T.freezeT=9;T.nades=1;T.smk=1;T.fls=2;T.prim=0;T.slot=0;T.setW();P.armor=100;P.helm=1;await w(400);await shot('a');
+T.freezeT=0;T.ammo[0]=3;await w(200);T.reload();await w(300);await shot('b');
+P.x=s0.x;P.z=s0.z;P.y=s0.y||0;T.bombC=P;await w(300);T.startPlant();await w(900);await shot('c');
+T.prim=4;T.slot=0;T.setW();await w(700);T.scoped=true;await w(400);await shot('d');T.scoped=false;
+T.slot=2;T.setW();document.body.classList.add('lh');await w(500);await shot('e');return {st:T.state,pl:T.planting}

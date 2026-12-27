@@ -19,7 +19,7 @@ function v2dput(m,d){const R_=m.dr,{F,I8,U8,I16,dl,nq,g}=R_,[sx,sy,sz]=m.sun,K=R
    const ps=C[r+4];for(let j=0;j<3;j++)U8[b+24+j]=Math.min(255,ps?C[r+j]*d.t[ps-3+j]/196:C[r+j]);U8[b+27]=0;U8[b+28]=U8[b+29]=C[r+3];U8[b+30]=C[r+5]}}
  GL2.bindBuffer(GL2.ARRAY_BUFFER,R_.vb);GL2.bufferSubData(GL2.ARRAY_BUFFER,d.v*32,U8,0,w*32);d.dy=0}
 // turns the leaves: a>0 inwards
-function v2dset(m,d,a){d.a=a;d.dy=1;const B=m.BX,U=d.u*a,op=(d.u?U>1.8:Math.abs(a)>1.05)?1:0;for(const q of d.L){const t=d.u?d.A:d.A+a*q.s,c=Math.cos(t),s=Math.sin(t),r=q.s*(d.l/2-.028),o=q.k*12;B[o]=q.x+r*c;B[o+1]=q.z-r*s;B[o+4]=c;B[o+5]=s;if(d.u){B[o+6]=d.y+.01+U;B[o+7]=d.y+d.h+U}m.dq[q.k-m.nd]=d.gh||q.B&&!q.B.n?2:op;v2dmark(q,t,d.y+U)}}
+function v2dset(m,d,a){d.a=a;d.dy=d.sy=1;const B=m.BX,U=d.u*a,op=(d.u?U>1.8:Math.abs(a)>1.05)?1:0;for(const q of d.L){const t=d.u?d.A:d.A+a*q.s,c=Math.cos(t),s=Math.sin(t),r=q.s*(d.l/2-.028),o=q.k*12;B[o]=q.x+r*c;B[o+1]=q.z-r*s;B[o+4]=c;B[o+5]=s;if(d.u){B[o+6]=d.y+.01+U;B[o+7]=d.y+d.h+U}m.dq[q.k-m.nd]=d.gh||q.B&&!q.B.n?2:op;v2dmark(q,t,d.y+U)}}
 // is the place behind a closed door
 const v2din=(c,x,y,z)=>x>c[0]-.05&&x<c[1]+.05&&z>c[4]-.05&&z<c[5]+.05&&y>c[2]-.3&&y<c[3]+.1;
 const V2DS={t:0,b:null,th:0,tp:0,hd:null};let V2TL=-1;// leaf touched by the last push

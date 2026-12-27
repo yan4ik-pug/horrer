@@ -1,0 +1,8 @@
+// node q5/dbg.js map "js" -> result; console errors shown
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs');const [,,m,JS,W='640',H='360']=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader']});const p=await b.newPage({viewport:{width:+W,height:+H},deviceScaleFactor:1});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',e=>{if(!/GPU stall|Automatic fallback|swiftshader/i.test(e.text()))console.log('C',e.type(),e.text().slice(0,600))});
+await p.route('https://game.test/**',r=>{const u=new URL(r.request().url()).pathname;const f=/^\/(test|testA|testB|old)\.html$/.test(u)||u.startsWith('/n/')?path.join(__dirname,'..',u):path.join('/home/user/horrer',u);r.fulfill({path:f}).catch(()=>r.abort())});
+await p.addInitScript(m=>{localStorage.setItem('shturm',JSON.stringify({inv:[],money:99999,gold:900,gift6:1,gift7:1,gift8:1,gift9:1,gift10:1,xp:4000,set:{fps:false,dq:.3,mp:+m}}));localStorage.shtAcc=JSON.stringify({n:'Тест',id:'90000001',a:1});sessionStorage.shtAsk=1},m);
+await p.goto('https://game.test/testA.html');await p.waitForFunction(()=>window._T&&_T.BM&&_T.BM.m,null,{timeout:60000,polling:200});await p.waitForTimeout(500);
+const r=await p.evaluate(async JS=>{window.__hold=1;const AF=Object.getPrototypeOf(async function(){}).constructor,w=ms=>new Promise(r=>setTimeout(r,ms));try{return await (new AF('T','w',JS))(_T,w)}catch(e){return 'ERR '+e.message+' '+(e.stack||'').slice(0,300)}},JS);
+if(r&&r.pic){for(const k in r.pic)fs.writeFileSync(path.join(__dirname,k+'.png'),Buffer.from(r.pic[k].split(',')[1],'base64'));delete r.pic}console.log(JSON.stringify(r).slice(0,3500));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)})

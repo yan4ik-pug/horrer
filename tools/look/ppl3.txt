@@ -1,0 +1,3 @@
+T.v2pon(1);T.freezeT=1e9;const P=T.P;P.x=43;P.y=1.5;P.z=-26;P.yaw=3.3;P.pitch=-.12;
+let k=0;for(const b of T.bots){if(!b.on)continue;const a=[[43.5,1.5,-23],[41.5,1.5,-22],[43,1.5,-17],[40.3,1.5,-19],[38,1.5,-27]][k++];if(!a)break;b.g.position.set(...a);b.g.rotation.y=k*1.1;b.ft=null}
+await w(1500);await shot('a');P.x=36;P.z=-30;P.yaw=0;for(let i=0;i<5;i++){const b=T.bots.filter(b=>b.on)[i];b.g.position.set(34+i*1.2,1.5,-35-i*.8);b.ft=null}await w(1200);await shot('b');return {n:T.V2PS.n,me:T.ME.on,k}

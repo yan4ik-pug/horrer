@@ -1,0 +1,1 @@
+const S=T.BM.m.sp,o=[];const t0=performance.now();for(const k of ['t','ct'])for(const q of S[k]){const y=T.v2face(q),d=T.v2tri(q.x,q.y+1.6,q.z,-Math.sin(y),0,-Math.cos(y),0,60);o.push([k,+q.x.toFixed(1),+q.z.toFixed(1),+(y*57.3).toFixed(0),d<0?60:+d.toFixed(1)])}return {ms:+(performance.now()-t0).toFixed(1),min:Math.min(...o.map(a=>a[4])),o:o.map(a=>a.join(' ')).join(' | ')}

@@ -35,8 +35,12 @@ for f in SP:
     w,h,r,o=re.fullmatch(r's_(\d+)x(\d+)_(\d)([lp])\.jpg',f).groups()
     sp+=f'<link rel="apple-touch-startup-image" media="(device-width:{w}px) and (device-height:{h}px) and (-webkit-device-pixel-ratio:{r}) and (orientation:{"landscape" if o=="l" else "portrait"})" href="app/{f}">\n'
 DS='Шутер 5 на 5: великі карти, скіни, кейси. Додай на екран телефона і грай без інтернету.'
+# an old service worker gives this page at the address of the installer too: then it brings the file and nothing else
+PF='https://raw.githubusercontent.com/yan4ik-pug/horrer/gh-pages/pc/Shturm-Setup.exe'
+heal='''<script>if(/\\/pc\\/./.test(location.pathname)){document.write('<body style="margin:0;min-height:100vh;box-sizing:border-box;padding:24px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#0d1117;color:#f4ead8;font:17px/1.5 system-ui,sans-serif"><b style="font-size:26px">Файл завантажується</b><span>Відкрий Shturm-Setup.exe у папці «Завантаження». Гра стане окремою програмою, без браузера.</span><a href="'''+PF+'''" style="padding:12px 26px;border-radius:8px;background:#ff6a1a;color:#1b0f05;font-weight:600;text-decoration:none">Завантажити ще раз</a><plaintext style="display:none">');location.href="'''+PF+'''"}</script>
+'''
 sub('<title>Штурм: Пустеля</title>\n',f'''<title>Штурм: Пустеля</title>
-<meta name="description" content="{DS}">
+{heal}<meta name="description" content="{DS}">
 <meta property="og:title" content="Штурм: Пустеля"><meta property="og:description" content="{DS}"><meta property="og:type" content="website"><meta property="og:image" content="https://yan4ik-pug.github.io/horrer/d/k.jpg?v=1">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="app/icon-192.png?v=1"><link rel="apple-touch-icon" href="app/icon-180.png?v=1">
 <meta name="theme-color" content="#07090c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Штурм">

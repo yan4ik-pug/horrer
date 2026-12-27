@@ -1,0 +1,6 @@
+const o={},S=T.SET;S.q=3;T.V2PP.cal=1;T.v2fx(1);await w(500);o.on=T.V2PP.on;o.size=[T.V2PP.w,T.V2PP.h,T.R.domElement.width,T.R.domElement.height];
+T.pause&&0;const row=[...document.querySelectorAll('#sets .row')].find(r=>/Ефекти/.test(r.textContent));o.row=row?row.textContent:'none';const b=row&&row.querySelector('button');if(b){b.click();await w(200);o.off=[S.fx,T.V2PP.on,!!T.V2PP.rt];b.click();await w(400);o.on2=[S.fx,T.V2PP.on,!!T.V2PP.rt]}
+// the window changes its size
+T.R.setPixelRatio(.45);T.R.setSize(900,600,false);await w(500);o.re=[T.V2PP.w,T.V2PP.h,T.R.domElement.width,T.R.domElement.height];
+// the pace falls: first the effects go, then the sharpness
+T.freezeT=0;T.paceTick;const P=T.P;P.alive=true;const t0=performance.now();let pr0=T.dynPR,ev=[];while(performance.now()-t0<14000){const p=T.dynPR,f=T.V2PP.on;T.FP.w=3;T.freezeT=0;for(let i=0;i<32;i++){T.FP.w=3;T.dynRes(.035)}if(T.V2PP.on!==f)ev.push(['fx',T.V2PP.on,Math.round(performance.now()-t0)]);if(T.dynPR!==p)ev.push(['res',+T.dynPR.toFixed(2),Math.round(performance.now()-t0)]);await w(400)}o.ev=ev;o.cal=T.V2PP.cal;return o

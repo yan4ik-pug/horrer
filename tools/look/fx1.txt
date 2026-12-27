@@ -1,0 +1,3 @@
+T.v2pon(1);T.freezeT=1e9;const P=T.P;P.x=43;P.y=1.5;P.z=-21;P.yaw=-.75;P.pitch=-.12;
+let k=0;for(const b of T.bots){if(!b.on)continue;const a=[[46,1.5,-23],[45.5,1.5,-26],[43.3,1.5,-24.6],[47,1.5,-28],[38,1.5,-27]][k++];if(!a)break;b.g.position.set(...a);b.g.rotation.y=k*1.1;b.ft=null}
+await w(1200);await shot('a');T.V2PP.cal=1;T.v2fx(1);await w(900);await shot('b');return {on:T.V2PP.on,no:T.V2PP.no,w:T.V2PP.w,h:T.V2PP.h,a:T.V2EY.a,gl:T.R.getContext().getError()}

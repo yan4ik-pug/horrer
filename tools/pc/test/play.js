@@ -14,5 +14,5 @@ const t0=Date.now(),L=(...a)=>console.log(((Date.now()-t0)/1000).toFixed(1),...a
  await ev(()=>{_T.setFz?_T.setFz(.05):0;try{_T.freezeT=.05}catch(e){}});await w(700);L('fz',(await st()).fz);let a=await st();await K.down('KeyW');await w(1200);await K.up('KeyW');let q=await st();L('W',JSON.stringify(a),JSON.stringify(q));
  await p.mouse.move(+W/2,+H/2);await p.mouse.move(+W/2+100,+H/2+30);await w(300);L('mouse',JSON.stringify(await st()));await s('5walk');
  await K.down('Tab');await w(400);await s('6tab');await K.up('Tab');await p.mouse.down();await w(500);await p.mouse.up();await s('7fire');await K.press('Digit2');await w(500);L('2',(await st()).wi);await K.press('Digit3');await w(500);L('3',(await st()).wi);await K.press('Digit1');await w(500);L('1',(await st()).wi);
- await K.press('Escape');await w(700);L('esc',JSON.stringify(await st()));await s('8pause');await p.click('#go').catch(e=>L('resume',e.message.slice(0,100)));await w(1500);L('resumed',JSON.stringify(await st()));
+ await K.press('Escape');await w(700);L('esc',JSON.stringify(await st()));await s('8pause');await p.click('.go2').catch(e=>L('resume',e.message.slice(0,100)));await w(1500);L('resumed',JSON.stringify(await st()));
  L('ERR',JSON.stringify(E));await b.close()})().catch(e=>{L('FAIL',e.message.slice(0,400));process.exit(1)});

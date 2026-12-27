@@ -84,7 +84,8 @@ q=film(q);float sf=max(-dot(V,sd),0.);sf*=sf;sf*=sf;q=mix(q,fc+sc*.09*sf*sf,smoo
 #ifdef A2C
 o=vec4(q,min(al,1.));
 #else
-o=vec4(q,1.);
+// nothing in the fourth number: here corners may be darkened
+o=vec4(q,0.);
 #endif
 }`;
 // the sea: two moving nets of waves, the sky in them, the sun, foam along the walls

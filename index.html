@@ -1730,7 +1730,8 @@ q=film(q);float sf=max(-dot(V,sd),0.);sf*=sf;sf*=sf;q=mix(q,fc+sc*.09*sf*sf,smoo
 #ifdef A2C
 o=vec4(q,min(al,1.));
 #else
-o=vec4(q,1.);
+// nothing in the fourth number: here corners may be darkened
+o=vec4(q,0.);
 #endif
 }`;
 // the sea: two moving nets of waves, the sky in them, the sun, foam along the walls
@@ -1833,18 +1834,69 @@ function v2pon(on){on=on?1:0;if(on===V2PS.on)return;V2PS.on=on;if(BM.pr)BM.pr=v2
 function meTick(dt){if(!V2PS.on||!BM.m||!P.alive||TI.on||VIC.on||state!=='play'&&state!=='end'){ME.on=0;return}const ai=myAg();if(ME.ai!==ai){ME.ai=ai;ME.g=new THREE.Group();ME.m=buildModel(ME.g,AG[ai]);Object.assign(ME.m,{g:ME.g,on:true,alive:true,isMe:1,crv:0,crT:0,fl:0,kk:0,fall:1,aim:1,npa:1});ME.w=''}
  const m=ME.m,w=W[wi];if(ME.w!==wi){ME.w=wi;m.wt=w.m||w.t;const a=m.arms,k=MKEY[m.wt];a.children.filter(c=>c.userData.bg).forEach(c=>a.remove(c));if(k)botGun(a,a.userData.side,'n',k);else m.wt='pistol'}
  ME.g.position.set(P.x,P.y,P.z);ME.g.rotation.set(0,P.yaw,0);m.crT=P.cr;m.npt=Math.max(-.6,Math.min(.6,P.pitch));m.rl=reloadT;pose(m,dt);ME.on=1}
-function v2ppl(){const S=V2PS,m=BM.m;if(!S.on||!m||!m.sht||!V2M.visible||TI.on&&!TI.me)return;const g=GL2,[kx,kz,x0,z0,y1]=m.sk,r=S.R,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,px=2*r/S.N,y=e[13]-1.6;
+function v2ppl(){const S=V2PS,m=BM.m;if(!S.on||!m||!m.sht||!V2M.visible||TI.on&&!TI.me){S.sb[2]=9;return}const g=GL2,[kx,kz,x0,z0,y1]=m.sk,r=S.R,e=cam.matrixWorld.elements,l=Math.hypot(e[8],e[10])||1,px=2*r/S.N,y=e[13]-1.6;
  if(!S.A){S.A=new THREE.Scene();S.A.autoUpdate=false;S.C=new THREE.Camera();S.M=[1,0].map(k=>new THREE.MeshBasicMaterial({skinning:!!k,colorWrite:false,side:THREE.DoubleSide}))}
  if(!S.rt){const o={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RedFormat,stencilBuffer:false};S.rt=new THREE.WebGLRenderTarget(S.N,S.N,o);const d=S.rt.depthTexture=new THREE.DepthTexture(S.N,S.N,THREE.UnsignedShortType);d.minFilter=d.magFilter=THREE.LinearFilter}
  const a=Math.round((e[12]-y*kx-e[8]/l*r*.62)/px)*px,b=Math.round((e[14]-y*kz-e[10]/l*r*.62)/px)*px,Z=m.sZ;S.sb.set([m.sX/(2*r),m.sY/(2*r),(x0-a)/(2*r)+.5,(z0-b)/(2*r)+.5]);
  S.C.projectionMatrix.set(1/r,-kx/r,0,-a/r,0,-kz/r,1/r,-b/r,0,-2/Z,0,2*y1/Z-1,0,0,0,1);S.C.projectionMatrixInverse.copy(S.C.projectionMatrix).invert();
  const L=S.A.children;L.length=0;const add=G=>{const p=G.position,u=p.x-p.y*kx-a,v=p.z-p.y*kz-b;if(Math.abs(u)>r+3||Math.abs(v)>r+3)return;const n=G.userData;if(!(--n.sl>0)){n.sl=24;G.traverse(o=>{if(!o.isMesh||o.material===HBM||o.isInstancedMesh)return;const t=Array.isArray(o.material)?o.material[0]:o.material;if(t.transparent)return;o.layers.enable(o.isSkinnedMesh?5:6)})}L.push(G)};
  for(const q of bots)if(q.on&&q.g.visible)add(q.g);if(TI.on&&TI.me&&TI.me.g.visible)add(TI.me.g);if(ME.on){ME.g.updateMatrixWorld(true);add(ME.g)}
- if(!L.length&&!S.n)return;S.n=L.length;R.autoClear=true;R.setRenderTarget(S.rt);const I=R.info.autoReset;
+ if(!L.length&&!S.n){S.sb[2]=9;return}S.n=L.length;R.autoClear=true;R.setRenderTarget(S.rt);const I=R.info.autoReset;
  S.C.layers.set(5);S.A.overrideMaterial=S.M[0];R.render(S.A,S.C);R.info.autoReset=false;R.autoClear=false;S.C.layers.set(6);S.A.overrideMaterial=S.M[1];R.render(S.A,S.C);R.setRenderTarget(null);R.autoClear=true;R.info.autoReset=I;L.length=0;
  const t=R.properties.get(S.rt.depthTexture).__webglTexture;R.state.activeTexture(g.TEXTURE9);R.state.bindTexture(g.TEXTURE_2D,t);if(t!==S.t){S.t=t;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_FUNC,g.LEQUAL)}}
 // the world: places of everything are counted once, first the shadows, then the picture
-function drawWorld(){if(!V2PS.on||!BM.m){R.render(scene,cam);return}cam.updateMatrixWorld();scene.updateMatrixWorld();v2ppl();const I=R.info.autoReset;scene.autoUpdate=false;if(V2PS.n)R.info.autoReset=false;R.render(scene,cam);R.info.autoReset=I;scene.autoUpdate=true}
+function drawWorld(){if(!V2PS.on||!BM.m){const f=v2fx0();R.render(scene,cam);if(f)v2fx1();return}cam.updateMatrixWorld();scene.updateMatrixWorld();v2ppl();const f=v2fx0(),I=R.info.autoReset;scene.autoUpdate=false;if(V2PS.n)R.info.autoReset=false;R.render(scene,cam);R.info.autoReset=I;scene.autoUpdate=true;if(f)v2fx1()}
+// ---- the finishing of the picture on computers: darkness in corners, beams of the sun, glow, sharp edges
+// the world is drawn into a picture of its own (four points in each), then finished on the screen; the gun is drawn on top as before.
+// A: half of the size, corners (r), beams (g), distance (ba); B: the row of smaller and smaller pictures of what shines
+const V2PP={on:0,no:0,w:0,h:0,rt:null,P:null,T:[],F:[],S:[],ao:1,bm:1,gl:.45,sh:.07};
+function v2fx(on){on=on&&!touch&&!V2PP.no&&SET.fx!==false&&window.WebGL2RenderingContext&&R.capabilities.isWebGL2?1:0;if(on===V2PP.on)return;V2PP.on=on;if(!on)v2fxEnd()}
+function v2fxEnd(){const X=V2PP,g=GL2;if(X.rt){X.rt.depthTexture&&X.rt.depthTexture.dispose();X.rt.dispose();X.rt=null}X.T.forEach(t=>g.deleteTexture(t));X.F.forEach(f=>g.deleteFramebuffer(f));X.T=[];X.F=[];X.S=[];X.w=X.h=0}
+const V2XF='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;\n';
+function v2fxProg(){const V='#version 300 es\nout vec2 v;void main(){v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(v*2.-1.,0.,1.);}',C=(f,d='')=>v2prog(V,V2XF+d+f);
+ // corners: ten looks around every point; beams: sixteen steps from the eye, where does the sun reach
+ return{a:C(`uniform sampler2D dt;uniform sampler2DShadow sh;uniform mat4 SM;uniform mat3 cm;uniform vec3 ey;uniform vec4 pj,k,r;out vec4 o;
+float D(ivec2 q){return pj.w/(texelFetch(dt,q,0).r*2.-1.+pj.z);}
+vec3 W(ivec2 q,float d){return vec3(((vec2(q)+.5)*k.zw*2.-1.)*pj.xy*d,-d);}
+vec3 U(ivec2 q){return W(q,D(q));}
+void main(){ivec2 z=ivec2(r.xy)-1,q=min(ivec2(gl_FragCoord.xy)*2,z);float d=D(q);vec3 p=W(q,d);float n0=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),ao=1.;
+if(d<r.w*.5){vec3 a=p-U(max(q-ivec2(2,0),ivec2(0))),b=U(min(q+ivec2(2,0),z))-p,c=p-U(max(q-ivec2(0,2),ivec2(0))),e=U(min(q+ivec2(0,2),z))-p,n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
+ const float R=.7;float pr=min(R*r.z/d,130.),s=0.;if(pr>3.){for(int i=0;i<10;i++){float t=(float(i)+.5)/10.,w=(n0+t*3.)*6.2831853;vec3 v=U(clamp(q+ivec2(vec2(cos(w),sin(w))*t*pr),ivec2(0),z))-p;float vv=dot(v,v),f=max(R*R-vv,0.);s+=f*f*f*max((dot(v,n)-.008-.0015*d)/(vv+.012),0.);}
+ ao=1.-min(s*(.13/(R*R*R*R*R*R)),1.);ao=.42+.58*ao*(2.-ao);ao=mix(1.,ao,smoothstep(3.,8.,pr)*smoothstep(60.,30.,d));}}
+vec3 w=cm*p;float L=length(p),l=min(L,k.y);vec3 A=(SM*vec4(ey,1.)).xyz,B=mat3(SM)*(w*(l/L));A.z-=.0006;float j=fract(n0+.5),g=0.;for(int i=0;i<16;i++)g+=textureLod(sh,A+B*((float(i)+j)/16.),0.);
+// a way that lies wholly in the sun only gets a thin veil, light among shadows makes the beams
+g/=16.;float f=clamp(d/r.w,0.,1.)*255.;o=vec4(ao,1.-exp(-g*(1.-.8*g)*l*k.x),floor(f)/255.,fract(f));}`),
+ b:C(`uniform sampler2D a;uniform ivec2 d;out vec4 o;void main(){ivec2 q=ivec2(gl_FragCoord.xy),m=textureSize(a,0)-1;vec4 c=texelFetch(a,q,0);float z=c.b+c.a/255.,W=.2,t=.0012+z*.03;vec2 s=c.rg*W;const float G[5]=float[5](.2,.19,.15,.10,.06);for(int i=1;i<5;i++)for(int k=-1;k<2;k+=2){vec4 e=texelFetch(a,clamp(q+d*i*k,ivec2(0),m),0);float w=G[i]*max(0.,1.-abs(e.b+e.a/255.-z)/t);s+=e.rg*w;W+=w;}o=vec4(s/W,c.ba);}`),
+ // what shines: only the bright part; then smaller and smaller, and back again
+ h:C(`uniform sampler2D a;in vec2 v;uniform vec2 d;out vec4 o;vec3 f(vec2 u){vec3 c=texture(a,u).rgb;float m=max(c.r,max(c.g,c.b));return c*smoothstep(.80,1.,m)/(1.+m);}void main(){o=vec4((f(v+d*vec2(.5,1.5))+f(v+d*vec2(-1.5,.5))+f(v+d*vec2(-.5,-1.5))+f(v+d*vec2(1.5,-.5)))*.45,1.);}`),
+ d:C(`uniform sampler2D a;in vec2 v;uniform vec2 d;out vec4 o;void main(){o=vec4((texture(a,v).rgb*4.+texture(a,v+d).rgb+texture(a,v-d).rgb+texture(a,v+vec2(d.x,-d.y)).rgb+texture(a,v+vec2(-d.x,d.y)).rgb)/8.,1.);}`),
+ u:C(`uniform sampler2D a;in vec2 v;uniform vec2 d;uniform float w;out vec4 o;void main(){vec2 e=d*2.;o=vec4((texture(a,v+vec2(e.x,0.)).rgb+texture(a,v-vec2(e.x,0.)).rgb+texture(a,v+vec2(0.,e.y)).rgb+texture(a,v-vec2(0.,e.y)).rgb+2.*(texture(a,v+d).rgb+texture(a,v-d).rgb+texture(a,v+vec2(d.x,-d.y)).rgb+texture(a,v+vec2(-d.x,d.y)).rgb))/12.*w,1.);}`),
+ // everything together
+ z:C(`uniform sampler2D c,dt,a,b;uniform vec4 pj,r,k;uniform vec3 sc,sd;uniform mat3 cm;in vec2 v;out vec4 o;
+void main(){ivec2 q=ivec2(gl_FragCoord.xy),m=ivec2(r.xy)-1;vec4 C=texelFetch(c,q,0);vec3 x=C.rgb,e=texelFetch(c,max(q-ivec2(1,0),ivec2(0)),0).rgb,f=texelFetch(c,min(q+ivec2(1,0),m),0).rgb,g=texelFetch(c,max(q-ivec2(0,1),ivec2(0)),0).rgb,h=texelFetch(c,min(q+ivec2(0,1),m),0).rgb;
+ vec3 mn=min(x,min(min(e,f),min(g,h))),mx=max(x,max(max(e,f),max(g,h))),w=-sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(.004)),0.,1.))*k.w;x=clamp((x+(e+f+g+h)*w)/(1.+4.*w),0.,1.);
+ float z=clamp(pj.w/(texelFetch(dt,q,0).r*2.-1.+pj.z)/r.w,0.,1.);vec2 p=gl_FragCoord.xy*.5-.5,t=fract(p),s=vec2(0.);ivec2 i=ivec2(floor(p)),n=textureSize(a,0)-1;float W=0.;for(int j=0;j<4;j++){ivec2 y=ivec2(j&1,j>>1);vec4 l=texelFetch(a,clamp(i+y,ivec2(0),n),0);float u=(y.x==1?t.x:1.-t.x)*(y.y==1?t.y:1.-t.y)/(.0006+abs(l.b+l.a/255.-z))+1e-5;s+=l.rg*u;W+=u;}s/=W;
+ float L=dot(x,vec3(.3,.59,.11)),ao=mix(1.,s.x,k.x*(1.-C.a)*(1.-.5*L*L));x*=mix(vec3(1.),vec3(ao)*mix(vec3(1.06,1.0,.93),vec3(1.),ao),1.);
+ vec3 d=normalize(cm*vec3((v*2.-1.)*pj.xy,-1.));float cs=dot(d,sd),ph=min(.55+.3*pow(1.36/max(1.36-1.2*cs,.05),1.5),4.);x=mix(x,sc,min(s.y*ph*k.y,.4)*mix(1.,.3,step(.999,z)));
+ vec3 bl=texture(b,v).rgb*k.z;x=1.-(1.-x)*(1.-min(bl,vec3(1.)));
+ x=mix(x,x*x*(3.-2.*x),.12);x=clamp(mix(vec3(dot(x,vec3(.3,.59,.11))),x,1.08),0.,1.);vec2 y=v-.5;x*=1.-dot(y,y)*.26;x+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;o=vec4(x,1.);}`)}}
+function v2fxSize(w,h){const X=V2PP,g=GL2;if(X.w===w&&X.h===h&&X.rt)return;v2fxEnd();X.w=w;X.h=h;const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,stencilBuffer:false,generateMipmaps:false};X.rt=new THREE.WebGLMultisampleRenderTarget(w,h,o);X.rt.samples=Math.min(4,g.getParameter(g.MAX_SAMPLES));const d=X.rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;
+ const a=Math.ceil(w/2),b=Math.ceil(h/2),S=[[a,b],[a,b]];for(let k=0,x=a,y=b;k<6&&Math.min(x,y)>6;k++){S.push([x,y]);x=Math.ceil(x/2);y=Math.ceil(y/2)}X.S=S;const hf=g.getExtension('EXT_color_buffer_float');
+ g.activeTexture(g.TEXTURE8);S.forEach(([x,y],k)=>{const t=g.createTexture(),f=g.createFramebuffer(),l=k>1?g.LINEAR:g.NEAREST;g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,k>1&&hf?g.R11F_G11F_B10F:g.RGBA8,x,y);for(const [n,v] of [[g.TEXTURE_MIN_FILTER,l],[g.TEXTURE_MAG_FILTER,l],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,n,v);g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);X.T.push(t);X.F.push(f)});g.bindTexture(g.TEXTURE_2D,null);g.bindFramebuffer(g.FRAMEBUFFER,null);R.resetState()}
+// before the world is drawn: true if it goes into the picture of its own
+function v2fx0(){const X=V2PP,m=BM.m;if(!X.on||!m||!m.sht||!V2M.visible)return false;const c=R.domElement;if(c.width<64||c.height<64)return false;try{v2fxSize(c.width,c.height);if(!X.P)X.P=v2fxProg()}catch(e){console.warn(e);X.no=1;v2fx(0);return false}R.setRenderTarget(X.rt);return true}
+function v2fx1(){const X=V2PP,m=BM.m,g=GL2,w=X.w,h=X.h,P=X.P,K=V2LK[m.i],p=cam.projectionMatrix.elements,e=cam.matrixWorld.elements,cm=[e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10]],pj=[1/p[0],1/p[5],p[10],p[14]],far=cam.far;R.setRenderTarget(null);
+ const ct=R.properties.get(X.rt.texture).__webglTexture,dt=R.properties.get(X.rt.depthTexture).__webglTexture,tx=(n,t)=>{g.activeTexture(g.TEXTURE0+n);g.bindTexture(g.TEXTURE_2D,t)},go=(k,q,t)=>{const s=k<0?[w,h]:X.S[k];g.bindFramebuffer(g.FRAMEBUFFER,k<0?null:X.F[k]);g.viewport(0,0,s[0],s[1]);g.useProgram(q.p);if(t)tx(0,t);if(q.u.a)g.uniform1i(q.u.a,0)},tri=()=>g.drawArrays(g.TRIANGLES,0,3);
+ for(const c of [g.BLEND,g.CULL_FACE,g.DEPTH_TEST,g.SCISSOR_TEST,g.STENCIL_TEST,g.SAMPLE_ALPHA_TO_COVERAGE])g.disable(c);g.depthMask(false);g.colorMask(true,true,true,true);g.bindVertexArray(BM.va0);
+ // corners and beams. Inside, where the eye is used to the dark, the air is thicker: there the beams from the windows are seen
+ const a=Math.min(1,Math.max(0,V2EY.a)),dn=(K.bm??1)*X.bm;let q=P.a;go(0,q);tx(1,dt);g.uniform1i(q.u.dt,1);g.uniform1i(q.u.sh,10);g.uniformMatrix4fv(q.u.SM,false,m.SM);g.uniformMatrix3fv(q.u.cm,false,cm);g.uniform3f(q.u.ey,e[12],e[13],e[14]);g.uniform4fv(q.u.pj,pj);g.uniform4f(q.u.k,(.0042+.032*(1-a)*(1-a))*dn,46*a+15*(1-a),1/w,1/h);g.uniform4f(q.u.r,w,h,h/2*p[5],far);tri();
+ q=P.b;go(1,q,X.T[0]);g.uniform2i(q.u.d,1,0);tri();go(0,q,X.T[1]);g.uniform2i(q.u.d,0,1);tri();
+ // glow
+ const n=X.S.length;q=P.h;go(2,q,ct);g.uniform2f(q.u.d,1/w,1/h);tri();q=P.d;for(let k=3;k<n;k++){go(k,q,X.T[k-1]);g.uniform2f(q.u.d,.5/X.S[k][0],.5/X.S[k][1]);tri()}
+ q=P.u;g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);for(let k=n-1;k>2;k--){go(k-1,q,X.T[k]);g.uniform2f(q.u.d,.5/X.S[k][0],.5/X.S[k][1]);g.uniform1f(q.u.w,.85);tri()}g.disable(g.BLEND);
+ // all of it on the screen
+ q=P.z;go(-1,q,X.T[0]);tx(1,dt);tx(2,ct);tx(3,X.T[2]);g.uniform1i(q.u.dt,1);g.uniform1i(q.u.c,2);g.uniform1i(q.u.b,3);g.uniform4fv(q.u.pj,pj);g.uniform4f(q.u.r,w,h,0,far);g.uniform4f(q.u.k,X.ao,1,X.gl*(K.gl??1),X.sh);const s=K.s3,b=Math.max(...s);g.uniform3f(q.u.sc,Math.sqrt(s[0]/b),Math.sqrt(s[1]/b),Math.sqrt(s[2]/b));g.uniform3f(q.u.sd,...m.sun);g.uniformMatrix3fv(q.u.cm,false,cm);tri();
+ g.depthMask(true);g.bindVertexArray(null);for(let k=0;k<4;k++)tx(k,null);g.activeTexture(g.TEXTURE0);R.resetState()}
 // ---- bodies of the new maps: people, bullets, grenades
 function v2near(m,x0,z0,x1,z1){let n=0;const st=++m.st,S=m.S,L=m.NL,i1=Math.min(m.A-1,Math.floor((x1-m.X)/4)),j1=Math.min(m.C-1,Math.floor((z1-m.Z)/4));for(let i=Math.max(0,Math.floor((x0-m.X)/4));i<=i1;i++)for(let j=Math.max(0,Math.floor((z0-m.Z)/4));j<=j1;j++){const c=i*m.C+j;for(let k=m.CO[c],e=m.CO[c+1];k<e;k++){const b=m.CI[k];if(S[b]!==st){S[b]=st;L[n++]=b}}}return n}
 let V2K=0;// what lies under the feet
@@ -1910,7 +1962,7 @@ function v2clear(){freeMap();walls.forEach(w=>scene.remove(w));walls.length=0;bo
 function v2off(){if(BM.m){v2free(BM.m);BM.m=null}BM.want=-1;V2M.visible=V2W.visible=false;g.visible=true;cam.near=.05;cam.far=280;cam.updateProjectionMatrix();FOGN=42;FOGF=150;sun.position.set(30,50,10);SKYU.sd.value.set(30,50,10).normalize();if(BM.lk)for(const k in BM.lk)LOOK[k]=BM.lk[k]}
 // The phone or the video card may take all graphics away and give them back empty (BM.gn counts it). three.js puts its own things back, the map is brought here:
 // a loading that was disturbed begins again, a map that is being played gets new corners and pictures, while its doors, holes and people stay as they are
-async function v2bring(i){for(;;){while(GL2.isContextLost())await new Promise(r=>setTimeout(r,150));if(BM.want!==i)return null;const n=BM.gn|0;if(BM.ep!==n){BM.tex=BM.td=BM.fb=BM.va0=BM.pt=BM.pr=BM.ph=BM.pw=BM.pt2=BM.ps=null;BM.lay=[];BM.ep=n}let d=null,e=null;try{d=await v2load(i)}catch(x){e=x}if(BM.want!==i)return null;if(n!==(BM.gn|0)||GL2.isContextLost())continue;if(e)throw e;return d}}
+async function v2bring(i){for(;;){while(GL2.isContextLost())await new Promise(r=>setTimeout(r,150));if(BM.want!==i)return null;const n=BM.gn|0;if(BM.ep!==n){BM.tex=BM.td=BM.fb=BM.va0=BM.pt=BM.pr=BM.ph=BM.pw=BM.pt2=BM.ps=null;BM.lay=[];BM.ep=n;Object.assign(V2PP,{P:null,rt:null,T:[],F:[],S:[],w:0,h:0})}let d=null,e=null;try{d=await v2load(i)}catch(x){e=x}if(BM.want!==i)return null;if(n!==(BM.gn|0)||GL2.isContextLost())continue;if(e)throw e;return d}}
 async function v2again(){const o=BM.m;if(!o||BM.ag)return;BM.ag=1;let m=null;try{m=await v2bring(o.i)}catch(e){console.error(e)}BM.ag=0;BM.pg=1;if(BM.m!==o){if(m)v2free(m);return}if(!m){location.reload();return}
  for(const k of ['vb','ib','tl','tg','wv','wb','wi','wp'])o[k]=m[k];if(o.dr){const d=o.dr;for(const k of ['va','vb','ib'])d[k]=m.dr[k];d.xb=[];for(const q of d.D){q.dy=1;for(const l of q.L)if(l.M.F)l.M.F.b1=l.M.F['b-1']=null}for(const b of V2BK.L){v2bgl(b);b.d0=0;b.d1=b.F.n}}o.vao=m.vao;o.sht=null;v2shd(o)}
 {const c=R.domElement,lost=()=>R.getContext().isContextLost();let t=0;c.addEventListener('webglcontextlost',()=>{BM.gn=(BM.gn|0)+1;if(BM.m)BM.m.vao=null;try{if(state==='play'&&!(ON.on>1))pause()}catch(e){}let k=0;clearInterval(t);t=setInterval(()=>{if(document.hidden)return;if(!lost()){clearInterval(t);return}if(++k===2)say('Повертаю картинку',9000);if(k>9){clearInterval(t);try{save()}catch(e){}location.reload()}},1000)});c.addEventListener('webglcontextrestored',()=>{if(GL2)v2again()})}
@@ -2274,7 +2326,7 @@ const NCS=CASES.length;CASES.push({n:'Дракони',art:'c_a',p:12000,col:'#e0
  {n:'Космос',art:'c_e',p:7000,col:'#9a48ff',pool:[311,313,314,321,329,335,337,339,342,349,361,362,363,372,373,374,375,379,380,387,393,398,399,409,415,419,422]});
 const SLOTN=['Основна зброя','Пістолет','Ніж','Агент','Рукавиці'];
 let gold=30,inv=[],eqW={},equip=DEF.slice(),botCount=5,allyCount=2,money=800,daily={last:null,streak:0},xp=0,freeC={3:1,4:1},gift6=0;
-const SET={sens:1,ms:1,hold:false,aimSens:.7,fov:75,bs:1,bo:.9,vol:1,q:3,qv:2,fps:false,aa:true,af:false,lh:false,invY:false,skl:false,sklU:false,voice:true,post:true,postV:2,lay:{}};
+const SET={sens:1,ms:1,hold:false,aimSens:.7,fov:75,bs:1,bo:.9,vol:1,q:3,qv:2,fps:false,fx:true,aa:true,af:false,lh:false,invY:false,skl:false,sklU:false,voice:true,post:true,postV:2,lay:{}};
 try{const d=JSON.parse(localStorage.getItem('shturm')||'null');if(d){inv=(d.inv||[]).filter(i=>SK[i]);equip=d.equip||equip;if(d.eqw)eqW=d.eqw;else[0,1].forEach(w=>{const k=SK[equip[w]];if(k&&k.id>1&&k.w==w)eqW[k.g]=k.id});equip[0]=0;equip[1]=1;{let rf=0;inv=inv.filter(i=>{if(RMV.has(i)){const k=SK[i];rf+=[80,250,700,2000,6000][k.r]*(k.w==2?2:k.w==3?3:1);return false}return true});if(typeof d.money=='number')d.money+=rf}for(const g in eqW)if(RMV.has(eqW[g]))delete eqW[g];if(RMV.has(equip[2]))equip[2]=19;if(RMV.has(equip[3]))equip[3]=78;if(equip.length<3)equip.push(19);if(equip.length<4)equip.push(78);if(d.freeC)freeC=d.freeC;if(typeof d.money=='number')money=d.money;if(typeof d.gold=='number')gold=d.gold;else gold=30;if(d.daily)daily=d.daily;if(d.set)Object.assign(SET,d.set);if(SET.postV!==2){SET.postV=2;SET.post=true}if(SET.resV!==1){SET.resV=1;if(touch)SET.q=3}if(SET.qv!==2){SET.qv=2;if(SET.q==1)SET.q=3}if(d.xp)xp=d.xp;if(d.gift6)gift6=1}}catch(e){}
 gift6=1;
 let gift7=0,giftShow=false;try{gift7=JSON.parse(localStorage.getItem('shturm')||'{}').gift7||0}catch(e){}const HUNT=SK.findIndex(s=>s.n=='Мисливець');if(!gift7){if(!inv.includes(HUNT))inv.push(HUNT);gift7=1;giftShow=true}
@@ -3487,7 +3539,7 @@ addEventListener('online',lkWake);document.addEventListener('visibilitychange',(
 // One phone keeps the game (the host): bots, score, time, charge. Everybody moves himself, counts his own health and decides what his bullets hit.
 // ON.on: 0 alone, 1 in the room, 2 the match loads, 3 the match; ON.M this phone keeps the running match, ON.G it follows one
 var ON={on:0,host:0,M:false,G:false,code:'',H:new Map(),E:new Map(),me:0,tm:0,vs:0,bt:0,rn:0,dm:[0,0],sh:[],sn:0,nn:0,wait:[],raw:0,kw:null,ui:0,srv:0};
-const ONV='27.12.26 16:45',HOWS=[null,'ножем','гранатою','вогнем','вибух заряду'],howN=h=>Math.max(0,HOWS.indexOf(h));
+const ONV='27.12.26 20:39',HOWS=[null,'ножем','гранатою','вогнем','вибух заряду'],howN=h=>Math.max(0,HOWS.indexOf(h));
 // ON.run: the match stands, its rounds are laid out by the host's word
 const onSet=v=>{ON.on=v;if(v<3)ON.run=0;ON.M=v>1&&!!ON.host;ON.G=v>1&&!ON.host;document.body.classList.toggle('inon',v>1)};
 const onN=(v,d=0)=>typeof v=='number'&&isFinite(v)?v:d,onI=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,onT=(v,n=14)=>typeof v=='string'?v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').slice(0,n):'';
@@ -4158,10 +4210,10 @@ const PTIT={pHome:'Головна',pPlay:'Грати',pInv:'Інвентар',pS
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('menu').dataset.p=b.dataset.p;$('ptitle').textContent=PTIT[b.dataset.p]||'';[...$('tabs').children].forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('sel',p.id==b.dataset.p));shop()});
 // settings
 const SETS=[['ms','Чутливість миші','r',.1,4,.05],['sens','Чутливість огляду','r',.3,2.5,.05],['aimSens','Чутливість у прицілі','r',.2,1.5,.05],['fov','Кут огляду','r',60,100,1],
- ['bs','Розмір кнопок','r',.7,1.5,.05],['bo','Непрозорість кнопок','r',.2,1,.05],['vol','Гучність','r',0,1,.05],['q','Графіка','c',['Низька','Середня','Висока','Авто']],
+ ['bs','Розмір кнопок','r',.7,1.5,.05],['bo','Непрозорість кнопок','r',.2,1,.05],['vol','Гучність','r',0,1,.05],['q','Графіка','c',['Низька','Середня','Висока','Авто']],['fx','Ефекти: промені, сяйво, глибина в кутках','t'],
  ['aa','Допомога в прицілюванні','t'],['af','Автовогонь, коли приціл на ворогові','t'],['lh','Режим для лівші (кнопки зліва)','t'],['invY','Інвертувати вертикаль','t'],['hold','Приціл, лише поки тримаєш праву кнопку','t'],['fs','Повний екран','f'],['skl','Скелети ворогів крізь стіни (клавіша H, лише проти ботів)','t'],['voice','Голосові підказки','t'],['fps','Показувати FPS','t']];
 // what has no sense on this device is not shown
-function setsUI(){const el=$('sets');el.innerHTML='';SETS.forEach(([k,n,t,a,b,st])=>{if(k=='skl'&&!SET.sklU||(touch?['ms','hold','fs']:['sens','bs','bo','aa','af','lh']).includes(k))return;const r=document.createElement('div');r.className='row';const l=document.createElement('label');l.textContent=n;r.append(l);
+function setsUI(){const el=$('sets');el.innerHTML='';SETS.forEach(([k,n,t,a,b,st])=>{if(k=='skl'&&!SET.sklU||(touch?['ms','hold','fs','fx']:['sens','bs','bo','aa','af','lh']).includes(k))return;const r=document.createElement('div');r.className='row';const l=document.createElement('label');l.textContent=n;r.append(l);
  if(t=='r'){const i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=st;i.value=SET[k];const o=document.createElement('output');const fmt=()=>o.textContent=k=='fov'?SET[k]+'°':k=='vol'||k=='bo'?Math.round(SET[k]*100)+'%':(+SET[k]).toFixed(2);fmt();
   i.oninput=()=>{SET[k]=+i.value;fmt();applySet()};r.append(i,o)}
  else if(t=='t'){const bt=document.createElement('button');bt.className='tg'+(SET[k]?' on':'');bt.textContent=SET[k]?'Увімк.':'Вимк.';bt.onclick=()=>{SET[k]=!SET[k];bt.className='tg'+(SET[k]?' on':'');bt.textContent=SET[k]?'Увімк.':'Вимк.';applySet();if(k=='voice')voice('Голос увімкнено')};r.append(bt)}
@@ -4171,9 +4223,9 @@ function setsUI(){const el=$('sets');el.innerHTML='';SETS.forEach(([k,n,t,a,b,st
 // how many points are drawn: as many as the phone manages without sweat; resCal measures it behind the loading screen
 const resMax=()=>Math.min(devicePixelRatio||1,Math.max(1.2,Math.sqrt((touch?2e6:5e6)/(SCR.w*SCR.h)))),RCL_={a:0,b:0};let resTop=Math.min(resMax(),+SET.dq||1.5),dynPR=resTop;
 // mean time of a picture with p points per pixel, seen from the start place to all four sides
-function resBench(p){const g=R.getContext(),b=new Uint8Array(4),go=k=>{cam.position.set(P.x,P.y+1.6,P.z);cam.rotation.set(-.04,P.yaw+k*Math.PI/2,0,'YXZ');cam.updateMatrixWorld();skyD.position.copy(cam.position);R.autoClear=true;R.render(scene,cam);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)};
+function resBench(p){const g=R.getContext(),b=new Uint8Array(4),go=k=>{cam.position.set(P.x,P.y+1.6,P.z);cam.rotation.set(-.04,P.yaw+k*Math.PI/2,0,'YXZ');cam.updateMatrixWorld();skyD.position.copy(cam.position);R.autoClear=true;drawWorld();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)};
  R.setPixelRatio(p);resize();go(0);const t=performance.now();go(0);if(performance.now()-t>70)return 1e3;for(let k=1;k<4;k++)go(k);const u=performance.now();for(let k=0;k<8;k++)go(k);return(performance.now()-u)/8}
-function resCal(k){if(!touch&&BM.m&&k==0){v2hq(SET.q>1);v2pon(SET.q>0)}if(SET.q!=3||!BM.m)return;const p=resMax(),lo=Math.min(1.1,p);if(k==0){RCL_.a=resBench(lo);if(!touch&&RCL_.a>9.5){v2hq(0);RCL_.a=resBench(lo)}return}if(k==1){RCL_.b=RCL_.a>22?1e3:p>lo+.05?resBench(p):RCL_.a;return}
+function resCal(k){if(!touch&&BM.m&&k==0){v2hq(SET.q>1);v2pon(SET.q>0);v2fx(SET.q>1)}if(SET.q!=3||!BM.m)return;const p=resMax(),lo=Math.min(1.1,p);if(k==0){RCL_.a=resBench(lo);if(V2PP.on&&RCL_.a>7.6){v2fx(0);RCL_.a=resBench(lo)}V2PP.cal=V2PP.on||!SET.fx;if(!touch&&RCL_.a>9.5){v2hq(0);RCL_.a=resBench(lo)}return}if(k==1){RCL_.b=RCL_.a>22?1e3:p>lo+.05?resBench(p):RCL_.a;return}
  const {a,b}=RCL_,G=6.8;let n;if(a>=1e3)n=touch?Math.min(p,1.2):.6;else if(b<=G)n=p;else{const s=b<1e3?(b-a)/(p*p-lo*lo):a/(lo*lo),c=a-s*lo*lo;n=s>1e-4?Math.sqrt(Math.max(2.5,G-c)/s):p;n=Math.max(touch?1.2:.7,Math.min(p,n))}
  if(touch)v2pon(n>1.55);resTop=dynPR=n;SET.dq=+n.toFixed(2);save();R.setPixelRatio(n);resize();frN=0;frT=0;DRlo=0;DRhi=0;DRtry=null;DRlock=0}
 let frN=0,frT=0,DRlo=0,DRhi=0,DRch=0,DRlock=0,DRtry=null,DRmx=9,DRmt=0,LAGN=0;
@@ -4187,10 +4239,10 @@ function dynRes(dt){if(dt>.4||state==='play'&&freezeT>9){frN=0;frT=0;return}frN+
  SD('fpsc',SET.fps||LAGN>6?'block':'none');UT('fpsc',Math.round(fps)+' FPS · '+Math.round(FP.w)+' мс · '+R.getPixelRatio().toFixed(2)+'x'+(FP.cap?' · ліміт телефону':'')+(SCR.g?' · '+(SCR.h-SCR.g)+'/'+SCR.h:''));
  if(SET.q!=3||state!=='play')return;const lo=Math.min(resTop,touch?1.2:.6),cool=Math.max(lo,Math.min(resTop,Math.sqrt(1.15e6/(SCR.w*SCR.h)))),calm=freezeT>0||!P.alive||!touch,since=now-DRch;let n=dynPR;
  if(FP.st>1||FP.cap){DRhi=0;if(dynPR>cool+.01){n=cool;DRmx=dynPR;DRmt=now+24e4}else if(!FP.cap&&since>2500){FP.cap=1;DRmt=0;lpTip()}}
- else if(fps<(touch?52:46)&&FP.w<14){DRhi=0;if(++DRlo>1&&since>2000&&now>DRlock){DRlo=0;if(DRtry&&fps<DRtry.f*1.05){DRtry=null;DRlock=now+25000}else{n=Math.max(lo,dynPR*Math.max(.72,Math.min(.92,Math.sqrt(fps/60))));if(n<dynPR-.01){DRtry={p:dynPR,f:fps};DRmx=dynPR;DRmt=now+24e4}}}}
+ else if(fps<(touch?52:46)&&FP.w<14){DRhi=0;if(++DRlo>1&&since>2000&&now>DRlock){DRlo=0;if(V2PP.on){v2fx(0);V2PP.cal=0;DRch=now;return}if(DRtry&&fps<DRtry.f*1.05){DRtry=null;DRlock=now+25000}else{n=Math.max(lo,dynPR*Math.max(.72,Math.min(.92,Math.sqrt(fps/60))));if(n<dynPR-.01){DRtry={p:dynPR,f:fps};DRmx=dynPR;DRmt=now+24e4}}}}
  else if(fps>57){DRlo=0;DRtry=null;if(++DRhi>=(calm?6:40)&&since>(dynPR<cool-.01?9000:40000)){DRhi=0;n=Math.max(dynPR,Math.min(resTop,now<DRmt?DRmx-.1:9,dynPR+.15))}}else{DRlo=0;DRhi=0}
  if(Math.abs(n-dynPR)>.01){dynPR=n;DRch=now;R.setPixelRatio(dynPR);resize()}}
-function applySet(){if(SET.q!=3){v2hq(SET.q>1);v2pon(SET.q>(touch?1:0))}R.setPixelRatio(SET.q==3?dynPR:(touch?[1,1.5,resMax()]:[.6,1.25,resMax()])[SET.q]);resize();const ds=document.documentElement.style;ds.setProperty('--bs',SET.bs);ds.setProperty('--bo',SET.bo);document.body.classList.toggle('lh',SET.lh);applyLayout();save()}
+function applySet(){if(SET.q!=3){v2hq(SET.q>1);v2pon(SET.q>(touch?1:0));v2fx(SET.q>1)}else v2fx(V2PP.cal);R.setPixelRatio(SET.q==3?dynPR:(touch?[1,1.5,resMax()]:[.6,1.25,resMax()])[SET.q]);resize();const ds=document.documentElement.style;ds.setProperty('--bs',SET.bs);ds.setProperty('--bo',SET.bo);document.body.classList.toggle('lh',SET.lh);applyLayout();save()}
 const BTN=['bFire','bFire2','bJump','bReload','bSwap','bScope','bNade','bNadeT','bPlant','bPause','bCrouch','bInsp'];
 function applyLayout(){if(SET.layV!==2){SET.lay={};SET.layV=2}const c=$('ctl'),pd=c.style.display,bc=document.body.classList,dead=bc.contains('pdead');bc.remove('pdead');c.style.visibility='hidden';c.style.display='block';const lay=SET.lay||{},Z=c.getBoundingClientRect();
  $('stickZone').style.left=SET.lh?'auto':'';$('stickZone').style.right=SET.lh?'0':'';
@@ -4268,7 +4320,7 @@ const MBs=n=>Math.round(n/1048576);
 function dlUI(){const b=$('dlR');if(!b)return;const t=DLA.ok?'Гра вся на телефоні, інтернет не потрібен':DLA.on?(DLA.z?'Завантажую: '+MBs(DLA.got)+' із '+MBs(DLA.z)+' МБ':'Рахую файли…'):DLA.err?'Не все завантажилось':'Працюватиме без інтернету';if(b.lastT!==t){b.lastT=t;b.querySelector('small').textContent=t}b.querySelector('button').style.display=DLA.ok||DLA.on?'none':'';b.querySelector('.bar').style.display=DLA.on?'':'none';b.querySelector('.bar i').style.transform='scaleX('+(DLA.z?DLA.got/DLA.z:0)+')'}
 // settings: the app, the carrying of progress
 {const s=$('sets').parentNode,d=document.createElement('div');d.className='apx';d.innerHTML=(SITE&&!PC_?'<div class="apr" id="dlR"><span><b>Гра без інтернету</b><small></small><i class="bar"><i></i></i></span><button>Завантажити</button></div>':'')+'<div class="apr"><span><b>Перенести прогрес</b><small>'+(SITE?'між телефоном і комп’ютером':'скіни, гроші, звання')+'</small></span><button id="prB">'+(SITE?'Відкрити':'Код')+'</button></div>';s.insertBefore(d,s.children[1]);if(SITE&&!PC_){$('dlR').querySelector('button').onclick=dlAll;dlUI()}
- {const v=document.createElement('small'),f=()=>{v.textContent='Версія 27.12.26 16:45 · екран '+SCR.w+'×'+SCR.h+(SCR.g?' · сторінка '+(SCR.h-SCR.g)+' · крок '+SCR.n:SCR.hl?' · крок '+SCR.hl:'')+(SET.dq?' · чіткість '+SET.dq+'x'+(RCL_.b?' ('+RCL_.a.toFixed(1)+' / '+RCL_.b.toFixed(1)+' мс)':''):'')};v.className='verl';s.append(v);if(SITE){const w=document.createElement('small');w.className='verl';w.textContent='Автор гри може дивитися твої матчі: видно лише картинку гри.';s.append(w)}f();SCR.f.push(f);$('tabs').addEventListener('click',f)}
+ {const v=document.createElement('small'),f=()=>{v.textContent='Версія 27.12.26 20:39 · екран '+SCR.w+'×'+SCR.h+(SCR.g?' · сторінка '+(SCR.h-SCR.g)+' · крок '+SCR.n:SCR.hl?' · крок '+SCR.hl:'')+(SET.dq?' · чіткість '+SET.dq+'x'+(RCL_.b?' ('+RCL_.a.toFixed(1)+' / '+RCL_.b.toFixed(1)+' мс)':''):'')};v.className='verl';s.append(v);if(SITE){const w=document.createElement('small');w.className='verl';w.textContent='Автор гри може дивитися твої матчі: видно лише картинку гри.';s.append(w)}f();SCR.f.push(f);$('tabs').addEventListener('click',f)}
  $('prB').onclick=()=>SITE?trOpen():prLong(sheet('prS','<h2>Перенести прогрес</h2><div></div>').querySelector('.sb>div'))}
 // the long way: the whole progress as one text
 async function prLong(q){q.classList.add('prl');q.innerHTML='<p>Це твій код. Скопіюй його і встав у грі на іншому пристрої.</p><textarea class="pc1" readonly rows="2"></textarea><p>Маєш код звідти? Встав сюди:</p><div class="pin"><input type="text" placeholder="Код" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Прийняти</button></div><small class="per"></small>';const t=q.querySelector('.pc1');t.value=await progCode();t.onclick=()=>{t.focus();t.setSelectionRange(0,99999)};

@@ -13,7 +13,7 @@ const GAME=/shown game:\/\/shturm\/\n/;
   ok('файл з диска правильний',await o.p.evaluate(async()=>(await (await fetch('d/new2.json')).json()).v)==2)});
  await ctl('bad=&down=1');await run('без інтернету вдруге',async o=>{const m=await o.until(/ready in (\d+) ms/);ok('без інтернету гра та сама',m&&await o.until(GAME)&&(await o.title())=='Штурм v2',m&&m[1]+' мс')});
  // a new version has begun (only its page has come), then the net is gone: the last whole game is played
- await ctl('down=0&v=3');await run('оновлення обірвалось',async o=>{ok('почала нову',await o.until(GAME)&&(await o.title())=='Штурм v3');await ctl('down=1')});
+ await ctl('down=0&v=3');await run('оновлення обірвалось',async o=>{const g=await o.until(GAME);/* at once: four seconds later the rest is here */await ctl('down=1');ok('почала нову',g&&(await o.title())=='Штурм v3')});
  await run('після обриву',async o=>{ok('грає остання ціла версія',await o.until(GAME)&&(await o.title())=='Штурм v2',await o.title())});
  await ctl('down=0&list=0');await run('сайт без списку',async o=>{ok('без списку гра теж відкривається',await o.until(GAME),(await o.title()));ok('запис про список',/list 404/.test(o.log()))});
  console.log(bad?'ПОМИЛОК: '+bad:'ВСЕ ДОБРЕ')})().catch(e=>{console.log('FAIL',e.message.slice(0,600));process.exit(1)});

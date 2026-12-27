@@ -1,0 +1,4 @@
+#!/bin/bash
+# a video card that falls over: the program has to find a way by itself (in the emulator the card always falls): bash ladder.sh seconds
+cd /tmp/claude-0/s/820588600785/scratchpad/pc; openbox 2>/dev/null & U=wine32/drive_c/users/root/AppData/Local/Shturm; for k in 'HKLM\Software\Microsoft\Windows NT\CurrentVersion\AeDebug' 'HKLM\Software\Wow6432Node\Microsoft\Windows NT\CurrentVersion\AeDebug'; do ./w32.sh 15 reg add "$k" /v Debugger /d "" /f; ./w32.sh 15 reg add "$k" /v Auto /d 1 /f; done > /dev/null 2>&1
+rm -f $U/log.txt $U/gpu.json; (SHT_HIDE=1 ./w32.sh $(($1+30)) out/Shturm-win32-x64/Shturm.exe --remote-debugging-port=9333 > i32e.log 2>&1 &); for i in $(seq 1 30); do sleep 1; grep -q "swiftshader$" $U/log.txt 2>/dev/null && break; done; echo "found its way after $i s"; NO_PROXY=127.0.0.1 node cdp.js 9333 $1 shot/ladder.jpg; echo ---; cut -c1-170 $U/log.txt; cat $U/gpu.json

@@ -10,10 +10,11 @@ function onEsc(){const x=[...document.querySelectorAll('.sht.on .sx')].pop(),men
 function isFs(){return PC_?PC_.isFull():!!document.fullscreenElement}
 function fsGo(){if(PC_)PC_.full();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})}
 document.addEventListener('fullscreenchange',()=>setsUI.f&&setsUI.f());
-const WIN=/Windows/.test(navigator.userAgent)&&!touch,PCU=APPU+'pc/Shturm-Setup.exe';
+const WIN=/Windows/.test(navigator.userAgent)&&!touch,// not the address of the site: an old service worker would give the page there instead of the file
+ PCU='https://raw.githubusercontent.com/yan4ik-pug/horrer/gh-pages/pc/Shturm-Setup.exe';
 // where the program is got: on a computer the file itself, on a phone the address for the computer
 function pcGet(){const q=sheet('pcS','<h2>Гра на комп’ютері</h2>'+(WIN?'<p>Програма для Windows: миша, клавіатура, весь екран. Оновлюється сама, грає разом із телефонами.</p><ol class="st"><li><i>1</i><span>Завантаж файл і відкрий його<small>якщо браузер питає, тисни «Зберегти»</small></span></li><li><i>2</i><span>Windows спитає, чи довіряєш: <b>«Докладніше»</b>, потім <b>«Усе одно запустити»</b><small>програма нова і без платного підпису</small></span></li><li><i>3</i><span>Скіни й гроші забери з телефона<small>налаштування (шестерня), «Перенести прогрес»</small></span></li></ol><a class="sgo" target="_blank" rel="noopener">Завантажити для Windows</a>':'<p>Відкрий цю адресу на комп’ютері з Windows і натисни «Завантаж гру на ПК»:</p><b class="adr"></b><p>Скіни й гроші потім перенесеш кодом: налаштування (шестерня), «Перенести прогрес».</p>'));
- if(WIN)q.querySelector('.sgo').href=PCU;else q.querySelector('.adr').textContent=APPU.replace(/^https:\/\/|\/$/g,'')}
+ if(WIN){const a=q.querySelector('.sgo');a.href=PCU;if(SITE)a.removeAttribute('target');a.onclick=()=>{setTimeout(()=>{a.textContent='Файл завантажується'},300)}}else q.querySelector('.adr').textContent=APPU.replace(/^https:\/\/|\/$/g,'')}
 if(!touch){
  // the keys, next to the settings
  const d=document.createElement('div');d.className='kls';d.innerHTML='<h3>Керування</h3><div>'+[['W A S D','рух'],['Миша','огляд'],['Ліва кнопка','вогонь'],['Права кнопка','приціл, удар ножем'],['Колесо, 1 2 3','зброя'],['Q','попередня зброя'],['R','перезарядити'],['G','кинути гранату'],['4','обрати гранату'],['E','заряд, двері'],['B','купити'],['C або Ctrl','присісти'],['Shift','іти тихо'],['Пробіл','стрибок'],['F','оглянути зброю'],['Tab','рахунок'],['Esc','пауза'],['F11','весь екран']].map(([k,t])=>'<p><kbd>'+k+'</kbd><span>'+t+'</span></p>').join('')+'</div>';$('pSet').insertBefore(d,$('sets').nextSibling);

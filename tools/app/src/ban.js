@@ -79,7 +79,7 @@ async function eyeLine(){const id=EYE.id;let pc;try{if(!EYE.cv.captureStream)thr
 const eyeHud=()=>({h:state==='menu'?0:MENUE.style.display!=='none'?2:ML.on||TI.on?3:1,hp:Math.max(0,Math.ceil(P.hp)),ar:Math.max(0,Math.ceil(P.armor||0)),al:P.alive?1:0,w:W[wi].n,am:W[wi].t=='knife'?-1:ammo[wi]|0,rs:reserve[wi]|0,rl:reloadT>0?1:0,sc:scoped?1:0,kl:P.k|0,de:P.d|0,s:mode==1?score.slice(0,2):[dmK|0],rt:Math.max(0,Math.round(bomb?bomb.t:roundT)),bo:bomb?1:0,g:gm,m:mapI,cs:SET.skl?1:0,on:ON.on>1?[...ON.H.values()].filter(h=>h.i!==ON.me).map(h=>h.n):0});
 // right after the picture is drawn, while it is still there
 function eyeDraw(t){if(!EYE.st)return;if(t-EYE.seen>16000){eyeEnd();return}const far=EYE.st==1&&t-EYE.t>6000;
- if(t-EYE.ht>250){EYE.ht=t;const h=eyeHud();try{if(EYE.ch&&EYE.ch.readyState=='open')EYE.ch.send(JSON.stringify(h));else if(far||t-(EYE.h2||0)>900){EYE.h2=t;eyeSay({h})}}catch(e){}}
+ if(t-EYE.ht>250){EYE.ht=t;const h=eyeHud();try{if(EYE.ch&&EYE.ch.readyState=='open')EYE.ch.send(JSON.stringify(h));else if(t-(EYE.h2||0)>(far&&state!=='menu'?450:950)){EYE.h2=t;eyeSay({h})}}catch(e){}}
  if(t-EYE.lt<(far?260:EYE.st==2?48:240)||far&&EYE.busy)return;EYE.lt=t;const c=R.domElement;if(!c.width)return;const w=far?420:640,h=Math.max(2,Math.round(w*c.height/c.width/2)*2),v=EYE.cv;if(v.width!==w||Math.abs(v.height-h)>3){v.width=w;v.height=h}
  if(state==='menu'){EYE.x.fillStyle='#0b0f14';EYE.x.fillRect(0,0,w,h)}else{EYE.x.drawImage(c,0,0,w,h);const k=$('skel');if(k&&k.style.display!=='none'&&k.width)EYE.x.drawImage(k,0,0,w,h)}
  if(far&&state!=='menu'){EYE.busy=1;v.toBlob(b=>{if(!b){EYE.busy=0;return}b.arrayBuffer().then(a=>eyeSend(1,new Uint8Array(a))).catch(()=>{}).then(()=>{EYE.busy=0})},'image/jpeg',.5)}}

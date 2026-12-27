@@ -1,0 +1,8 @@
+// side view of pistols with a ruler (units of the weapon): z to the right is the back
+const THREE=window.THREE,R=T.R,pic={};window.__hold=1;const sel=async i=>{window.__hold=0;if(T.W[i].ps){T.sec=i;T.slot=1}else{T.prim=i;T.slot=0}T.setW();await w(500)};
+for(const [i,k,z0,z1,y0,y1] of [[7,'de',-.23,.13,-.16,.06],[1,'g17',-.17,.11,-.17,.05]]){await sel(i);const g=T.gG(k),q={g17:[.24,.09,1.05,0],usp:[.42,.09,12.9,0],de:[.3,.1,23.4,0]}[k],bb=g.boundingBox,s=q[0]/(bb.max.x-bb.min.x),o=new THREE.Mesh(g,T.glSkinMat(k,i==7?undefined:undefined));o.scale.setScalar(s);o.rotation.y=Math.PI/2;o.position.set(-(bb.min.z+bb.max.z)/2*s,-q[2]*s,q[1]+bb.min.x*s);
+ const S=new THREE.Scene();S.background=new THREE.Color(.35,.4,.45);S.add(o);const W=1500,H=Math.round(W*(y1-y0)/(z1-z0));const c=document.createElement('canvas');c.width=W;c.height=H*1;const x=c.getContext('2d');T.wuStudio();
+ const C=new THREE.OrthographicCamera(z0,z1,y1,y0,.01,5);C.position.set(-1,0,0);C.rotation.y=-Math.PI/2;C.updateMatrixWorld(true);R.setPixelRatio(1);R.setSize(W,H,false);R.autoClear=true;R.render(S,C);x.drawImage(R.domElement,0,0);
+ x.strokeStyle='rgba(255,255,0,.35)';x.fillStyle='#ff0';x.font='15px sans-serif';for(let z=Math.ceil(z0/.02)*.02;z<z1;z+=.02){const p=(z-z0)/(z1-z0)*W;x.beginPath();x.moveTo(p,0);x.lineTo(p,H);x.stroke();x.fillText(z.toFixed(2),p+2,14)}for(let y=Math.ceil(y0/.02)*.02;y<y1;y+=.02){const p=(y1-y)/(y1-y0)*H;x.beginPath();x.moveTo(0,p);x.lineTo(W,p);x.stroke();x.fillText(y.toFixed(2),2,p-2)}
+ pic['side_'+k]=c.toDataURL('image/png')}
+return {pic}

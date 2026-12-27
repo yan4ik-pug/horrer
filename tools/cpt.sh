@@ -8,6 +8,7 @@ cp $S/sk/{gk,cl,wa,wb,pnew,chk2,gz,pbig,models,bake,pt,expgeo,bgun,parts,wpack,d
 cp $S/fp/{grips,grip2,gunsdf,hand,n10,nrows}.py $S/fp/n10.sh tools/gloves/; cp $S/fp/n/*.json tools/gloves/n10/
 cp $S/mk/*.py $S/mk/*.sh $S/mk/DESIGN.md $S/mk/cell*.json tools/maps/ && rm -f tools/maps/_rf.py tools/maps/_tr.py && cp $S/v2/*.js $S/v2/{ins,put,grid}.py $S/n2/lod.mjs $S/cam5.js $S/film.js $S/brv.py $S/vt.js $S/lookat.py $S/walk.js $S/walkseq.js $S/poses.js $S/slide.js $S/twist.js $S/v5.sh $S/v5b.sh $S/qk/v3a.sh $S/qk/v3b.sh tools/maps/engine/
 mkdir -p tools/look; cp $S/q5/*.js $S/q5/*.sh $S/q5/*.txt tools/look/
+mkdir -p tools/look/gun; cp $S/q6/*.js $S/q6/*.txt tools/look/gun/
 mkdir -p tools/net; cp $S/net/*.js tools/net/
 cp $S/kf/{kgeo,kmake,put,g3,g3pic,k2,k3,rows,arm,gap,gapfix}.py $S/kf/rows.json $S/{kn.js,ks.js,kfilm.js,kfs.sh,ki.sh,kbtn.js,hold3.js,tkn.js,twist.js} tools/knives/; cp $S/{menu,buy,netm}.js tools/menu/
 git status --short | grep -v "^ M tools\|^?? tools" | head -20; git status --short | wc -l

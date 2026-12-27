@@ -1,0 +1,11 @@
+const out={};const V=new T.V3(),sel=async i=>{if(T.W[i].ps){T.sec=i;T.slot=1}else{T.prim=i;T.slot=0}T.setW();await w(200)};
+for(const [i,k,W1] of [[1,'g17',1e4],[12,'usp',1e4],[7,'de',1e4],[2,'tpm',1e4],[6,'m4',1e4],[9,'aug',1e4],[10,'p90',1e4],[4,'awp',1e4]]){await sel(i);const g=T.gG(k);
+ // the matrix of the model in the units of the weapon: made again as in glGun
+ const q={g17:[.24,.09,1.05,0],usp:[.42,.09,12.9,0],de:[.3,.1,23.4,0],tpm:[.85,.5,.3,1],m4:[1.2,.47,0,1],aug:[.96,.47,0,0],p90:[.72,.42,.05,0],awp:[1.35,.5,1.85,0]}[k],bb=g.boundingBox,s=q[0]/(bb.max.x-bb.min.x),fl=q[3];
+ const A=g.attributes.position,n=A.count,ix=g.index?g.index.array:null,nt=(ix?ix.length:n)/3,at=j=>ix?ix[j]:j,X=[];const px=(fl?1:-1)*(bb.min.z+bb.max.z)/2*s,py=-q[2]*s,pz=fl?q[1]-bb.max.x*s:q[1]+bb.min.x*s;
+ for(let j=0;j<n;j++){const x=A.getX(j)*s,y=A.getY(j)*s,z=A.getZ(j)*s;X.push(fl?[-z+px,y+py,x+pz]:[z+px,y+py,-x+pz])}
+ const mp=new Map(),id=[];X.forEach((v,j)=>{const h=v.map(c=>Math.round(c*W1)).join();let c=mp.get(h);if(c===undefined){c=mp.size;mp.set(h,c)}id[j]=c});const pr=[...Array(mp.size).keys()],fd=a=>{while(pr[a]!=a)a=pr[a]=pr[pr[a]];return a};
+ for(let t=0;t<nt;t++){const a=fd(id[at(t*3)]),b=fd(id[at(t*3+1)]);if(a!=b)pr[b]=a;const d=fd(id[at(t*3+2)]),e=fd(a);if(d!=e)pr[d]=e}
+ const C=new Map();for(let t=0;t<nt;t++){const c=fd(id[at(t*3)]);let o=C.get(c);if(!o){o={n:0,b:[9,-9,9,-9,9,-9]};C.set(c,o)}o.n++;for(let j=0;j<3;j++){const v=X[at(t*3+j)];for(let a=0;a<3;a++){o.b[a*2]=Math.min(o.b[a*2],v[a]);o.b[a*2+1]=Math.max(o.b[a*2+1],v[a])}}}
+ out[k]={nt,c:[...C.values()].sort((a,b)=>b.n-a.n).slice(0,14).map(o=>o.n+':'+o.b.map(v=>v.toFixed(3)).join(' ')),N:C.size}}
+return out

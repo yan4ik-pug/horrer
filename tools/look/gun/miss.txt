@@ -1,0 +1,2 @@
+const have=new Set(HAVE);const o={miss:[],inCase:[],inShop:[]};const all=new Set();T.CASES.forEach(c=>c.pool.forEach(i=>all.add(i)));
+T.SK.forEach(s=>{if(s.w>2&&s.w!=4)return;const m=T.glSkinMat?1:0;const id=s.id;if(id<2)return;const f=s.an?null:''+id;if(f&&!have.has(f)){o.miss.push(id+':'+s.w+'/'+(s.g??'')+' '+s.n);if(all.has(id))o.inCase.push(id)}});o.inv=T.inv;return {n:o.miss.length,miss:o.miss.join(', '),inCase:o.inCase,inv:o.inv}

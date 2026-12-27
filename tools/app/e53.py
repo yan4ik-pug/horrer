@@ -1,0 +1,5 @@
+sub("if(t=='spistol')opGlass(new THREE.PlaneGeometry(.0366,.0226),0,.059,-.0495,.0183)}","if(t=='spistol'){const o=opGlass(new THREE.PlaneGeometry(.0366,.0226),0,.059,-.0495,.0183);if(PMP)PMP.add(o)}}")
+sub("float f=.05+.5*pow(1.-abs(dot(N,V)),3.);","float f=.022+.4*pow(1.-abs(dot(N,V)),4.);")
+sub("float a=.07+.5*smoothstep(.82,1.,e);","float a=.05+.5*smoothstep(.82,1.,e);")
+sub("s=max(.0021,1.5*w)","s=max(.0023,1.7*w)")
+sub("c+=vec3(1.,.07,.03)*exp(-R*R/(s*s*7.))*.5;c=mix(c,vec3(1.,.2,.12),o);","c+=vec3(1.,.07,.03)*exp(-R*R/(s*s*5.))*.4;c=mix(c,vec3(1.,.13,.08),o);")

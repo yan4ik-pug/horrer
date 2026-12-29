@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Карта тривог</title>
+<meta name="description" content="Карта повітряних тривог України по областях: де тривога зараз і скільки вона триває.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--ink:light-dark(#15181c,#f3f4f6);--mut:light-dark(#59616b,#a3acb7);--line:light-dark(#d9dde2,#30363d);--calm:light-dark(#cdd5dc,#39424c);--none:light-dark(#eceef0,#1f2429);--edge:light-dark(#fff,#14171b);--red:#dc2318;--redt:light-dark(#c01a10,#ff7a6e);--part:light-dark(#f3a49b,#8a3a35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--calm);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+header.on{background:var(--red);color:#fff}
+h1{margin:0;font-size:clamp(24px,5vw,36px);line-height:1.1}
+header p{margin:4px 0 0}
+main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1400px;margin:auto}
+#warn{background:#ffd43b;color:#1b1b1b;padding:10px 16px;font-weight:600}
+[hidden]{display:none!important}
+.map{padding:12px}
+svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 190px)}
+path{stroke:var(--edge);stroke-width:2;stroke-linejoin:round;cursor:pointer;fill:var(--none)}
+path.off{fill:var(--calm)}path.on{fill:var(--red)}path.part{fill:var(--part)}
+path.sel{stroke:var(--ink);stroke-width:4}
+path:focus{outline:none}path:focus-visible{stroke:var(--ink);stroke-width:4}
+text{font-size:15px;font-weight:600;text-anchor:middle;fill:var(--ink);pointer-events:none}
+text.on{fill:#fff}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
+.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+aside{padding:12px 16px 32px}
+label{display:block;font-size:14px;color:var(--mut)}
+select,button{font:inherit;min-height:46px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;margin-top:6px}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:is(select,button):focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+#mine{font-size:20px;font-weight:700;margin:12px 0}#mine.on{color:var(--redt)}
+h2{font-size:18px;margin:22px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+li b{font-weight:600}li span{flex:none;color:var(--redt);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mut)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:600px){text{font-size:21px}text.s{display:none}}
+</style></head><body>
+<header id="head"><h1 id="title">Завантажую дані…</h1><p id="sub">Карта повітряних тривог України</p></header>
+<div id="warn" role="alert" hidden></div>
+<main>
+<div class="map"><svg id="svg" role="group" aria-label="Карта областей України"></svg>
+<div class="key"><span><i style="background:var(--red)"></i>Тривога</span><span><i style="background:var(--part)"></i>У частині області</span><span><i style="background:var(--calm)"></i>Немає тривоги</span><span><i style="background:var(--none)"></i>Немає даних</span></div></div>
+<aside>
+<label for="reg">Моя область</label><select id="reg"><option value="">Не вибрано</option></select>
+<div id="mine" aria-live="assertive"></div>
+<button id="snd" aria-pressed="false">Увімкнути сирену</button>
+<p class="note">Сирена звучить, лише поки ця сторінка відкрита, а екран увімкнений.</p>
+<h2>Зараз тривога</h2><ul id="list"></ul>
+<p class="note">Контури областей спрощені. Карта неофіційна й може запізнюватися: для сповіщень користуйтеся застосунком «Повітряна тривога» і зважайте на сирени.</p>
+<button id="demo">Показати приклад</button>
+</aside></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Спільні лінії меж: довгота,широта. Кожна лінія належить одній або двом областям.
+const ARCS={
+lv_o:'22.87,49.01 22.72,49.35 22.66,49.55 23,49.85 23.3,50.08 23.65,50.35 23.98,50.42 24.08,50.55',
+v_o:'24.08,50.55 24.1,50.83 23.95,50.95 23.75,51.25 23.62,51.52 23.6,51.65 24.1,51.66 24.4,51.88 25,51.91 25.6,51.93',
+r_o:'25.6,51.93 26.2,51.86 26.45,51.81 27,51.76 27.2,51.62 27.72,51.5',
+zh_o:'27.72,51.5 27.85,51.6 28.25,51.65 28.6,51.45 28.75,51.42 29.05,51.6 29.3,51.4',
+k_o:'29.3,51.4 29.7,51.45 30.15,51.5 30.55,51.25',
+ch_o:'30.55,51.25 30.6,51.45 30.65,51.75 30.95,52.07 31.3,52.07 31.78,52.11 32.2,52.07 32.4,52.3 33,52.35 33.5,52.34',
+s_o:'33.5,52.34 33.85,52.36 34.1,52.15 34.1,51.85 34.4,51.75 34.15,51.6 34.3,51.25 34.7,51.17 35.1,51.2 35.1,51 35.35,50.6 35.6,50.37',
+kh_o:'35.6,50.37 36.1,50.42 36.6,50.22 37.45,50.43 37.6,50.3 38,49.93',
+l_o:'38,49.93 38.35,50.07 38.7,49.97 39.2,49.87 39.5,49.75 39.8,49.55 40.15,49.57 40.1,49.25 39.7,49.02 39.95,48.8 39.65,48.6 39.95,48.3 39.78,47.84 39.2,47.85 38.85,47.86',
+d_o:'38.85,47.86 38.75,47.7 38.3,47.55 38.22,47.12 37.55,47.08 37.35,46.88 36.92,46.78',
+zp_o:'36.92,46.78 36.2,46.65 35.9,46.65 35.3,46.35 35,46.2',
+ks_e:'35,46.2 34.8,46.08',
+cr_o:'34.8,46.08 34.95,45.75 35.35,45.35 36,45.45 36.6,45.4 36.4,45.1 35.8,45 35.4,45.03 35.1,44.8 34.5,44.72 34.1,44.42 33.8,44.4',
+sv_o:'33.8,44.4 33.4,44.57 33.55,44.82',sv_cr:'33.8,44.4 33.85,44.62 33.55,44.82',
+cr_w:'33.55,44.82 33.6,45.1 33.2,45.17 32.5,45.34 32.6,45.5 33.1,45.75 33.65,45.9 33.6,46.15',
+ks_cr:'34.8,46.08 34.4,46 34,46.12 33.6,46.15',
+ks_w:'33.6,46.15 33.2,46.1 32.5,46.07 31.9,46.3 31.7,46.5 32.1,46.52 32,46.62',
+m_o:'32,46.62 31.5,46.6 31.25,46.62',
+o_o:'31.25,46.62 30.8,46.5 30.6,46.15 30.2,45.85 29.75,45.55 29.65,45.25 29,45.33 28.3,45.3 28.2,45.47 28.55,45.6 28.5,45.9 28.95,46.1 28.95,46.45 29.6,46.4 30.1,46.4 29.9,46.55 29.95,46.82 29.55,46.95 29.6,47.25 29.2,47.45 29.1,47.85 29.15,47.97',
+vi_o:'29.15,47.97 28.6,48.15 28.3,48.23 27.75,48.45',vi_cv:'27.75,48.45 27.5,48.5',
+cv_o:'27.75,48.45 27.3,48.35 26.75,48.27 26.6,48.25 26.2,47.99 25.9,47.97 25.3,47.9 24.95,47.73',
+if_o:'24.95,47.73 24.6,47.95',
+zk_o:'24.6,47.95 24.2,47.9 23.6,47.98 23.15,48.1 22.9,48 22.6,48.1 22.2,48.42 22.4,48.75 22.55,49.08 22.87,49.01',
+lv_zk:'22.87,49.01 23.2,48.75 23.5,48.65',zk_if:'23.5,48.65 23.9,48.5 24.2,48.3 24.5,48.18 24.6,47.95',
+lv_if:'23.5,48.65 23.65,48.95 23.95,49.2 24.3,49.3 24.7,49.42',if_t:'24.7,49.42 24.95,49.15 25.2,48.9 25.6,48.7',
+if_cv:'25.6,48.7 25.4,48.5 25.45,48.35 25.1,48.15 24.95,47.73',t_cv:'25.6,48.7 26,48.58 26.3,48.55',
+cv_km:'26.3,48.55 26.7,48.42 27.1,48.5 27.5,48.5',t_km:'26.3,48.55 26.15,49 26.15,49.45 26.2,49.8 26.1,50.05',
+t_r:'26.1,50.05 25.6,50.15 25.2,50.25',t_lv:'25.2,50.25 25.3,50 24.95,49.8 24.7,49.42',
+lv_r:'25.2,50.25 25.1,50.4',lv_v:'25.1,50.4 24.6,50.45 24.08,50.55',v_r:'25.1,50.4 25.4,50.7 25.75,50.95 25.9,51.2 25.65,51.5 25.6,51.93',
+r_km:'26.1,50.05 26.6,50.3 27.15,50.5',r_zh:'27.15,50.5 27.3,50.9 27.6,51.15 27.72,51.5',km_zh:'27.15,50.5 27.2,50.15 27.55,49.85',
+km_vi:'27.55,49.85 27.75,49.5 27.4,49.15 27.3,48.8 27.5,48.5',zh_vi:'27.55,49.85 28.2,49.8 28.8,49.75 29.45,49.7',
+zh_k:'29.45,49.7 29.3,50 29.55,50.3 29.25,50.55 29.55,50.8 29.5,51.1 29.3,51.4',vi_k:'29.45,49.7 29.85,49.45 29.8,49.2',
+vi_ck:'29.8,49.2 29.65,49 29.75,48.75',vi_ki:'29.75,48.75 29.7,48.45 29.8,48.15',vi_o2:'29.8,48.15 29.5,48.15 29.15,47.97',
+ki_o:'29.8,48.15 30.35,48.15',o_m:'30.35,48.15 30.25,47.85 30.6,47.55 31.1,47.3 30.95,47 31.25,46.62',
+ki_m:'30.35,48.15 30.8,48.2 31.3,48.1 31.7,47.95 32.2,47.75 32.95,47.85',m_dn:'32.95,47.85 33.1,47.6 33.2,47.45',
+m_ks:'33.2,47.45 32.8,47.3 32.6,47 32.2,46.85 32,46.62',dn_ks:'33.2,47.45 33.7,47.45 34.1,47.52',
+ks_zp:'34.1,47.52 34.4,47.3 34.95,47.1 35.2,46.8 35,46.5 35,46.2',dn_zp:'34.1,47.52 34.7,47.6 35,47.9 35.3,48.1 36,48.05 36.65,47.95',
+zp_d:'36.65,47.95 36.7,47.5 36.95,47.1 36.92,46.78',dn_d:'36.65,47.95 36.8,48.35 36.85,48.65',d_kh:'36.85,48.65 37.1,49 37.95,49.2',
+d_l:'37.95,49.2 38.1,48.85 38.3,48.55 38.7,48.2 38.85,47.86',kh_l:'37.95,49.2 37.75,49.5 38,49.93',
+dn_kh:'36.85,48.65 36.2,48.6 35.7,48.95 35.35,48.95',kh_p:'35.35,48.95 35.4,49.35 35,49.65 35.15,50 35.15,50.2',kh_s:'35.15,50.2 35.6,50.37',
+p_s:'35.15,50.2 34.6,50.15 34,50.25 33.5,50.4 32.95,50.55',ch_s:'32.95,50.55 33.25,50.9 33.1,51.2 33.4,51.5 33.2,51.85 33.5,52.34',
+p_ch:'32.95,50.55 32.6,50.4 32.1,50.35',ch_k:'32.1,50.35 31.6,50.55 31.4,50.8 30.9,50.85 30.55,51 30.55,51.25',
+p_k:'32.1,50.35 32.15,50.2 31.95,50',k_ck:'31.95,50 31.6,49.85 31.2,49.8 30.9,49.45 30.2,49.25 29.8,49.2',
+p_ck:'31.95,50 32.2,49.75 32.75,49.4 32.9,49.15',ck_ki:'32.9,49.15 32.2,49 31.5,48.85 30.9,48.7 30.3,48.6 29.75,48.75',
+p_ki:'32.9,49.15 33.5,48.95 33.9,48.85',p_dn:'33.9,48.85 34.5,48.95 35.35,48.95',ki_dn:'33.9,48.85 33.7,48.5 33.4,48.2 33.4,48 32.95,47.85',
+city:'30.27,50.42 30.4,50.57 30.62,50.58 30.8,50.45 30.7,50.32 30.45,50.27 30.27,50.42'};
+// назва, корінь для розпізнавання в даних, межі, підпис, місце підпису
+const R=[
+['Вінницька область','вінниц','vi_o vi_cv km_vi zh_vi vi_k vi_ck vi_ki vi_o2','Вінниця',28.65,49],
+['Волинська область','волин','v_o v_r lv_v','Луцьк',24.75,51.15],
+['Дніпропетровська область','дніпро','m_dn dn_ks dn_zp dn_d dn_kh p_dn ki_dn','Дніпро',34.8,48.4],
+['Донецька область','донец','d_o d_l d_kh dn_d zp_d','Донецьк',37.6,48],
+['Житомирська область','житом','zh_o zh_k zh_vi km_zh r_zh','Житомир',28.4,50.6],
+['Закарпатська область','закарп','zk_o lv_zk zk_if','Ужгород',23.3,48.3],
+['Запорізька область','запор','zp_o ks_zp dn_zp zp_d','Запоріжжя',35.8,47.3],
+['Івано-Франківська область','франк','if_o zk_if lv_if if_t if_cv','Франківськ',24.6,48.65],
+['Київська область','київська','k_o ch_k p_k k_ck vi_k zh_k','Київщина',30.7,49.85],
+['Кіровоградська область','кіровоград','ki_o vi_ki ck_ki p_ki ki_dn ki_m','Кропивницький',32,48.38],
+['Луганська область','луган','l_o d_l kh_l','Луганськ',39,49.1],
+['Львівська область','львів','lv_o lv_v lv_r t_lv lv_if lv_zk','Львів',23.85,49.75],
+['Миколаївська область','микола','m_o o_m ki_m m_dn m_ks','Миколаїв',31.9,47.4],
+['Одеська область','одес','o_o vi_o2 ki_o o_m','Одеса',30.2,47.2],
+['Полтавська область','полтав','p_s kh_p p_dn p_ki p_ck p_k p_ch','Полтава',33.85,49.65],
+['Рівненська область','рівнен','r_o r_zh r_km t_r lv_r v_r','Рівне',26.6,51],
+['Сумська область','сумськ','s_o kh_s p_s ch_s','Суми',34.05,50.8],
+['Тернопільська область','терноп','t_cv t_km t_r t_lv if_t','Тернопіль',25.5,49.65],
+['Харківська область','харків','kh_o kh_l d_kh dn_kh kh_p kh_s','Харків',36.5,49.5],
+['Херсонська область','херсон','ks_e ks_cr ks_w m_ks dn_ks ks_zp','Херсон',33.7,46.75],
+['Хмельницька область','хмельн','cv_km km_vi km_zh r_km t_km','Хмельницький',26.75,49.2],
+['Черкаська область','черкас','k_ck p_ck ck_ki vi_ck','Черкаси',31.3,49.2],
+['Чернівецька область','чернівец','cv_o vi_cv cv_km t_cv if_cv','Чернівці',26,48.3],
+['Чернігівська область','черніг','ch_o ch_s p_ch ch_k','Чернігів',32,51.3],
+['Автономна Республіка Крим','крим','cr_o sv_cr cr_w ks_cr','Крим',34.3,45.35],
+['Севастополь','севастоп','sv_o sv_cr','',0,0],
+['Київ','київ','city','Київ',30.53,50.63]
+].map(([name,stem,arcs,cap,x,y])=>({name,stem,arcs:arcs.split(' '),cap,x,y}));
+const W=1000,kx=W/18.3,my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI,top=my(52.45),H=Math.ceil((top-my(44.3))*kx);
+const P=(x,y)=>[(x-22.05)*kx,(top-my(y))*kx];
+const ring=r=>{ // зшиваємо лінії в замкнений контур
+  const left=r.arcs.map(a=>ARCS[a].split(' ')),out=left.shift();
+  while(left.length){const e=out.at(-1),i=left.findIndex(a=>a[0]===e||a.at(-1)===e);if(i<0)throw Error('Розрив межі: '+r.name);
+    const a=left.splice(i,1)[0];if(a[0]!==e)a.reverse();out.push(...a.slice(1))}
+  if(out[0]!==out.at(-1))throw Error('Незамкнена межа: '+r.name);return out};
+const svg=$('svg'),NS='http://www.w3.org/2000/svg';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+for(const r of R){r.el=mk('path',{d:'M'+ring(r).map(p=>P(...p.split(',').map(Number)).map(v=>v.toFixed(1))).join('L')+'Z',tabindex:0,role:'button'});r.tip=document.createElementNS(NS,'title');r.el.append(r.tip);
+  r.el.onclick=()=>pick(r.name);r.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(r.name)}};$('reg').add(new Option(r.name,r.name))}
+for(const r of R)if(r.cap){const[x,y]=P(r.x,r.y);r.txt=mk('text',{x,y:y+5});r.txt.textContent=r.cap;r.small=/Кроп|Хмел|Франк|Чернівці|Київщ/.test(r.cap)}
+
+const find=n=>{const s=String(n).toLowerCase();return R.find(r=>r.stem!=='київ'&&s.includes(r.stem))||(/^(м\.?\s*|місто\s+)?київ$/.test(s.trim())?R.at(-1):null)};
+const kyiv=s=>{ // «2026-01-02 03:04:05» за Києвом, або ISO з зоною
+  if(!s)return null;s=String(s);if(/Z$|[+-]\d\d:?\d\d$/.test(s))return Date.parse(s)||null;
+  const u=Date.parse(s.replace(' ','T')+'Z');if(!u)return null;
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Europe/Kiev',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(u).map(x=>[x.type,+x.value]));
+  return u-(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-u)};
+// Обидва розбори повертають {назва:{s:'on'|'part'|'off',t}}. Незрозуміла відповідь - помилка, а не «немає тривоги».
+const SRC=[
+{name:'ubilling.net.ua',url:'https://ubilling.net.ua/aerialalerts/',parse(j){const o={};
+  for(const[n,v]of Object.entries(j.states)){const r=find(n);if(r&&typeof v.alertnow==='boolean')o[r.name]={s:v.alertnow?'on':'off',t:kyiv(v.changed)}}return o}},
+{name:'siren.pp.ua',url:'https://siren.pp.ua/api/v3/alerts',parse(j){if(!Array.isArray(j))throw Error('формат');const o={};let n=0;
+  // тут перелічені лише місця з тривогою; решта областей вважаються спокійними
+  for(const q of j){if(!Array.isArray(q.activeAlerts))throw Error('формат');const a=q.activeAlerts.filter(x=>x.type==='AIR');const r=q.regionType==='State'&&find(q.regionName);if(!r)continue;n++;
+    if(!a.length)continue;const w=a.find(x=>x.regionType==='State');o[r.name]={s:w?'on':'part',t:kyiv((w||a[0]).lastUpdate)}}
+  if(!n)throw Error('порожньо');for(const r of R)if(r.stem!=='крим'&&r.stem!=='севастоп')o[r.name]??={s:'off',t:null};return o}}];
+let data=null,at=0,src='',demo=false,prev=null,ac=null,on=false;
+let mine='';try{mine=localStorage.getItem('tryvoha')||''}catch{}
+if(!R.some(r=>r.name===mine))mine='';
+const get=async s=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(s.url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);
+  const o=s.parse(await r.json());if(Object.keys(o).length<20)throw Error('мало областей');return o}finally{clearTimeout(t)}};
+let busy=false;
+const load=async()=>{if(busy||demo)return;busy=true;
+  for(const s of SRC)try{const o=await get(s);if(!demo){data=o;at=Date.now();src=s.name}break}catch(e){console.warn(s.name,e)}
+  busy=false;draw(true)};
+const dur=t=>{if(!t||t>Date.now()+6e4)return'';const m=Math.max(0,Math.floor((Date.now()-t)/6e4)),h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d} дн ${h%24} год`:h?`${h} год ${m%60} хв`:`${m} хв`};
+const word=n=>n%10===1&&n%100!==11?'області':'областях';
+const NAME={on:'тривога',part:'тривога в частині області',off:'немає тривоги'};
+const draw=tried=>{
+  const old=!demo&&Date.now()-at>90000,D=data&&!old?data:null,bad=[];
+  for(const r of R){const v=D?.[r.name],s=v?.s||'';r.el.setAttribute('class',s+(r.name===mine?' sel':''));if(r.name===mine&&r.stem!=='київ')r.el.parentNode.insertBefore(r.el,R.at(-1).el);
+    r.txt?.setAttribute('class',(s==='on'?'on':'')+(r.small?' s':''));const l=`${r.name}: ${NAME[s]||'немає даних'}`;r.el.setAttribute('aria-label',l);r.tip.textContent=l;if(s==='on'||s==='part')bad.push([r,v])}
+  bad.sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+  $('head').className=bad.length?'on':'';
+  $('title').textContent=!D?(tried||at?'Немає даних про тривоги':'Завантажую дані…'):bad.length?`Тривога у ${bad.length} ${word(bad.length)}`:'Тривог немає';
+  $('sub').textContent=demo?'Приклад, а не справжні тривоги':D?`Отримано о ${new Date(at).toLocaleTimeString('uk')}, джерело: ${src}`:'Карта повітряних тривог України';
+  const w=demo?'Це приклад. Справжній стан інший.':!D&&(tried||at)?'Не вдається отримати дані. Це не означає, що тривоги немає. Перевірте офіційний застосунок.':'';
+  if($('warn').textContent!==w)$('warn').textContent=w;$('warn').hidden=!w;
+  $('list').replaceChildren(...(bad.length?bad:[null]).map(b=>{const li=document.createElement('li'),n=document.createElement('b'),t=document.createElement('span');
+    n.textContent=b?b[0].name+(b[1].s==='part'?' (частина)':''):D?'Ніде':'Невідомо';t.textContent=b?dur(b[1].t):'';li.append(n,t);return li}));
+  const m=D?.[mine],ms=m?.s,al=ms==='on'||ms==='part',txt=!mine?'':!ms?'Немає даних':al?(ms==='on'?'Тривога! Прямуйте в укриття':'Тривога в частині області'):'Немає тривоги';
+  if($('mine').textContent!==txt)$('mine').textContent=txt;$('mine').className=al?'on':'';
+  if(ms){const k=mine+al;if(on&&prev!==k)al?siren():prev===mine+'true'&&clear();prev=k}};
+const tone=(pts,len)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';pts.forEach(([s,f],i)=>i?o.frequency.linearRampToValueAtTime(f,t+s):o.frequency.setValueAtTime(f,t));
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.18,t+.2);g.gain.setValueAtTime(.18,t+len-.4);g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start();o.stop(t+len);now=o};
+let now=null;const hush=()=>{try{now?.stop()}catch{}};
+const siren=()=>{hush();tone([[0,280],[2,620],[4,280],[6,620],[8,280],[10,620],[12,280]],12)},clear=()=>{hush();tone([[0,440],[3,440]],3)};
+const pick=n=>{mine=n;prev=null;hush();$('reg').value=n;try{localStorage.setItem('tryvoha',n)}catch{}draw(at>0)};
+$('reg').value=mine;$('reg').onchange=e=>pick(e.target.value);
+$('snd').onclick=()=>{on=!on;if(on){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();prev=null}else hush();$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Вимкнути сирену':'Увімкнути сирену';
+  if(on&&!mine)$('reg').focus();draw(at>0)};
+$('demo').onclick=()=>{demo=!demo;prev=null;hush();$('demo').textContent=demo?'Повернутися до справжніх даних':'Показати приклад';data=null;at=0;
+  if(demo){const n=Date.now(),a={'харк':74,'сумс':38,'полтав':12,'донец':190,'луган':190,'запор':25,'дніпро':9,'черніг':31};
+    data=Object.fromEntries(R.map(r=>{const k=Object.keys(a).find(k=>r.stem.startsWith(k));return[r.name,{s:k?(k==='дніпро'?'part':'on'):'off',t:k?n-a[k]*6e4:null}]}));draw(true)}else{draw();load()}};
+draw();load();setInterval(load,20000);setInterval(()=>draw(at>0||$('warn').textContent!==''),5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script></body></html>

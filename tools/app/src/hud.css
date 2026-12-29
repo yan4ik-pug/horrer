@@ -1,7 +1,7 @@
 /* the screen of the fight; sizes on a computer go with the height of the window, on a phone they are fixed */
 :root{--ca:#7cc4ff;--cb:#ffa45a}body.ts{--ca:#ffa45a;--cb:#7cc4ff}
 #hud{z-index:1;padding:0}
-.hi{display:block;width:1em;height:1em;fill:currentColor;overflow:visible}
+svg.hi{display:block;width:1em;height:1em;fill:currentColor;overflow:visible}
 #hud .t_ic,.th.t_ic{display:block;width:2.667em;height:1em;background-repeat:no-repeat;position:static;margin:0}
 #tb{position:absolute;left:50%;top:max(1vh,8px);transform:translateX(-50%);display:flex;align-items:flex-start;gap:clamp(4px,.8vh,10px);--pt:clamp(34px,5.6vh,64px);font-family:'Russo One',sans-serif;color:#fff}
 .tm{display:flex;gap:clamp(2px,.45vh,5px)}#tA{flex-direction:row-reverse}

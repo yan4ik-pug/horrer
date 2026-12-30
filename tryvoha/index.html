@@ -43,16 +43,22 @@ select,input,.b,#msg button{font:inherit;font-size:16px;width:100%;min-height:46
 ol,ul{padding-left:22px}li{margin:6px 0}
 #fly{position:fixed;inset:0;background:#8fb4d0;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
 #fly canvas{display:block}#c3{position:absolute;inset:0;width:100%!important;height:100%!important}
-.game{position:absolute;top:calc(var(--t) + 12px);left:12px;background:#111c;border-radius:10px;padding:6px 12px;font-size:14px;color:#fff;max-width:calc(100% - 84px)}.game b{color:var(--acc)}.game div{font-variant-numeric:tabular-nums}
-#fx{position:absolute;top:calc(var(--t) + 12px);right:12px}
-#mini{position:absolute;right:12px;top:calc(var(--t) + 100px);border:2px solid #fff;border-radius:10px;background:#151a20;cursor:pointer}
-#mini.big{left:50%;top:50%;right:auto;transform:translate(-50%,-50%)}
-#hint{position:absolute;left:16px;right:16px;bottom:calc(178px + var(--b));text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000;pointer-events:none}
-#joy{position:absolute;left:24px;bottom:calc(28px + var(--b));width:132px;height:132px;border-radius:50%;background:#0005;border:2px solid #fff9;touch-action:none}
-#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fffc;pointer-events:none}
-#act{position:absolute;right:16px;bottom:calc(28px + var(--b));display:grid;gap:10px;width:136px}
-#act button{min-height:50px;border-radius:12px;border:1px solid #fff9;background:#111b;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer;touch-action:none}
-#act [aria-pressed=true],#boost.on{background:var(--acc);color:#1b1b1b}
+.game{position:absolute;top:calc(var(--t) + 12px);left:12px;background:#0d1117bb;border-radius:10px;padding:6px 12px;font-size:14px;color:#fff;max-width:calc(100% - 130px);pointer-events:none}.game b{color:var(--acc)}.game div{font-variant-numeric:tabular-nums}
+#fb{position:absolute;top:calc(var(--t) + 12px);right:12px;display:flex;gap:8px}
+#mini{position:absolute;right:12px;top:calc(var(--t) + 66px);border:2px solid #fff;border-radius:10px;cursor:pointer}
+#al{position:absolute;left:12px;right:12px;top:calc(var(--t) + 172px);margin:auto;max-width:460px;text-align:center;font-weight:700;font-size:18px;padding:10px 14px;border-radius:12px;background:var(--acc);color:#1b1b1b;pointer-events:none}#al.red{background:#d3281c;color:#fff}
+#hint{position:absolute;left:16px;right:16px;bottom:calc(248px + var(--b));text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000,0 0 2px #000;pointer-events:none}
+#joy{position:absolute;left:20px;bottom:calc(40px + var(--b));width:140px;height:140px;border-radius:50%;background:#0004;border:2px solid #fff9;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffc;pointer-events:none}
+#act{position:absolute;right:12px;bottom:calc(28px + var(--b));display:grid;gap:8px;width:118px}
+#act button{min-height:46px;border-radius:12px;border:1px solid #fff8;background:#0d1117bb;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;touch-action:none}#act .on{background:var(--acc);color:#1b1b1b}
+#pn,#bm{position:absolute;inset:0;background:#0d1117a8;overflow-y:auto;touch-action:pan-y;display:grid;place-items:center;padding:calc(var(--t) + 12px) 12px calc(var(--b) + 12px)}
+#pn>div{width:100%;max-width:440px;background:#1b2027;border-radius:16px;padding:18px}#pn h1{font-size:24px}
+#kd{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kd button{min-height:104px;text-align:left;border:2px solid #3b424c;border-radius:12px;background:#262c34;color:#fff;font:14px/1.35 system-ui,sans-serif;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px}#kd b{font-size:16px}#kd span{color:#b9c0c9}#kd [aria-pressed=true]{border-color:var(--acc);background:#3a3520}
+#go,#play{background:var(--acc);color:#1b1b1b;border:0}#pn small{display:block;margin-top:10px;color:#a9b1bb}
+#bm{align-content:center;gap:10px}#bm p{margin:0;font-weight:600;text-align:center}#bm>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:480px}#bm canvas{border-radius:10px;cursor:crosshair}
+#play{pointer-events:auto;max-width:420px;margin:0 auto 10px;display:block}
+@media(max-height:560px){#al{bottom:auto;top:calc(var(--t) + 12px);max-width:320px;font-size:15px}#hint{bottom:30px}}
 </style></head><body>
 <div id="view">
  <svg id="map" role="group" aria-label="Карта районів України"></svg>
@@ -63,7 +69,7 @@ ol,ul{padding-left:22px}li{margin:6px 0}
   <button data-go="help" aria-label="Довідка"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500v.1"/></svg></button>
   <button data-go="set" aria-label="Налаштування"><svg class="i" viewBox="0 0 24 24"><use href="#gear"/></svg></button></div></div>
  <div id="msg" role="alert" hidden><span></span><button data-go="set">Відкрити налаштування</button></div>
- <div id="info"><div id="card" hidden></div><div id="stat"></div></div>
+ <div id="info"><button class="b" id="play">Летіти в 3D</button><div id="card" hidden></div><div id="stat"></div></div>
  <section class="page" id="p-list" hidden><h1 id="lh">Тривоги</h1><div id="list"></div></section>
  <section class="page" id="p-hist" hidden><h1>Історія змін</h1><p class="mut">Зміни, які ця сторінка помітила, поки була відкрита.</p><div id="hist"></div></section>
  <section class="page" id="p-shel" hidden><h1>Укриття</h1><p>Знайди найближче заздалегідь, поки тихо.</p><p><a href="https://www.google.com/maps/search/укриття" target="_blank" rel="noopener">Шукати укриття поруч на Google Maps</a></p><h2>Якщо укриття далеко</h2><ul><li>Правило двох стін: між тобою і вулицею мають бути дві стіни.</li><li>Коридор, ванна без вікон або сходовий майданчик без скла кращі за кімнату.</li><li>Не стій біля вікон і не знімай те, що летить.</li></ul></section>
@@ -79,7 +85,7 @@ ol,ul{padding-left:22px}li{margin:6px 0}
   <h2>Підозрілий предмет</h2><p>Не підходь і не чіпай. Відійди й подзвони 101 або 102.</p></section>
  <section class="page" id="p-set" hidden><h1>Налаштування</h1>
   <label for="reg">Мій район</label><select id="reg"><option value="">Не вибрано</option></select>
-  <button class="b" id="snd" aria-pressed="false" style="margin-top:12px">Увімкнути сирену</button><small>Звучить, лише поки сторінка відкрита, а екран увімкнений.</small>
+  <button class="b" id="snd" aria-pressed="false" style="margin-top:12px">Увімкнути сирену</button><small>Вмикається сама, коли у твоєму районі тривога. Працює, лише поки сторінка відкрита й екран увімкнений, після першого дотику.</small>
   <label for="feed">Адреса посередника з даними</label><input id="feed" type="url" inputmode="url" autocomplete="off" placeholder="https://назва.workers.dev"><button class="b" id="save">Зберегти й перевірити</button><p id="fs" class="mut" role="status"></p>
   <button class="b" id="demo">Показати приклад</button>
   <p class="mut">Тривоги: siren.pp.ua. Межі: © учасники OpenStreetMap, Overture Maps Foundation (ODbL).</p></section>
@@ -162,10 +168,12 @@ const draw=()=>{const d=cur();svg.setAttribute('class',d?'':'nodata');
   const q=state(U.get(mine));if(on&&q&&q.lv!==last){if(q.lv)siren(q.lv);last=q.lv}};
 
 // --- сирена
-let ac=null,on=false,osc=null;last=null;const hush=()=>{try{osc?.stop()}catch{}};
-const siren=lv=>{hush();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,n=lv==='red'?16:8,s=lv==='red'?2:4;o.type='sawtooth';o.frequency.setValueAtTime(280,t);for(let i=s,u=1;i<=n;i+=s,u^=1)o.frequency.linearRampToValueAtTime(u?640:280,t+i);
+let ac=null,on=store.get('snd')!=='0',osc=null;last=null;const hush=()=>{try{osc?.stop()}catch{}};
+const siren=lv=>{if(!ac||ac.state!=='running')return;hush();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,n=lv==='red'?16:8,s=lv==='red'?2:4;o.type='sawtooth';o.frequency.setValueAtTime(280,t);for(let i=s,u=1;i<=n;i+=s,u^=1)o.frequency.linearRampToValueAtTime(u?640:280,t+i);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.2);g.gain.setValueAtTime(.2,t+n-.4);g.gain.linearRampToValueAtTime(.0001,t+n);o.connect(g).connect(ac.destination);o.start();o.stop(t+n);osc=o};
-$('snd').onclick=()=>{on=!on;if(on){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();last=null;if(!mine)$('reg').focus()}else hush();$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Вимкнути сирену':'Увімкнути сирену';draw()};
+const wake=()=>{if(!on)return;ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().then(()=>{last=null;draw()})}; // браузер дозволяє звук лише після першого дотику
+const sndUI=()=>{$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Автоматична сирена: увімкнена':'Автоматична сирена: вимкнена'};addEventListener('pointerup',wake);addEventListener('keydown',wake);
+$('snd').onclick=()=>{on=!on;store.set('snd',on?'1':'0');if(on){last=null;wake();if(!mine)$('reg').focus()}else hush();sndUI();draw()};sndUI();
 $('reg').value=mine;$('reg').onchange=e=>{mine=e.target.value;store.set('mine',mine);last=null;hush();show(U.get(mine)||null)};
 $('feed').value=feed;$('save').onclick=async()=>{const v=$('feed').value.trim();if(v&&!/^https:\/\/[^\s]+$/.test(v)){$('fs').textContent='Адреса має починатися з https://';return}
   store.set('feed',v);feed=v||FEED;S=null;got=0;$('fs').textContent='Перевіряю…';while(busy)await new Promise(r=>setTimeout(r,100));const e=await load();$('fs').textContent=e?'Не вийшло: '+e:'Працює. Дані надходять.'};
@@ -175,7 +183,7 @@ if(mine)selEl.setAttribute('d',(sel=U.get(mine)).d);
 fit();draw();load();setInterval(load,10000);setInterval(draw,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 
 // --- політ
-let F=null;$('bfly').onclick=async()=>{$('fly').hidden=false;try{if(!F){$('fly').textContent='Завантажую…';
-  const s=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});if(!window.THREE)await s('../tools/app/three.min.js');if(!window.Flight)await s('flight.js');F=Flight($('fly'),G)}F.start()}catch(e){console.error(e);F=null;$('fly').hidden=true;$('stat').textContent='Не вдалося запустити політ на цьому пристрої.'}};
+let F=null;$('play').onclick=()=>$('bfly').click();$('bfly').onclick=async()=>{$('fly').hidden=false;try{if(!F){$('fly').textContent='Завантажую…';
+  const s=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});if(!window.THREE)await s('../tools/app/three.min.js');if(!window.Flight)await s('flight.js');const w=await fetch('world.json');if(!w.ok)throw Error('world');F=Flight($('fly'),G,await w.json())}F.start()}catch(e){console.error(e);F=null;$('fly').hidden=true;$('stat').textContent='Не вдалося запустити політ на цьому пристрої.'}};
 })();
 </script></body></html>

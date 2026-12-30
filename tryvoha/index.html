@@ -176,6 +176,6 @@ fit();draw();load();setInterval(load,10000);setInterval(draw,5000);document.addE
 
 // --- політ
 let F=null;$('bfly').onclick=async()=>{$('fly').hidden=false;try{if(!F){$('fly').textContent='Завантажую…';
-  const s=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});if(!window.THREE)await s('../tools/app/three.min.js');if(!window.Flight)await s('flight.js');F=Flight($('fly'),G)}F.start()}catch(e){console.error(e);F=null;$('fly').hidden=true;alert('Не вдалося запустити політ на цьому пристрої.')}};
+  const s=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});if(!window.THREE)await s('../tools/app/three.min.js');if(!window.Flight)await s('flight.js');F=Flight($('fly'),G)}F.start()}catch(e){console.error(e);F=null;$('fly').hidden=true;$('stat').textContent='Не вдалося запустити політ на цьому пристрої.'}};
 })();
 </script></body></html>

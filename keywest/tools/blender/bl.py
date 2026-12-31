@@ -4,6 +4,7 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 from scipy.interpolate import PchipInterpolator
 PI=math.pi
+MET=3;RUB=4;SOFT=5
 def hx(h): return((h>>16&255)/255,(h>>8&255)/255,(h&255)/255)
 A=((1,1,1),1);Bt=((1,1,1),2) # фарбовані в грі частини
 def C(h,g=0): return (hx(h),g)

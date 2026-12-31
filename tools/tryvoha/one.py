@@ -26,3 +26,9 @@ r("$('fly').textContent='Завантажую…';","$('fly').textContent='За�
 e=lambda p:open(p).read().replace('</script','<\\/script')
 r("<script>\nconst FEED",'<script type="application/json" id="geo">'+e(D+'geo.json')+'</script>\n<script type="application/json" id="wd">'+e(D+'world.json')+"</script>\n<script>"+e(D+'../tools/app/three.min.js')+"</script>\n<script>"+e(D+'flight.js')+"</script>\n<script>\nconst FEED")
 open('one/karta-tryvoh.html','w').write(s)
+
+# підказка, якщо код не запускається, і рядок з помилкою на екрані
+p='one/karta-tryvoh.html';s=open(p).read();a='<div id="view">';assert s.count(a)==1
+s=s.replace(a,"""<noscript><p style="position:fixed;inset:0;z-index:9;margin:0;padding:80px 24px;background:#151a20;font-size:20px">Тут сторінка не працює, бо перегляд файлів не запускає код. Відкрий її в Safari: yan4ik-pug.github.io/horrer/tryvoha/</p></noscript>
+<script>addEventListener('error',function(e){if(!e.message)return;var d=document.createElement('p');d.textContent='Помилка: '+e.message+' (рядок '+e.lineno+'). '+navigator.userAgent;d.style.cssText='position:fixed;left:10px;right:10px;bottom:90px;z-index:9;margin:0;padding:10px;background:#7a2f2a;color:#fff;font-size:13px;border-radius:8px';document.body.appendChild(d)})</script>
+"""+a);open(p,'w').write(s)

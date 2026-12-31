@@ -31,11 +31,11 @@ const PG={},AN=.62;let GUN,PMAT;
 const TOR=[['r',null,0,0,0],['hips','r',0,.96,0],['torso','hips',0,.06,0],['head','torso',0,.56,0],['ua0','torso',.185,.435,0,AN],['fa0','ua0',0,-.27,0],['ua1','torso',-.185,.435,0,-AN],['fa1','ua1',0,-.27,0],['th0','hips',.09,-.06,0],['sh0','th0',0,-.43,0],['th1','hips',-.09,-.06,0],['sh1','th1',0,-.43,0]];
 function mkRig(){const R={};for(const[k,p,x,y,z,a]of TOR){const b=R[k]=new T3.Bone;b.position.set(x,y,z);if(a)b.rotation.z=a;if(p)R[p].add(b)}R.r.rotation.order='YXZ';return R}
 let INV;const HUM={},CIV=['m1','m2','m3','f1','f2','f3','f4'],HNAME=['mara','leo','cop','cop2','thug',...CIV];
-async function loadPeople(){await Promise.all(HNAME.map(async k=>{const[b,t]=await Promise.all([bin('hu/'+k+'.bin'),tex('hu/'+k+'.webp')]);HUM[k]={g:[b.g.m,b.g.lo],t}}))}
+async function loadPeople(){await Promise.all(HNAME.map(async k=>{const[b,t]=await Promise.all([bin('hu/'+k+'.bin'),tex('hu/'+k+'.webp')]);HUM[k]={g:[b.g.m,b.g.lo],t,f:b.h.f}}))}
 function mkPeople(){const R=mkRig();R.r.updateMatrixWorld(true);INV=TOR.slice(1).map(t=>R[t[0]].matrixWorld.clone().invert());const b=new GB,c=[.10,.105,.11];b.box(0,-.33,.12,.03,.035,.21,c);b.box(0,-.30,.12,.026,.03,.20,[.2,.2,.21]);b.box(0,-.40,.04,.028,.12,.05,c);GUN=b.geo()}
 // у кожного свій колір сорочки й штанів: у текстурі вони займають нижні чверті
 function humMat(k,top,bot){const m=new T3.MeshStandardMaterial({map:HUM[k].t,vertexColors:true,skinning:true,side:T3.DoubleSide,alphaTest:.42,roughness:.78,metalness:0}),U={tc:{value:new T3.Color(top)},bc:{value:new T3.Color(bot)}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform vec3 tc,bc;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(vUv.y>.5)diffuseColor.rgb*=pow(vUv.x<.5?tc:bc,vec3(2.2));')};m.customProgramCacheKey=()=>'hum';return m}
-function dress(p){const L=p.look,R=p.R=mkRig(),B=TOR.slice(1).map(t=>R[t[0]]),sk=new T3.Skeleton(B,INV),h=HUM[L.model],mat=p.mat=humMat(L.model,L.top,L.bot);
+function dress(p){const L=p.look,R=p.R=mkRig(),fem=HUM[L.model].f;for(const i of[0,1])R['ua'+i].position.x*=fem?.90:.96;const B=TOR.slice(1).map(t=>R[t[0]]),sk=new T3.Skeleton(B,INV),h=HUM[L.model],mat=p.mat=humMat(L.model,L.top,L.bot);
   p.mm=h.g.map((g,l)=>{const m=new T3.SkinnedMesh(g,mat);m.bind(sk,new T3.Matrix4);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=!l;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return m});
   p.gm=new T3.Mesh(GUN,carDet);p.gm.matrixAutoUpdate=false;p.gm.visible=false;scene.add(p.gm)}
 function undress(p){if(!p.mm)return;for(const m of p.mm)scene.remove(m);p.mat.dispose();p.mm[0].skeleton.dispose();scene.remove(p.gm);p.mm=null}
@@ -47,7 +47,7 @@ const _col=new T3.Color;
 function drawPeople(dt,cx,cz){const C=cam.position,fw=cam.getWorldDirection(new V3);
   for(const p of PEOPLE){const dx=p.x-C.x,dz=p.z-C.z,dc=hyp(dx,dz),see=!p.hide&&dc<150&&!(dc>9&&dx*fw.x+dz*fw.z<0);if(!see){if(p.mm)p.mm[0].visible=p.mm[1].visible=p.gm.visible=false;if(dc>190&&p.mm)undress(p);continue}if(!p.mm)dress(p);const R=p.R,w=clamp(p.sp/1.6,0,1),run=clamp((p.sp-2.4)/3,0,1);p.ph+=dt*(p.sp*1.9+(p.swim?3:0));const s=Math.sin(p.ph),c=Math.cos(p.ph),br=Math.sin(TIME.value*2+p.a)*.02;
     R.r.position.set(p.x,p.y+(p.sit?p.sitY||0:0),p.z);R.r.rotation.set(0,p.a,p.lean||0);R.hips.rotation.set(0,0,0);R.hips.position.y=.96+Math.abs(c)*.035*w;R.r.scale.setScalar(p.big||1);R.torso.rotation.set(run*.18+br,-s*.12*w,0);R.head.rotation.set(-run*.1,s*.08*w,0);
-    const A=.55*w+.35*run;for(let i=0;i<2;i++){const q=i?-1:1,z=s*q;R['th'+i].rotation.set(-z*A,0,0);R['sh'+i].rotation.set(Math.max(0,(i?-c:c))*(.5*w+.8*run)+.03,0,0);R['ua'+i].rotation.set(z*A*.9+br,0,q*(.1+run*.08));R['fa'+i].rotation.set(-.15*w-1.35*run-.08,0,0)}
+    const A=.55*w+.35*run;for(let i=0;i<2;i++){const q=i?-1:1,z=s*q;R['th'+i].rotation.set(-z*A,0,0);R['sh'+i].rotation.set(Math.max(0,(i?-c:c))*(.5*w+.8*run)+.03,0,0);R['ua'+i].rotation.set(z*A*.9+br,0,q*(.1+run*.08));R["fa"+i].rotation.set(-.2*w-1.3*run-.17,0,0)}
     if(p.sit){for(let i=0;i<2;i++){R['th'+i].rotation.set(-1.35,0,(i?-1:1)*.12);R['sh'+i].rotation.set(1.3,0,0);R['ua'+i].rotation.set(-1.05,0,(i?-1:1)*.1);R['fa'+i].rotation.set(-.35,0,0)}R.torso.rotation.set(.12,0,0)}
     if(p.stand){R.ua0.rotation.set(-1.1,0,0);R.ua1.rotation.set(-1.1,0,0);R.fa0.rotation.x=R.fa1.rotation.x=-.4}
     if(p.punch>0){p.punch-=dt;const k=Math.sin(clamp(p.punch/.32,0,1)*PI),i=p.arm?1:0;R['ua'+i].rotation.set(-1.5*k-.3,0,0);R['fa'+i].rotation.x=-1.4+1.35*k;R.torso.rotation.y=(i?1:-1)*.5*k}
@@ -56,7 +56,7 @@ function drawPeople(dt,cx,cz){const C=cam.position,fw=cam.getWorldDirection(new 
     if(p.air){R.th0.rotation.x=-.9;R.sh0.rotation.x=1.1;R.th1.rotation.x=.3;R.sh1.rotation.x=.6}
     if(p.swim){R.r.rotation.x=1.25;R.r.position.y=WATER-.12;for(let i=0;i<2;i++){R['ua'+i].rotation.set(-2.2+(i?-1:1)*s*1.1,0,0);R['th'+i].rotation.x=(i?-1:1)*c*.3}}
     if(p.st==='dead'){const k=clamp(p.t*3,0,1);R.r.rotation.x=-PI/2*k;R.r.position.y=p.y+.14*k-Math.max(0,p.t-9)*.1;R.ua0.rotation.z=.9*k;R.ua1.rotation.z=-.9*k}
-    const lo=dc>15;R.r.updateMatrixWorld(true);p.mm[0].visible=!lo;p.mm[1].visible=lo;if(p.gm.visible=!!(p.gun&&(p.aim>0||p.gunOut)))p.gm.matrixWorld.copy(p.gm.matrix.copy(R.fa1.matrixWorld))}}
+    const lo=dc>10;R.r.updateMatrixWorld(true);p.mm[0].visible=!lo;p.mm[1].visible=lo;if(p.gm.visible=!!(p.gun&&(p.aim>0||p.gunOut)))p.gm.matrixWorld.copy(p.gm.matrix.copy(R.fa1.matrixWorld))}}
 // ---- частинки
 const PT=[],PN=160;let PMh;function mkFx(){PMh=new T3.InstancedMesh(new T3.IcosahedronGeometry(1,0),new T3.MeshBasicMaterial({transparent:true,opacity:.8}),PN);PMh.setColorAt(0,_col);PMh.frustumCulled=false;PMh.count=0;scene.add(PMh)}
 function fx(x,y,z,o){if(PT.length<PN)PT.push({x,y,z,vx:0,vy:0,vz:0,r:.3,g:0,t:0,l:1,grow:1,c:0xffffff,...o})}

@@ -7,8 +7,8 @@ def card_tex(W=256,H=512,col=(60,40,28),seed=3,n=230,curl=0.):
     for j in range(k):
         x0=j*W/k;w=W/k
         for i in range(int(n*(1.5-j*.32)/1.5)):
-            x=x0+w*(.5+np.clip(r.normal(0,.21),-.44,.44));L=H*(1-abs(r.normal(0,.16+.05*j)));f=r.uniform(-.16,.16)*w;ph=r.uniform(0,6);am=r.uniform(0,.03+curl)*w;q=[]
-            for t in np.linspace(0,1,14):q.append((np.clip(x+f*t*t+am*np.sin(ph+t*(5+curl*30)),x0+1,x0+w-2),t*L))
+            x=x0+w*(.5+np.clip(r.normal(0,.21),-.44,.44));L=H*(1-min(.8,abs(r.normal(0,.24+.05*j))));t0=abs(r.normal(0,.05));f=r.uniform(-.16,.16)*w;ph=r.uniform(0,6);am=r.uniform(0,.03+curl)*w;q=[]
+            for t in np.linspace(0,1,14):q.append((np.clip(x+f*t*t+am*np.sin(ph+t*(5+curl*30)),x0+1,x0+w-2),t0*H+t*max(1,L-t0*H)))
             b=r.uniform(.62,1.42);cc=tuple(int(np.clip(v*b+r.normal(0,3),0,255)) for v in col);wd=1 if i%3 else 2;da.line(q,fill=255,width=wd);dc.line(q,fill=cc,width=wd+1)
     # колір розтікається за межі пасом, щоб не було облямівки
     im=np.dstack([np.asarray(C),np.asarray(A)]);return im
@@ -16,7 +16,7 @@ def hairline(F,th):
     """нижня межа волосся за кутом"""
     a=np.abs(th);return np.interp(a,[0,.35,.62,.80,1.05,1.30,1.50,1.72,2.0,2.5,3.15],[1.7565,1.758,1.749,1.733,1.716,1.688,1.712,1.706,1.655,1.612,1.602] if not F.f else [1.757,1.755,1.744,1.728,1.710,1.690,1.708,1.700,1.655,1.612,1.602])
 STY=dict( # густина рядів, довжина(верх, бік, потил), відстань, куди чесане
- short=dict(n=520,L=(.040,.017,.018),up=(.55,.12,.10),part=.3,w=.0125),crop=dict(n=520,L=(.022,.011,.012),up=(.35,.10,.10),part=0,w=.0115),slick=dict(n=460,L=(.075,.040,.040),up=(.10,.05,.05),part=9,w=.014),
+ short=dict(n=860,L=(.040,.020,.021),up=(.30,.05,.04),part=.3,w=.0100),crop=dict(n=860,L=(.017,.010,.011),up=(.22,.05,.05),part=0,w=.0095),slick=dict(n=460,L=(.075,.040,.040),up=(.10,.05,.05),part=9,w=.014),
  long=dict(n=430,L=(.27,.25,.24),up=(.05,.03,.03),part=.02,w=.020),bob=dict(n=430,L=(.165,.12,.10),up=(.06,.05,.05),part=.03,w=.019),pony=dict(n=420,L=(.115,.095,.075),up=(.02,.01,.01),part=8,w=.016),curly=dict(n=620,L=(.045,.035,.035),up=(.75,.5,.5),part=1,w=.022),bun=dict(n=420,L=(.115,.095,.075),up=(.02,.01,.01),part=8,w=.016))
 def hair(F,style,uvr,seed=1):
     S=STY[style];r=np.random.default_rng(seed);P=[];N=[];T=[];I=[];C0=np.array([0,1.700,-.010]);ns=6 if style in('long','bob','pony','bun') else 3
@@ -43,14 +43,16 @@ def hair(F,style,uvr,seed=1):
         elif pt==1:d=r.normal(size=3)
         elif style in('long','bob'):sd=1 if p[0]>pt else -1;d=np.array([sd*(1.25*yk+.10),-.55-.6*(1-yk),-.35*yk-.15*(p[2]<.03)])
         else:d=np.array([.55 if pt==.3 else .1*np.sign(p[0]),-.95*(1-yk),(.85*yk*(1 if pt==0 else .75) if p[2]>-.03 else .1)-(1-yk)*.35])
-        d=d+r.normal(0,.13,3);d-=n*np.dot(d,n);d/=np.linalg.norm(d)+1e-9;w=S['w']*r.uniform(.75,1.2);c=r.integers(0,4);q=p.copy();dr=d+n*up;dr/=np.linalg.norm(dr);st=L/ns;b=len(P);off=r.uniform(.0012,.0065 if ns==3 else .0105)
-        if pt==8:st=np.linalg.norm(np.array([0,1.755,-.115])-p)*1.02/ns
+        d=d+r.normal(0,.13,3);d-=n*np.dot(d,n);d/=np.linalg.norm(d)+1e-9;w=S['w']*r.uniform(.75,1.2);c=r.integers(0,4);q=p.copy();dr=d+n*up;dr/=np.linalg.norm(dr);st=L/ns;b=len(P);off=r.uniform(.0012,.0065 if ns==3 else .0055 if pt==8 else .0105)
+        if pt==8:st=np.linalg.norm(np.array([0,1.755,-.115])-p)*1.16/ns
         for k in range(ns+1):
-            t=k/ns;m=off*min(1,.35+t*1.6);q2=top(q+n*0,m) if style!='curly' or k==0 else q;nn=(q2-C0) if q2[1]>1.70 else np.array([q2[0],.02,q2[2]+.01]);nn=nn/np.linalg.norm(nn);sd=np.cross(dr,nn);sd/=np.linalg.norm(sd)+1e-9;ww=w*(1 if k<ns else .75)*(.8 if k==0 else 1)
+            t=k/ns;m=off*min(1,.35+t*1.6);q2=top(q+n*0,m) if style!='curly' or k==0 else q;nn=(q2-C0) if q2[1]>1.70 else np.array([q2[0],.02,q2[2]+.01]);nn=nn/np.linalg.norm(nn);sd=np.cross(dr,nn);sd/=np.linalg.norm(sd)+1e-9;ww=w*(1 if k<ns else .7)*(.45 if k==0 else 1)
             for e in(-.5,0,.5):P.append(q2+sd*ww*e+nn*(.0012 if e==0 else 0));N.append(nn+sd*e*.7);T.append((uvr[0]+uvr[2]*(c+.03+.94*(e+.5))/4,uvr[1]+uvr[3]*(.02+.96*t)))
             q=q2+dr*st;grav=.10 if ns==3 else (1.0 if pt!=8 else 0);dr=dr+np.array([0,-grav,0])*(1 if q[1]>1.55 else .6)+(r.normal(0,.55,3) if style=='curly' else r.normal(0,.03,3));
             if style in('long',) and q[1]<1.60:dr[2]+=.10*(1 if q[2]>-.02 else -.02)
-            if pt==8:dr=np.array([0,1.755,-.115])-q
+            if pt==8:
+                g_=np.array([0,1.757,-.108])-q;dr=g_
+                if np.linalg.norm(g_)>.03:nq=q-C0;nq/=np.linalg.norm(nq);dr=g_/np.linalg.norm(g_);dr=dr-nq*np.dot(dr,nq);dr=dr if np.linalg.norm(dr)>.05 else np.array([0,.2,-1.])
             dr/=np.linalg.norm(dr)+1e-9
         for k in range(ns):
             for e in(0,1):a=b+k*3+e;I+=[(a,a+4,a+3),(a,a+1,a+4)]

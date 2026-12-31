@@ -2,12 +2,12 @@
 import numpy as np
 from head import *
 def eye_tex(S=256,iris=(92,120,132),seed=0):
-    r=np.random.default_rng(seed);v,u=np.mgrid[0:S,0:S];x=(u+.5)/S*2-1;y=(v+.5)/S*2-1;R=np.hypot(x,y);a=np.arctan2(y,x);c=np.ones((S,S,3))*np.array([226,219,212.]);n=gf(r.normal(size=(S,S)),3);n/=n.std();c+=n[...,None]*[2,3,3];c=c*(1-.30*ss(.45,1,R))[...,None]*[1,.985,.97]
+    r=np.random.default_rng(seed);v,u=np.mgrid[0:S,0:S];x=(u+.5)/S*2-1;y=(v+.5)/S*2-1;R=np.hypot(x,y);a=np.arctan2(y,x);c=np.ones((S,S,3))*np.array([204,193,184.]);n=gf(r.normal(size=(S,S)),3);n/=n.std();c+=n[...,None]*[2,3,3];c=c*(1-.55*ss(.42,.95,R))[...,None]*[1,.985,.97]
     for _ in range(26):
         A=r.uniform(0,6.28);w=np.abs(((a-A+.10*np.sin(R*14+A*5)+np.pi)%(2*np.pi))-np.pi)*R;k=G(w,.008)*ss(.42,.9,R)*.35;c=c*(1-k[...,None])+np.array([176,70,60])*k[...,None]
-    Ri=.36;fib=np.zeros((S,S))
+    Ri=.425;fib=np.zeros((S,S))
     for k in range(5):fib+=np.sin(a*(17+k*13)+r.uniform(0,6)+R*r.uniform(-9,9))*r.uniform(.4,1)
-    ic=np.array(iris,float)[None,None]*(1+.13*fib/1.6+.45*G(R-.19,.06))[...,None]*(1-.62*ss(.29,.36,R))[...,None];ic=ic*(1-.25*G(R-.15,.02))[...,None];k=ss(Ri+.022,Ri-.018,R)[...,None];c=c*(1-k)+ic*k;k=ss(.155,.135,R)[...,None];c=c*(1-k)+9*k;return np.clip(c,0,255)
+    ic=np.array(iris,float)[None,None]*.72*(1+.13*fib/1.6+.45*G(R-.23,.07))[...,None]*(1-.62*ss(.35,.425,R))[...,None];ic=ic*(1-.25*G(R-.15,.02))[...,None];k=ss(Ri+.022,Ri-.018,R)[...,None];c=c*(1-k)+ic*k;k=ss(.175,.155,R)[...,None];c=c*(1-k)+9*k;c=c*(1-.62*ss(-.05,-.34,y))[...,None];gl=ss(.062,.040,np.hypot(x+.13,y+.13))[...,None];c=c*(1-gl)+235*gl;return np.clip(c,0,255)
 def eyeballs(F,uvr):
     """дві півкулі; uvr=(x,y,w,h) у атласі"""
     M=[];ex,ey,ez=F.ec;R=F.eR

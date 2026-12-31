@@ -48,12 +48,12 @@ def deco(im,S,kind,name):
             t=Image.new('L',(int(S*.32),int(S*.07)),0);q=ImageDraw.Draw(t);q.text((t.width/2,t.height/2),'ПОЛІЦІЯ',fill=255,font=f,anchor='mm')
             im.paste((226,228,226),(int(X(1.0)-t.width/2),int(Y(1.36))),t);im.paste((226,228,226),(int(X(0)-t.width/2),int(Y(1.36))),t)
     return im
-def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=512,**kw):
-    F=Face(f=f,**{'seed':sum(map(ord,name))%97,**face});B,J,T=sim(O,f,sh);H,A0,_=build(F,tone,hs,hc,ir,S=1024,**kw);A0=A0.resize((2*S,S),Image.LANCZOS)
+def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=768,**kw):
+    F=Face(f=f,**{'seed':sum(map(ord,name))%97,**face});B,J,T=sim(O,f,sh);H,A0,_=build(F,tone,hs,hc,ir,S=1024,**kw);A0=A0.resize((2*S,S),Image.LANCZOS);q_=np.asarray(A0).copy();q_[:,:S,:3]=(q_[:,:S,:3]*.86).astype('uint8');A0=Image.fromarray(q_)
     A=Image.new('RGBA',(2*S,2*S),(128,128,128,255));A.paste(A0,(0,0));H['uv']=H['uv']*[1,.5];q=S//2
     A.paste(deco(Image.fromarray(cloth_tex(S,'tee' if top=='cop' else top,topc,1).astype('uint8')),S,top,name),(0,S));A.paste(Image.fromarray(cloth_tex(S,bot,botc,2).astype('uint8')),(S,S))
-    r=np.random.default_rng(3);sk=np.ones((q//2,q//2,3))*np.array(SKINS.get(tone,tone))*(1+.03*tnoise((q//2,q//2),8,r)+.02*tnoise((q//2,q//2),1,r))[...,None];A.paste(Image.fromarray(np.clip(sk,0,255).astype('uint8')),(S+q,q));A.paste((255,255,255,255),(S+q+q//2,q,S+q+q//2+64,q+64))
-    tp=dict(p=T[0],i=tri(T[1]));jn=dict(p=J[0],i=tri(J[1]));P=B[0];bi=tri(B[1]);c=P[bi].mean(1);t=np.max([(c-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)],0);keep=((np.abs(c[:,0])>.19)&(t>.12)&(c[:,1]>.6))|((c[:,1]>1.40)&(np.hypot(c[:,0]/.12,c[:,2]/.13)<1)&(c[:,1]<1.535))|(c[:,1]<(.60 if sh else .11))&(np.abs(c[:,0])<.22);bd=pack.used(dict(p=P,i=bi[keep]));SH_=Mdl();boots(SH_);SP=np.array(SH_.v);SI=[];SC=[];shc=(.86,.86,.84) if sh or f else (.10,.10,.11)
+    r=np.random.default_rng(3);sk=np.ones((q//2,q//2,3))*np.array(SKINS.get(tone,tone))*.86*(1+.03*tnoise((q//2,q//2),8,r)+.02*tnoise((q//2,q//2),1,r))[...,None];A.paste(Image.fromarray(np.clip(sk,0,255).astype('uint8')),(S+q,q));A.paste((255,255,255,255),(S+q+q//2,q,S+q+q//2+64,q+64))
+    tp=dict(p=T[0],i=tri(T[1]));jn=dict(p=J[0],i=tri(J[1]));P=B[0];bi=tri(B[1]);c=P[bi].mean(1);t=np.max([(c-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)],0);keep=((np.abs(c[:,0])>.19)&(t>.12)&(c[:,1]>.6))|((c[:,1]>1.40)&(np.hypot(c[:,0]/.12,c[:,2]/.13)<1)&(c[:,1]<1.535))|(c[:,1]<(.60 if sh else .11))&(np.abs(c[:,0])<.22);bd=pack.used(dict(p=P,i=bi[keep&~((np.abs(c[:,0])>.19)&(t>.530)&(c[:,1]>.6))]));HD=[hand(s,f) for s in(1,-1)];hd=pack.cat([dict(p=np.array(h.v),i=tri(h.f)) for h in HD]);SH_=Mdl();boots(SH_);SP=np.array(SH_.v);SI=[];SC=[];shc=(.86,.86,.84) if sh or f else (.10,.10,.11)
     for fc,m_ in zip(SH_.f,SH_.m):
         for k in range(1,len(fc)-1):SI.append((fc[0],fc[k],fc[k+1]));SC.append((.9,.9,.87) if SH_.pal[m_]!=SH else shc)
     SI=np.array(SI);sm=dict(p=SP[SI.ravel()],i=np.arange(len(SI)*3).reshape(-1,3),c=np.repeat(np.array(SC),3,0));nf=16896
@@ -64,10 +64,12 @@ def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=512,**kw):
         return pack.simp(m,n,err)
     tp=cyl(tp,0,.86,1.60);tp['uv']=np.clip(tp['uv'],0,1.12)*[.5/1.12,.5/1.12]+[0,.5];X=jn['p'][jn['i']].mean(1)[:,0];l=[]
     for s in(1,-1):g=pack.used(dict(jn,i=jn['i'][X*s>=0]));g=cyl(g,s*.088,.03,1.03,-.25*s);g['uv']=np.clip(g['uv'],0,1.12)*[.5/1.12,.5/1.12]+[.5,.5];l.append(g)
-    bd['uv']=np.stack([.75+.125*(.5+bd['p'][:,2]*1.5).clip(.05,.95),.25+.125*(bd['p'][:,1]*2%1).clip(.05,.95)],1);sm['uv']=np.tile([(S+q+q//2+32)/(2*S),(q+32)/(2*S)],(len(sm['p']),1))
+    for q_ in(bd,hd):q_['uv']=np.stack([.75+.125*(.5+q_['p'][:,2]*1.5+q_['p'][:,0]*.4).clip(.05,.95),.25+.125*(q_['p'][:,1]/1.6).clip(.05,.95)],1)
+    tk=np.max([(hd['p']-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)],0);rd=ss(.59,.64,tk)[:,None];hd['c']=1-rd*np.array([0,.09,.10]);bd['c']=np.ones((len(bd['p']),3))
+    sm['uv']=np.tile([(S+q+q//2+32)/(2*S),(q+32)/(2*S)],(len(sm['p']),1))
     eye=np.arange(len(H['i']));face_=pack.used(dict(H,i=H['i'][:nf]));ne=nf+2*2*16*7;ey=pack.used(dict(H,i=H['i'][nf:ne]));rest=H['i'][ne:];nr=2*11*30*2;er=pack.used(dict(H,i=rest[:nr]));hr=pack.used(dict(H,i=rest[nr:])) if hs else None
     out={}
-    for key,N in(('m',(6200,300,500,None,2600,1100,1700,900)),('lo',(420,60,60,1500,330,150,200,140))):
+    for key,N in(('m',(9500,400,900,None,2600,1100,1800,900)),('lo',(1100,120,90,1700,420,180,240,160))):
         L=[];kinds=[face_,ey,er,hr,tp]+l+[bd,sm];N=N[:5]+(N[5],N[5])+N[6:]
         for i,(m,n) in enumerate(zip(kinds,N)):
             if m is None:continue
@@ -75,7 +77,8 @@ def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=512,**kw):
             if i==8 and key=='lo':pass
             col=m.pop('c',None)
             if i==8:m['c']=col;pack.normals(m)
-            m=lod(m,n,.02 if key=='m' else .2) if n else m
+            if i==7:m['c']=col;h_=dict(hd);m=pack.cat([{k:q[k] for k in('p','n','uv','c','i')} for q in(lod(m,n if key=='m' else 120,.02 if key=='m' else .2),lod(h_,4200 if key=='m' else 130,.02 if key=='m' else .2))])
+            else:m=lod(m,n,.02 if key=='m' else .2) if n else m
             if key=='lo' and i==3:m=pack.used(dict(m,i=m['i']))
             occ=W[:1] if i<4 else W
             a=ao(m['p'],m['n'],occ,k=.55 if i<4 else 1 if i<7 else .75,n=16);c0=np.array(m['c'] if 'c' in m else np.ones((len(a),3)))

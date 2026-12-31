@@ -2,7 +2,7 @@
 import os,re,sys,json,shutil,hashlib,subprocess
 H=os.path.realpath(os.path.join(os.path.dirname(__file__),'../..')) if os.path.exists(os.path.join(os.path.dirname(__file__),'../../index.html')) else '/home/user/horrer'
 A=os.path.dirname(os.path.realpath(__file__));SRC=A+'/src' if os.path.exists(A+'/src') else A;O=sys.argv[1];os.makedirs(O,exist_ok=True)
-DIR=['app','d','th','sk','ag','m','t2','sky','tx','fonts']
+DIR=['app','d','th','sk','ag','m','t2','sky','tx','fonts','snd']
 for n in os.listdir(O):
     if n!='.git' and n not in DIR+['maps','pc']: (shutil.rmtree if os.path.isdir(O+'/'+n) else os.remove)(O+'/'+n)
 def put(a,b):
@@ -51,7 +51,7 @@ open(O+'/index.html','w',encoding='utf8').write(s)
 json.dump({'name':'Штурм: Пустеля','short_name':'Штурм','description':DS,'lang':'uk','display':'fullscreen','display_override':['fullscreen','standalone'],'orientation':'landscape','background_color':'#07090c','theme_color':'#07090c','categories':['games'],'icons':[{'src':f'app/icon-{n}.png?v=1','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n,p in ((192,'any'),(512,'any'),(512,'maskable'))]},open(O+'/app.webmanifest','w',encoding='utf8'),ensure_ascii=False,indent=1)
 L={q:os.path.getsize(O+'/'+q) for q in sorted(want) if re.match(r'(d/\d+\.json|th/|sk/|ag/|m/|t2/|sky/|tx/|lm/)',q)};json.dump(L,open(O+'/files.json','w'),separators=(',',':'))
 # core of the page: everything it names itself
-core=['./','app.webmanifest','three.min.js?v=128']+[f'fonts/{f}-{k}.woff2' for f in ('rubik','russoone') for k in ('cyrillic','latin')]+sorted(set(re.findall(r'(?:app/icon-\d+\.png|d/\w+\.jpg|maps/\d\.jpg)\?v=\d+',s)))+['files.json']
+core=['./','app.webmanifest','three.min.js?v=128']+[f'fonts/{f}-{k}.woff2' for f in ('rubik','russoone') for k in ('cyrillic','latin')]+sorted(set(re.findall(r'(?:app/icon-\d+\.png|d/\w+\.jpg|maps/\d\.jpg)\?v=\d+',s)))+['files.json']+[f'snd/{f}?v='+re.search(r"\.mp3\?v=(\w+)",s).group(1) for f in sorted(os.listdir(O+'/snd'))]
 wv=re.search(r"maps/w'\+mapI\+'\.jpg\?v=(\d+)",s).group(1);core+=[f'maps/{f}?v={wv}' for f in sorted(os.listdir(O+'/maps')) if f[0]=='w']
 h=hashlib.sha1(b''.join(open(O+'/'+(q.split('?')[0] if q!='./' else 'index.html'),'rb').read() for q in core)).hexdigest()[:10]
 open(O+'/sw.js','w',encoding='utf8').write(open(SRC+'/sw.js',encoding='utf8').read().replace('__VER__',h).replace('__CORE__',json.dumps(core)));open(O+'/.nojekyll','w').close()

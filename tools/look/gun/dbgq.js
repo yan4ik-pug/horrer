@@ -1,0 +1,1 @@
+window.__hold=1;await w(300);let V=performance.now();const o=[];for(let i=0;i<6;i++){V+=33;const q=window.__q.splice(0);o.push([q.length,q.map(f=>f.name+f.toString().slice(0,40)),T.xML()[2]]);for(const f of q)f(V)}return o

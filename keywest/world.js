@@ -93,17 +93,10 @@ function makeMats(){
   M.sign=new T3.MeshBasicMaterial({map:canv(1024,1024,(g)=>{g.textAlign='center';g.textBaseline='middle';S.forEach((s,i)=>{const x=i%2*512,y=(i>>1)*128;g.fillStyle=B[i*3%8];g.fillRect(x,y,512,128);g.strokeStyle=K[(i*5+1)%8];g.lineWidth=7;g.strokeRect(x+12,y+12,488,104);g.fillStyle=K[(i*5+1)%8];let f=64;do g.font=`800 ${f}px Rubik,Arial,sans-serif`;while(g.measureText(s).width>440&&(f-=3));g.fillText(s,x+256,y+68)})}),side:T3.DoubleSide});
 }
 const TIME={value:0};
-const TERC=[0xa9b27a,0x79a552,0x86ab62,0xb9b5aa,0xf0dfb4,0x5d8646,0xa98a63,0x8f9396].map(hex),SAND=hex(0xeeddb0),WET=hex(0xb9a27a);
+const TERC=[0xa9b27a,0x6d8a4c,0x748c55,0xb9b5aa,0xf0dfb4,0x5d8646,0xa98a63,0x8f9396].map(hex),SAND=hex(0xeeddb0),WET=hex(0xb9a27a);
 
 const palmG=[];
-function mkPlants(){for(let v=0;v<3;v++){const b=new GB,r=rng(v+9),H=5.5+v*1.7,lean=.5+r()*.9,N=5;let px=0,py=0;const tr=hex(0x9a8468);
-    for(let i=0;i<N;i++){const t=(i+1)/N,x=lean*t*t,y=H*t,a=.19-.018*i,c=.19-.018*(i+1);for(let k=0;k<5;k++){const q=k*1.2566,w=q+1.2566;b.quad([px+Math.cos(q)*a,py,Math.sin(q)*a],[x+Math.cos(q)*c,y,Math.sin(q)*c],[x+Math.cos(w)*c,y,Math.sin(w)*c],[px+Math.cos(w)*a,py,Math.sin(w)*a],tr.map(e=>e*(i%2?1:.86)))}px=x;py=y}
-    for(let k=0;k<11;k++){const a=k*.5712+r()*.2,up=.5+r()*.6,L=2.3+r()*.7,c=Math.cos(a),s=Math.sin(a);let q=null;for(let i=0;i<=4;i++){const t=i/4,d=L*t,y=py+up*t*1.4-t*t*(1.7+r()*.3),w=.42*Math.sin(PI*(t*.86+.1)),X=px+c*d,Z=s*d,A=[X-s*w,y-w*.45,Z+c*w],B=[X,y,Z],C=[X+s*w,y-w*.45,Z-c*w],g=hex(k%3?0x4f8f3d:0x6fa648).map(e=>e*(.72+.4*t));if(q){b.quad(q[0],q[1],B,A,g);b.quad(q[1],q[2],C,B,g.map(e=>e*.86))}q=[A,B,C]}}
-    for(let k=0;k<3;k++)b.add(new T3.IcosahedronGeometry(.16,0),new T3.Matrix4().makeTranslation(px+Math.cos(k*2)*.25,py-.2,Math.sin(k*2)*.25),hex(0x6b5a2c));palmG.push(b)}
-  for(let v=0;v<3;v++){const b=new GB,r=rng(v+40),H=2.2+v*.5;b.add(new T3.CylinderGeometry(.14,.24,H,5),new T3.Matrix4().makeTranslation(0,H/2,0),hex(0x6d5844));const base=hex([0x4c7f37,0x3f7440,0x5f8f3f][v]),flo=v===0?hex(0xe2573f):null;
-    for(let k=0;k<5;k++){const a=k*1.257+r(),R=k?1.2:0,s=1.25+r()*.6,g=new T3.IcosahedronGeometry(s,1),P=g.attributes.position;for(let i=0;i<P.count;i++){const w=1+(Math.sin(P.getX(i)*7+k)+Math.sin(P.getZ(i)*9+P.getY(i)*6))*.07;P.setXYZ(i,P.getX(i)*w,P.getY(i)*w*.75,P.getZ(i)*w)}b.add(g,new T3.Matrix4().makeTranslation(Math.cos(a)*R,H+.6+r()*.9,Math.sin(a)*R),q=>flo&&r()<.3?flo:base.map(e=>e*(.7+clamp((q[1]-H)/3,0,1)*.5+r()*.08)))}palmG.push(b)}
-  const b=new GB;for(let k=0;k<3;k++)b.add(new T3.IcosahedronGeometry(.6,0),new T3.Matrix4().makeTranslation(Math.cos(k*2.1)*.45,.35,Math.sin(k*2.1)*.45),hex(0x5c8a43).map(e=>e*(.85+k*.12)));palmG.push(b)}
-function plant(g,k,x,y,z,s,a,tint=1){const b=palmG[k],c=Math.cos(a)*s,n=Math.sin(a)*s,cs=c/s,ns=n/s;for(let i=0;i<b.p.length;i+=3){g.p.push(x+b.p[i]*c+b.p[i+2]*n,y+b.p[i+1]*s,z-b.p[i]*n+b.p[i+2]*c);g.n.push(b.n[i]*cs+b.n[i+2]*ns,b.n[i+1]*.6+.4,-b.n[i]*ns+b.n[i+2]*cs);g.c.push(b.c[i]*tint,b.c[i+1]*tint,b.c[i+2]*tint)}for(let i=0;i<b.u.length;i++)g.u.push(0)}
+function plant(g,k,x,y,z,s,a,tint=1){const b=palmG[k],c=Math.cos(a)*s,n=Math.sin(a)*s,cs=c/s,ns=n/s;for(let i=0;i<b.p.length;i+=3){g.p.push(x+b.p[i]*c+b.p[i+2]*n,y+b.p[i+1]*s,z-b.p[i]*n+b.p[i+2]*c);g.n.push(b.n[i]*cs+b.n[i+2]*ns,b.n[i+1]*.6+.4,-b.n[i]*ns+b.n[i+2]*cs);g.c.push(b.c[i]*tint,b.c[i+1]*tint,b.c[i+2]*tint)}for(let i=0;i<b.u.length;i++)g.u.push(b.u[i])}
 
 // ---- складання кварталу
 function buildChunk(c){
@@ -155,7 +148,7 @@ const _c=new T3.Color,_d=new T3.Color;let rainK=0;
 function setTime(h,cx,cy,cz){let i=0;while(KEYS[i+1][0]<h)i++;const a=KEYS[i],b=KEYS[i+1],t=(h-a[0])/(b[0]-a[0]),mix=(o,k)=>o.copy(_c.setHex(a[k])).lerp(_d.setHex(b[k]),t);
   mix(SKYU.top.value,1);mix(SKYU.hor.value,2);mix(SKYU.sunC.value,3);const g=_c.setRGB(.5,.55,.6);if(rainK){SKYU.top.value.lerp(g,rainK*.6);SKYU.hor.value.lerp(g,rainK*.5)}SKYU.cl.value=.42+rainK*.5;
   const nt=nightK.value=clamp(h<12?(6.8-h)/1.2:(h-18.9)/1.3,0,1),day=(h-6)/14.2,A=day>=0&&day<=1?day*PI:PI*.35;SKYU.sunD.value.set(Math.cos(A),Math.sin(A)*.9+.12,.42).normalize();
-  sun.color.copy(SKYU.sunC.value);sun.intensity=lerp(a[4],b[4],t)*(1-rainK*.5);hemi.intensity=lerp(a[5],b[5],t);hemi.color.copy(SKYU.top.value).lerp(_c.setRGB(1,1,1),.55-.2*nt);hemi.groundColor.setRGB(.62-.4*nt,.55-.37*nt,.45-.2*nt);
+  sun.color.copy(SKYU.sunC.value);sun.intensity=lerp(a[4],b[4],t)*(1-rainK*.55)*lerp(2.7,.5,nt);hemi.intensity=lerp(a[5],b[5],t)*lerp(1.0,.7,nt);hemi.color.copy(SKYU.top.value).lerp(_c.setRGB(1,1,1),.55-.2*nt);hemi.groundColor.setRGB(.62-.4*nt,.55-.37*nt,.45-.2*nt);
   scene.fog.color.copy(SKYU.hor.value);scene.fog.far=VIEW;scene.fog.near=VIEW*(.35-rainK*.2);sea.material.uniforms.ff.value.set(scene.fog.near,scene.fog.far+120);sea.material.uniforms.lt.value=1-.8*nt-rainK*.2;
-  M.win.color.setRGB(lerp(.2,1,nt),lerp(.31,.78,nt),lerp(.38,.42,nt));M.pool.opacity=nt*.55;M.pool.visible=nt>.02;M.glow.color.setScalar(.65+.35*nt);M.sign.color.setScalar(lerp(.82,1.15,nt));
+  for(const g of[M.win,M.glassM])g.uniforms.ff.value.set(scene.fog.near,scene.fog.far);M.pool.opacity=nt*.55;M.pool.visible=nt>.02;M.glow.color.setScalar(.65+.35*nt);M.sign.color.setScalar(lerp(.82,1.15,nt));
   const q=2;sun.target.position.set(Math.round(cx/q)*q,0,Math.round(cz/q)*q);sun.position.copy(sun.target.position).addScaledVector(SKYU.sunD.value,120);sky.position.set(cx,cy-20,cz);sea.position.x=Math.round(cx/50)*50;sea.position.z=Math.round(cz/50)*50}

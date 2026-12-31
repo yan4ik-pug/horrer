@@ -1,16 +1,16 @@
 // Машини, катери й люди
 const VK={sedan:{n:'Ламантин',acc:9,max:36,turn:1.9,m:1.3,l:4.5,w:1.85,r:.33,hp:100},sport:{n:'Барракуда',acc:16,max:54,turn:2.2,m:1.2,l:4.4,w:1.9,r:.34,hp:90},van:{n:'Пелікан',acc:7,max:30,turn:1.6,m:2.2,l:5.2,w:2.05,r:.37,hp:150},pickup:{n:'Тарпон',acc:9,max:35,turn:1.75,m:1.9,l:5.3,w:2,r:.4,hp:140},taxi:{n:'Таксі «Лайм»',acc:10,max:38,turn:2,m:1.3,l:4.6,w:1.85,r:.33,hp:110},police:{n:'Патруль',acc:13,max:46,turn:2.1,m:1.5,l:4.7,w:1.9,r:.34,hp:130},scooter:{n:'Колібрі',acc:9,max:25,turn:2.7,m:.35,l:1.8,w:.7,r:.24,hp:60},boat:{n:'Летюча риба',acc:10,max:30,turn:1.35,m:1.6,l:6,w:2.2,r:0,hp:160,boat:1}};
-const PAINT=[0xf4f1e8,0x2b7f8c,0xe9604a,0xf2b632,0x6fb7a2,0x2d3e58,0xb9c2c6,0x8d2f3c,0x3d7fc0,0xf0a48f,0x4a5b4b,0x1c1f24];
+const PAINT=[0xe6e6e2,0xe6e6e2,0x9ea3a6,0x5d6266,0x17191c,0x17191c,0x23344f,0x6e1a1e,0x2f4d70,0xb9b2a2,0x37463b,0xa8abad];
 const CARG={},CLR=[1,.95,.86];let carDet,carLit;
 const WHL={sedan:[.8,1.395],taxi:[.8,1.395],police:[.8,1.395],sport:[.82,1.364],van:[.88,1.61],pickup:[.86,1.643]};
-function mkCars(){carDet=new T3.MeshPhongMaterial({vertexColors:true,side:T3.DoubleSide,shininess:70,specular:0x445566});carLit=new T3.MeshBasicMaterial({vertexColors:true});
+function mkCars(){carDet=new T3.MeshStandardMaterial({vertexColors:true,side:T3.DoubleSide,roughness:.34,metalness:.25,envMap:ENV,envMapIntensity:.8});carLit=new T3.MeshBasicMaterial({vertexColors:true});
   // фарбовані трикутники окремо: колір машини змінюється матеріалом
   const cut=(L)=>{const P=[],N=[],C=[],I=[];for(const[m,f,c]of L){if(!m)continue;const mp=new Map;for(let t=0;t<m.i.length;t+=3){if(!f(m.c[m.i[t]*4+3]))continue;for(let k=0;k<3;k++){const v=m.i[t+k];let j=mp.get(v);if(j===undefined){mp.set(v,j=P.length/3);const g=m.c[v*4+3];for(let q=0;q<3;q++){P.push(m.p[v*3+q]);N.push(m.q[v*3+q]);C.push(c?c[q]:m.c[v*4+q]/255*(g===2?CLR[q]:1))}}I.push(j)}}}const g=new T3.BufferGeometry;g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeBoundingSphere();return g},all=()=>true;
   for(const k in VK){const m=decodeModel(CARM[k]),w=WHL[k];CARG[k]={p:cut([[m.m,g=>g===1]]),d:cut([[m.m,g=>g!==1],[m.g,all,[.1,.16,.19]]]),l:cut([[m.l,all]]),wh:k==='boat'?[]:k==='scooter'?[[0,.72],[0,-.62]]:[[w[0],w[1]],[-w[0],w[1]],[w[0],-w[1]],[-w[0],-w[1]]]};if(k!=='boat'&&k!=='scooter')VK[k].r=k==='sport'?.34:k==='van'?.37:k==='pickup'?.41:.33;delete CARM[k]}
   const w=decodeModel(CARM.wheel);WH=['m','lo'].map((k,i)=>{const m=new T3.InstancedMesh(cut([[w[k],all]]),carDet,160);m.frustumCulled=false;m.castShadow=!i;scene.add(m);return m});
   HL=new T3.InstancedMesh(new T3.PlaneGeometry(1,1).rotateX(-PI/2),new T3.MeshBasicMaterial({map:M.rad,transparent:true,blending:T3.AdditiveBlending,depthWrite:false,color:0xffe9bd,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-14}),40);HL.frustumCulled=false;HL.renderOrder=4;scene.add(HL)}
 let WH,HL;const CARS=[],pm={};
-const paint=c=>pm[c]||(pm[c]=new T3.MeshPhongMaterial({color:c,vertexColors:true,side:T3.DoubleSide,shininess:85,specular:0x8899aa}));
+const paint=c=>pm[c]||(pm[c]=new T3.MeshStandardMaterial({color:c,vertexColors:true,side:T3.DoubleSide,roughness:.20,metalness:.30,envMap:ENV,envMapIntensity:.95}));
 function addCar(k,x,z,a,o={}){const v=VK[k],g=CARG[k],col=o.col??(k==='taxi'?0xa9d62f:k==='police'?0xf3f4f2:pick(PAINT)),m=new T3.Group,p=new T3.Mesh(g.p,paint(col));p.castShadow=true;m.add(p,new T3.Mesh(g.d,carDet),new T3.Mesh(g.l,carLit));m.rotation.order='YXZ';scene.add(m);const c={k,v,m,p,x,z,y:0,a,vx:0,vz:0,sp:0,st:0,hp:v.hp,roll:0,pitch:0,spin:0,ai:null,drv:null,col,...o};CARS.push(c);place(c);return c}
 function place(c){c.m.position.set(c.x,c.y,c.z);c.m.rotation.set(c.pitch,c.a,c.roll)}
 function delCar(c){scene.remove(c.m);const i=CARS.indexOf(c);if(i>=0)CARS.splice(i,1);c.gone=1}
@@ -30,15 +30,17 @@ function carWorld(c,dt){const v=c.v;let hit=0;
 const PG={},AN=.62;let GUN,PMAT;
 const TOR=[['r',null,0,0,0],['hips','r',0,.96,0],['torso','hips',0,.06,0],['head','torso',0,.56,0],['ua0','torso',.185,.435,0,AN],['fa0','ua0',0,-.27,0],['ua1','torso',-.185,.435,0,-AN],['fa1','ua1',0,-.27,0],['th0','hips',.09,-.06,0],['sh0','th0',0,-.43,0],['th1','hips',-.09,-.06,0],['sh1','th1',0,-.43,0]];
 function mkRig(){const R={};for(const[k,p,x,y,z,a]of TOR){const b=R[k]=new T3.Bone;b.position.set(x,y,z);if(a)b.rotation.z=a;if(p)R[p].add(b)}R.r.rotation.order='YXZ';return R}
-let INV;function mkPeople(){PMAT=new T3.MeshPhongMaterial({vertexColors:true,skinning:true,shininess:14,specular:0x1c1c1c,side:T3.DoubleSide});const R=mkRig();R.r.updateMatrixWorld(true);INV=TOR.slice(1).map(t=>R[t[0]].matrixWorld.clone().invert());
-  for(const k in PPL){const m=decodeModel(PPL[k]);PG[k]=['m','lo'].map(q=>{const g=m[q],W=new Float32Array(g.n*4);for(let i=0;i<g.n;i++){let s=0;for(let j=0;j<4;j++)s+=g.sw[i*4+j];for(let j=0;j<4;j++)W[i*4+j]=g.sw[i*4+j]/(s||1)}return{n:g.n,c:g.c,p:new T3.BufferAttribute(g.p,3),q:new T3.BufferAttribute(g.q,3),si:new T3.Uint16BufferAttribute(g.si,4),sw:new T3.BufferAttribute(W,4),i:new T3.BufferAttribute(g.i,1)}});delete PPL[k]}
-  const b=new GB,c=[.14,.15,.17];b.box(0,-.33,.12,.035,.09,.24,c);b.box(0,-.39,.03,.03,.12,.05,c);GUN=b.geo()}
-function dress(p){const L=p.look,T=[0xffffff,L.skin,L.hair,L.top,L.bot,L.shoe].map(hex),R=p.R=mkRig(),B=TOR.slice(1).map(t=>R[t[0]]),sk=new T3.Skeleton(B,INV);
-  p.mm=PG[L.model].map((g,l)=>{const G=new T3.BufferGeometry,C=new Uint8Array(g.n*3);for(let i=0;i<g.n;i++){const t=T[g.c[i*4+3]]||T[0];for(let k=0;k<3;k++)C[i*3+k]=g.c[i*4+k]*t[k]}G.setAttribute('position',g.p);G.setAttribute('normal',g.q);G.setAttribute('skinIndex',g.si);G.setAttribute('skinWeight',g.sw);G.setAttribute('color',new T3.BufferAttribute(C,3,true));G.setIndex(g.i);const m=new T3.SkinnedMesh(G,PMAT);m.bind(sk,new T3.Matrix4);m.frustumCulled=false;m.castShadow=!l;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return m});
+let INV;const HUM={},CIV=['m1','m2','m3','f1','f2','f3','f4'],HNAME=['mara','leo','cop','cop2','thug',...CIV];
+async function loadPeople(){await Promise.all(HNAME.map(async k=>{const[b,t]=await Promise.all([bin('hu/'+k+'.bin'),tex('hu/'+k+'.webp')]);HUM[k]={g:[b.g.m,b.g.lo],t}}))}
+function mkPeople(){const R=mkRig();R.r.updateMatrixWorld(true);INV=TOR.slice(1).map(t=>R[t[0]].matrixWorld.clone().invert());const b=new GB,c=[.10,.105,.11];b.box(0,-.33,.12,.03,.035,.21,c);b.box(0,-.30,.12,.026,.03,.20,[.2,.2,.21]);b.box(0,-.40,.04,.028,.12,.05,c);GUN=b.geo()}
+// у кожного свій колір сорочки й штанів: у текстурі вони займають нижні чверті
+function humMat(k,top,bot){const m=new T3.MeshStandardMaterial({map:HUM[k].t,vertexColors:true,skinning:true,side:T3.DoubleSide,alphaTest:.42,roughness:.78,metalness:0}),U={tc:{value:new T3.Color(top)},bc:{value:new T3.Color(bot)}};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform vec3 tc,bc;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(vUv.y>.5)diffuseColor.rgb*=pow(vUv.x<.5?tc:bc,vec3(2.2));')};m.customProgramCacheKey=()=>'hum';return m}
+function dress(p){const L=p.look,R=p.R=mkRig(),B=TOR.slice(1).map(t=>R[t[0]]),sk=new T3.Skeleton(B,INV),h=HUM[L.model],mat=p.mat=humMat(L.model,L.top,L.bot);
+  p.mm=h.g.map((g,l)=>{const m=new T3.SkinnedMesh(g,mat);m.bind(sk,new T3.Matrix4);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=!l;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);return m});
   p.gm=new T3.Mesh(GUN,carDet);p.gm.matrixAutoUpdate=false;p.gm.visible=false;scene.add(p.gm)}
-function undress(p){if(!p.mm)return;for(const m of p.mm){scene.remove(m);m.geometry.dispose()}p.mm[0].skeleton.dispose();scene.remove(p.gm);p.mm=null}
-const SKIN=[0xf0c5a0,0xd9a074,0xb87a50,0x8a5636,0x5f3a26,0xf4d2b4],HAIR=[0x2a1c14,0x5a3820,0x111111,0xc69a55,0x8c8c8c,0x7c2f1d],TOP=[0xff7f5c,0x3fb0ac,0xf7d154,0xffffff,0xf59ab5,0x4d7fc4,0x7bc47f,0xe8e0cc,0x38424f,0xd64550],BOT=[0x37506e,0xd9c9a3,0x2d2f36,0x8a9a78,0xf2efe6,0x5b6f8f];
-const look=(o={})=>({model:pick(['w1','w2','m1','m2']),skin:pick(SKIN),hair:pick(HAIR),top:pick(TOP),bot:pick(BOT),shoe:pick([0xffffff,0x3a2a20,0x222222,0xe85d45]),...o});
+function undress(p){if(!p.mm)return;for(const m of p.mm)scene.remove(m);p.mat.dispose();p.mm[0].skeleton.dispose();scene.remove(p.gm);p.mm=null}
+const TOPC=[0xffffff,0xf2ede0,0x9fb4c4,0x54687e,0x7f3f3c,0x4c5a48,0xc9b27e,0x34383e,0xb8c4b4,0xd98f7a],BOTC=[0xffffff,0xd8d2c4,0x9a9486,0x6c7078,0xb6b0a0],PLAIN={mara:1,leo:1,cop:1,cop2:1,thug:1};
+const look=(o={})=>{let k=o.model||pick(CIV);if(k==='cop'&&Math.random()<.35)k='cop2';if(!HNAME.includes(k))k=pick(CIV);return{top:PLAIN[k]?0xffffff:pick(TOPC),bot:PLAIN[k]?0xffffff:pick(BOTC),...(PLAIN[k]?{}:o.top===undefined?{}:{top:o.top}),model:k}};
 const PEOPLE=[];function addPerson(x,z,o={}){const p={x,z,y:0,a:rnd(6.3),sp:0,ph:rnd(6),hp:40,st:'walk',look:look(o.look),t:0,...o};if(o.look)p.look=look(o.look);PEOPLE.push(p);return p}
 const delPerson=p=>{const i=PEOPLE.indexOf(p);if(i>=0)PEOPLE.splice(i,1);p.gone=1;undress(p)};
 const _col=new T3.Color;
@@ -54,7 +56,7 @@ function drawPeople(dt,cx,cz){const C=cam.position,fw=cam.getWorldDirection(new 
     if(p.air){R.th0.rotation.x=-.9;R.sh0.rotation.x=1.1;R.th1.rotation.x=.3;R.sh1.rotation.x=.6}
     if(p.swim){R.r.rotation.x=1.25;R.r.position.y=WATER-.12;for(let i=0;i<2;i++){R['ua'+i].rotation.set(-2.2+(i?-1:1)*s*1.1,0,0);R['th'+i].rotation.x=(i?-1:1)*c*.3}}
     if(p.st==='dead'){const k=clamp(p.t*3,0,1);R.r.rotation.x=-PI/2*k;R.r.position.y=p.y+.14*k-Math.max(0,p.t-9)*.1;R.ua0.rotation.z=.9*k;R.ua1.rotation.z=-.9*k}
-    const lo=dc>24;R.r.updateMatrixWorld(true);p.mm[0].visible=!lo;p.mm[1].visible=lo;if(p.gm.visible=!!(p.gun&&(p.aim>0||p.gunOut)))p.gm.matrixWorld.copy(p.gm.matrix.copy(R.fa1.matrixWorld))}}
+    const lo=dc>15;R.r.updateMatrixWorld(true);p.mm[0].visible=!lo;p.mm[1].visible=lo;if(p.gm.visible=!!(p.gun&&(p.aim>0||p.gunOut)))p.gm.matrixWorld.copy(p.gm.matrix.copy(R.fa1.matrixWorld))}}
 // ---- частинки
 const PT=[],PN=160;let PMh;function mkFx(){PMh=new T3.InstancedMesh(new T3.IcosahedronGeometry(1,0),new T3.MeshBasicMaterial({transparent:true,opacity:.8}),PN);PMh.setColorAt(0,_col);PMh.frustumCulled=false;PMh.count=0;scene.add(PMh)}
 function fx(x,y,z,o){if(PT.length<PN)PT.push({x,y,z,vx:0,vy:0,vz:0,r:.3,g:0,t:0,l:1,grow:1,c:0xffffff,...o})}

@@ -53,7 +53,7 @@ def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=768,**kw):
     A=Image.new('RGBA',(2*S,2*S),(128,128,128,255));A.paste(A0,(0,0));H['uv']=H['uv']*[1,.5];q=S//2
     A.paste(deco(Image.fromarray(cloth_tex(S,'tee' if top=='cop' else top,topc,1).astype('uint8')),S,top,name),(0,S));A.paste(Image.fromarray(cloth_tex(S,bot,botc,2).astype('uint8')),(S,S))
     r=np.random.default_rng(3);sk=np.ones((q//2,q//2,3))*np.array(SKINS.get(tone,tone))*.86*(1+.03*tnoise((q//2,q//2),8,r)+.02*tnoise((q//2,q//2),1,r))[...,None];A.paste(Image.fromarray(np.clip(sk,0,255).astype('uint8')),(S+q,q));A.paste((255,255,255,255),(S+q+q//2,q,S+q+q//2+64,q+64))
-    tp=dict(p=T[0],i=tri(T[1]));jn=dict(p=J[0],i=tri(J[1]));P=B[0];bi=tri(B[1]);c=P[bi].mean(1);t=np.max([(c-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)],0);keep=((np.abs(c[:,0])>.19)&(t>.12)&(c[:,1]>.6))|((c[:,1]>1.40)&(np.hypot(c[:,0]/.12,c[:,2]/.13)<1)&(c[:,1]<1.535))|(c[:,1]<(.60 if sh else .11))&(np.abs(c[:,0])<.22);bd=pack.used(dict(p=P,i=bi[keep&~((np.abs(c[:,0])>.19)&(t>.530)&(c[:,1]>.6))]));HD=[hand(s,f) for s in(1,-1)];hd=pack.cat([dict(p=np.array(h.v),i=tri(h.f)) for h in HD]);SH_=Mdl();boots(SH_);SP=np.array(SH_.v);SI=[];SC=[];shc=(.86,.86,.84) if sh or f else (.10,.10,.11)
+    tp=dict(p=T[0],i=tri(T[1]));jn=dict(p=J[0],i=tri(J[1]));P=B[0].copy();bi=tri(B[1]);rb=np.hypot(P[:,0],P[:,2]);tb=np.arctan2(P[:,0],P[:,2]);Rh=F.base(tb,np.clip(P[:,1],1.486,1.56));kn=ss(1.470,1.506,P[:,1])*(np.abs(P[:,0])<.16)*(1-ss(.085,.120,rb));q_=np.minimum(rb,rb*(1-kn)+(Rh-.0022)*kn)/np.maximum(rb,1e-6);P[:,0]*=q_;P[:,2]*=q_;c=P[bi].mean(1);t=np.max([(c-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)],0);keep=((np.abs(c[:,0])>.19)&(t>.12)&(c[:,1]>.6))|((c[:,1]>1.36)&(np.hypot(c[:,0]/.125,c[:,2]/.14)<1)&(c[:,1]<1.56))|(c[:,1]<(.60 if sh else .11))&(np.abs(c[:,0])<.22);bd=pack.used(dict(p=P,i=bi[keep&~((np.abs(c[:,0])>.19)&(t>.530)&(c[:,1]>.6))]));HD=[hand(s,f) for s in(1,-1)];hd=pack.cat([dict(p=np.array(h.v),i=tri(h.f)) for h in HD]);SH_=Mdl();boots(SH_);SP=np.array(SH_.v);SI=[];SC=[];shc=(.86,.86,.84) if sh or f else (.10,.10,.11)
     for fc,m_ in zip(SH_.f,SH_.m):
         for k in range(1,len(fc)-1):SI.append((fc[0],fc[k],fc[k+1]));SC.append((.9,.9,.87) if SH_.pal[m_]!=SH else shc)
     SI=np.array(SI);sm=dict(p=SP[SI.ravel()],i=np.arange(len(SI)*3).reshape(-1,3),c=np.repeat(np.array(SC),3,0));nf=16896
@@ -69,7 +69,7 @@ def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=768,**kw):
     sm['uv']=np.tile([(S+q+q//2+32)/(2*S),(q+32)/(2*S)],(len(sm['p']),1))
     eye=np.arange(len(H['i']));face_=pack.used(dict(H,i=H['i'][:nf]));ne=nf+2*2*16*7;ey=pack.used(dict(H,i=H['i'][nf:ne]));rest=H['i'][ne:];nr=2*11*30*2;er=pack.used(dict(H,i=rest[:nr]));hr=pack.used(dict(H,i=rest[nr:])) if hs else None
     out={}
-    for key,N in(('m',(9500,400,900,None,2600,1100,1800,900)),('lo',(1100,120,90,1700,420,180,240,160))):
+    for key,N in(('m',(9500,400,900,None,2600,1100,2900,900)),('lo',(1100,120,90,1700,420,180,240,160))):
         L=[];kinds=[face_,ey,er,hr,tp]+l+[bd,sm];N=N[:5]+(N[5],N[5])+N[6:]
         for i,(m,n) in enumerate(zip(kinds,N)):
             if m is None:continue
@@ -86,16 +86,16 @@ def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=768,**kw):
         out[key]=pack.cat(L)
     print(name,pack.write(f'{O}/h_{name}.bin',dict(f=f),out),flush=True);A.save(f'{O}/h_{name}.webp',quality=86,method=5)
 G_=(224,222,216);JN=(92,112,146)
-W_=dict(mara=(1,1,dict(lips=1.05,cheek=1.05),'tan','pony',(104,44,28),(84,104,70),'tee',G_,'denim',JN,{}),
+W_=dict(mara=(1,1,dict(lips=1.05,cheek=1.05),'tan','pony',(74,36,25),(84,104,70),'tee',G_,'denim',JN,{}),
  leo=(0,0,dict(jaw=1.03),'light','short',(52,34,24),(88,116,128),'tee',G_,'denim',JN,dict(beard=.5)),
  cop=(0,0,dict(jaw=1.05),'fair','crop',(58,40,28),(80,96,104),'cop',(46,56,84),'cotton',(38,44,62),dict(beard=.12)),
  cop2=(1,0,{},'brown','bun',(24,17,14),(60,38,24),'cop',(46,56,84),'cotton',(38,44,62),{}),
  thug=(0,0,dict(nose=1.08,jaw=1.06,fat=.3),'olive','crop',(20,16,14),(58,38,24),'tee',(60,60,64),'cotton',(62,62,68),dict(beard=.8)),
  m1=(0,1,dict(nosew=1.25,lips=1.3,jaw=1.04),'dark','crop',(18,14,13),(48,30,20),'tee',G_,'cotton',(196,186,164),dict(beard=.25)),
- m2=(0,0,dict(age=.95,fat=.5,long=.95),'fair','slick',(168,162,154),(104,124,136),'tee',G_,'cotton',(196,186,164),dict(beard=.35)),
+ m2=(0,0,dict(age=.95,fat=.5,long=.95),'fair','slick',(138,134,128),(104,124,136),'tee',G_,'cotton',(196,186,164),dict(beard=.35)),
  m3=(0,1,dict(nose=.95,wide=1.0),'tan','curly',(38,26,18),(76,52,32),'stripe',G_,'cotton',(196,186,164),{}),
  f1=(1,0,dict(lips=1.1),'light','long',(74,46,28),(92,60,36),'stripe',G_,'denim',JN,{}),
- f2=(1,1,dict(nose=.92,eyey=.001),'fair','bob',(168,124,74),(104,132,110),'tee',G_,'denim',JN,dict(fre=.5)),
+ f2=(1,1,dict(nose=.92,eyey=.001),'fair','bob',(142,104,64),(104,132,110),'tee',G_,'denim',JN,dict(fre=.5)),
  f3=(1,0,dict(lips=1.35,nosew=1.2),'dark','bun',(20,15,13),(52,32,20),'tee',G_,'cotton',(196,186,164),{}),
  f4=(1,0,dict(age=.8,fat=.3),'olive','bob',(120,112,106),(70,58,40),'tee',G_,'cotton',(196,186,164),{}))
 if __name__=='__main__':

@@ -93,8 +93,8 @@ def tshirt(f,cols,ease=.020,sl=.20,hem=.885):
         torso(m,f,TP,ease,1.02,1.56);m.tube([(0,1.30,.003,.170+ease-.018*f,.112+ease),(0,1.12,.0,.160+ease-.010*f,.112+ease),(0,1.0,-.004,.176+ease+.004*f,.130+ease),(0,.90,-.006,.186+ease+.012*f,.142+ease),(0,.82,-.006,.188+ease+.014*f,.144+ease)],TP,26);R=[(-.05,.030),(0,.039),(.05,.045),(.10,.048),(.16,.049),(.28,.048),(.40,.045)]
         for s in(1,-1):m.tube([(*arm(s,t),r+ease*.35,r+ease*.75) for t,r in R if t<=sl+.14],TP,14)
     def keep(c):
-        t=max((c-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)) if abs(c[0])>.19 and c[1]>1.12 else 0;r=np.hypot(c[0]/.080,(c[2]-.012)/.088);return c[1]>hem and t<sl and not(c[1]>1.42 and r<1)
-    V,F=shell(fn,.0105,keep);r=np.hypot(V[:,0]/.080,(V[:,2]-.012)/.088);pin=np.where((V[:,1]>1.44)&(r<1.22),1.,0);return drape(V,F,cols,pin,grow=.010,bend=.5,mass=.16,stiff=32),F
+        t=max((c-np.array(arm(s,0)))@np.array([s*dx,dy,0]) for s in(1,-1)) if abs(c[0])>.19 and c[1]>1.12 else 0;r=np.hypot(c[0]/.070,(c[2]-.010)/.076);return c[1]>hem and t<sl and not(c[1]>1.42 and r<1)
+    V,F=shell(fn,.0105,keep);r=np.hypot(V[:,0]/.070,(V[:,2]-.010)/.076);pin=np.where((V[:,1]>1.44)&(r<1.22),1.,0);return drape(V,F,cols,pin,grow=.010,bend=.5,mass=.16,stiff=32),F
 def trousers(f,B,ease=.012,lo=.045,grow=.010):
     def fn(m):
         torso(m,f,BT,ease,.84,1.10);R=[(.95,.086,.099,0),(.86,.094+.004*f,.104,-.004),(.76,.087,.095,0),(.62,.074,.081,.003),(.50,.062,.068,.004),(.40,.060,.067,-.003),(.28,.058,.066,-.008),(.16,.056,.066,-.004),(.0,.056,.068,.002)]

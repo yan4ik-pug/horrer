@@ -117,7 +117,7 @@ function onRoundIn(){if(!ON.run)return;const r=ON.r;onBodies(r.L);const c=onEnt(
 const onStash=()=>{try{localStorage.setItem('shtS',JSON.stringify([ON.mt,ON.rn,money,prim,sec,P.armor|0,P.helm|0,P.kit|0,nades,smk,fls,mol,kills,arI]))}catch(e){}};
 function onStashIn(){let a=null;try{a=JSON.parse(localStorage.getItem('shtS')||'')}catch(e){}if(!Array.isArray(a)||a[0]!==ON.mt||!a.every(v=>typeof v=='number'))return 0;money=a[2];kills=a[12];if(gm==4){arI=Math.min(a[13],ARL.length-1);arGun()}else if(mode==1&&a[1]===ON.rn&&gunOk(a[3])&&gunOk(a[4])){prim=a[3];sec=a[4];P.armor=a[5];P.helm=a[6];P.kit=a[7];nades=a[8];smk=a[9];fls=a[10];mol=a[11];slot=0;setW()}return 1}
 // ---- what happens in the match ----
-function onDoorsTo(h){const m=BM.m;if(!m||!m.dr)return;onSend1(h,{k:'ds',s:onDs()});for(const b of V2BK.L)if(b.n<b.al.length)onSend1(h,{k:'w',e:[b.d.i,b.d.L.indexOf(b.q),v2bhx(b),0,0]})}
+function onDoorsTo(h){const m=BM.m;for(const d of DRL)onSend1(h,drMsg(d));if(!m||!m.dr)return;onSend1(h,{k:'ds',s:onDs()});for(const b of V2BK.L)if(b.n<b.al.length)onSend1(h,{k:'w',e:[b.d.i,b.d.L.indexOf(b.q),v2bhx(b),0,0]})}
 const onDs=()=>BM.m&&BM.m.dr?BM.m.dr.D.map(d=>d.to+1).join(''):'';
 function onDoor(d){const o={k:'d',i:d.i,t:d.to};if(ON.M)onAll(o);else lkRel(ON.pr,o)}
 function onBrk(b,dx,dz){const o={k:'w',e:[b.d.i,b.d.L.indexOf(b.q),v2bhx(b),+dx.toFixed(1),+dz.toFixed(1)]};if(ON.M)onAll(o);else lkRel(ON.pr,o)}
@@ -128,6 +128,7 @@ function onDet(n,p){const o={k:'nd',i:n.i,t:n.type,o:onId(n.own),p:p?[onR2(p.x),
 function onCommon(o,h){const m=BM.m;
  if(o.k=='d'){const d=m&&m.dr&&m.dr.D[o.i];if(d&&(o.t===0||o.t===1||o.t===-1)){v2dgo(d,o.t,null);if(h&&h.b)heard(d.x,d.z,h.b.team,14,d.y)}}
  else if(o.k=='w'){const e=o.e,d=m&&m.dr&&Array.isArray(e)&&m.dr.D[e[0]];if(d&&d.L[e[1]]){v2bnet(d,[e[0],5,0,e[1],e[2],e[3],e[4]]);if(h&&h.b)heard(d.x,d.z,h.b.team,26,d.y)}}
+ else if(o.k=='g')drNet(o);
  else if(o.k=='n'){const p=onP3(o.p),v=onP3(o.v,60),t=onI(o.t,0,3,-1);if(!p||!v||t<0)return 1;const own=onEnt(o.o)||{remote:true,team:1,g:null};if(own.isP)return 1;ON.rx=1;try{launch(...p,...v,t,own)}finally{ON.rx=0}const n=nadeL[nadeL.length-1];n.i=o.i;n.rep=1;if(own.g){own.thT=.7+Math.random()*.4;sbPlay('swing',own.g.position,.3,.85,.05,4,22);if(own.team==1&&!own.hum&&Math.hypot(P.x-p[0],P.z-p[2])<35&&performance.now()-(botThrow.s||0)>1500){botThrow.s=performance.now();say(own.name+': '+NADEN[t],900)}}}
  else if(o.k=='nd'){if(ON.dn&&ON.dn.includes(o.i))return 1;onDone(o.i);const j=nadeL.findIndex(n=>n.rep&&n.i===o.i),n=nadeL[j]||{type:onI(o.t,0,3),own:onEnt(o.o)||{remote:true,team:1}},p=onP3(o.p);if(n.own&&n.own.isP)return 1;if(j>=0){scene.remove(n.m);nadeL.splice(j,1)}if(p)nadeGo(n,new THREE.Vector3(...p));else if(BM.m&&n.m)splash({x:n.m.position.x,y:BM.m.sea,z:n.m.position.z},4)}
  else return 0;return 1}

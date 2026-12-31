@@ -55,6 +55,7 @@ core=['./','app.webmanifest','three.min.js?v=128']+[f'fonts/{f}-{k}.woff2' for f
 wv=re.search(r"maps/w'\+mapI\+'\.jpg\?v=(\d+)",s).group(1);core+=[f'maps/{f}?v={wv}' for f in sorted(os.listdir(O+'/maps')) if f[0]=='w']
 h=hashlib.sha1(b''.join(open(O+'/'+(q.split('?')[0] if q!='./' else 'index.html'),'rb').read() for q in core)).hexdigest()[:10]
 open(O+'/sw.js','w',encoding='utf8').write(open(SRC+'/sw.js',encoding='utf8').read().replace('__VER__',h).replace('__CORE__',json.dumps(core)));open(O+'/.nojekyll','w').close()
+shutil.copyfile(H+'/tools/store/privacy.html',O+'/privacy.html')
 # the list for the program on the computer (tools/pc): every file with the number git gives its content
 pc={};
 for r,_,F in os.walk(O):

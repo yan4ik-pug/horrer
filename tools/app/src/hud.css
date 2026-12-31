@@ -78,3 +78,6 @@ body.ffa .tm,body.ffa #score>b,body.ffa #mon{display:none}
 @media (max-height:330px){#ctl #bFire .hi{font-size:38px}}
 @media (pointer:coarse){body.lh #radar,body.lh #mon{left:auto;right:max(12px,env(safe-area-inset-right))}body.lh #feed{right:auto;left:max(10px,env(safe-area-inset-left));align-items:flex-start}body.lh #bar,body.lh #dc{left:calc(50% + 55px)}body.lh #streak{left:0;right:-110px}}
 @media (pointer:coarse) and (orientation:portrait){#dc,body.lh #dc,body.lh #bar{left:50%}body.lh #streak{right:0}#re .bx{min-width:92vw}}
+
+#drh{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);display:none;align-items:center;gap:.5em;padding:.42em .95em;border-radius:7px;background:rgba(13,16,20,.72);color:#fff;font:600 clamp(14px,2vh,20px)/1.2 Rubik,sans-serif;white-space:nowrap;pointer-events:auto}#drh.on{display:flex}#drh b{padding:.05em .45em;border-radius:4px;background:#e9edf2;color:#14181d;font-weight:700}#drh .hi{color:#ffc65c}
+@media (pointer:coarse){#drh{padding:.7em 1.15em;font-size:15px}}

@@ -13,6 +13,6 @@ def put(n,a,b):
     for k,v in R.items(): t=t.replace(k,v)
     i=s.index(a);j=s.index(b);assert s.count(a)==1 and s.count(b)==1;s=s[:i+len(a)]+'\n'+t+'\n'+s[j:]
 put('boot.css','/*<boot.css>*/','/*</boot.css>*/');put('boot.html','<!--<boot.html>-->','<!--</boot.html>-->');put('hud.css','/*<hud.css>*/','/*</hud.css>*/');put('hud.html','<!--<hud.html>-->','<!--</hud.html>-->')
-for n in ('acc.js','app.js','ml.js','lk.js','on.js','ban.js','pc.js','hud.js','vo.js'):
+for n in ('acc.js','app.js','ml.js','lk.js','on.js','ban.js','pc.js','hud.js','vo.js','drp.js','rd.js'):
     if '//<<'+n in s: put(n,'//<<'+n,'//'+n+'>>')
 open(F,'w',encoding='utf8').write(s);print(len(s))

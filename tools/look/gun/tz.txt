@@ -1,0 +1,10 @@
+node err.js
+node t118.js
+node scr2.js testA.html dead
+node lay.js testA.html 956 440
+node fgt.js testA.html 5 7 5
+node pc/play.js 1280 720 rd
+node pc/more.js victory
+node net/on2.js '{}' rd
+node net/on4.js dm
+node net/tr1.js

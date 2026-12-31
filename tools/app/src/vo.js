@@ -17,4 +17,9 @@ function voShout(b,k,p=1,gap=1.5){if(!SET.voice||!AC||state!=='play'||!b||b.isP|
  const far=!b.team&&d>20,l=voPlay(s?2:1,q,far?.3:.95,far?null:c,r,far);if(l){VO.tm[m]=t+l+gap;b.voT=t+5}}
 function voNear(p,team,R=16){let o=null,e=R;for(const b of bots)if(b.on&&b.alive&&b.team===team){const q=b.g.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d<e){e=d;o=b}}return o}
 function voKill(v,k,head){if(k&&!k.isP&&k!==v&&k.team!==v.team)voShout(k,'kill',.5);else if(k&&k.isP)setTimeout(()=>voShout(voNear(P,0,30),head?'nice':'kill',head?.6:.25),700);if(!v.isP){const o=voNear(v.g.position,v.team,22);if(o&&o!==v)setTimeout(()=>voShout(o,'dead',.45),900)}}
-function voGo(){voShout(voNear(P,0,40),'go',.9);const e=bots.filter(b=>b.on&&b.team);setTimeout(()=>voShout(e[Math.random()*e.length|0],'go',.5),1200)}
+function voGo(){if(SET.voice){const n=score[0]+score[1],w=MTW[gm];if(!n)voSay('start');else if(mode==1&&w>1&&score[0]==w-1&&score[1]==w-1)voSay('final')}
+ voShout(voNear(P,0,40),'go',.9);const e=bots.filter(b=>b.on&&b.team);setTimeout(()=>voShout(e[Math.random()*e.length|0],'go',.5),1200)}
+// what the speaker notices by himself: the last ten seconds, the player left alone
+const VOK={t:0,a:0,x:0};
+function voTick(dt){VOK.t-=dt;if(VOK.t>0)return;VOK.t=.3;if(state==='play')voLoad();if(state!=='play'||mode!=1||freezeT>0){VOK.a=0;VOK.x=0;return}let n=0,e=0;for(const b of bots)if(b.on&&b.alive)b.team?e++:n++;const say1=k=>{if(SET.voice)voSay(k)};
+ if(P.alive&&!n&&VOK.a>0&&e>1)setTimeout(()=>{if(state==='play'&&P.alive)say1('last')},900);VOK.a=n;if(!bomb&&roundT<10.4&&roundT>8&&!VOK.x){VOK.x=1;say1('ten')}}

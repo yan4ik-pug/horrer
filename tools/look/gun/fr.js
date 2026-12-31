@@ -1,0 +1,1 @@
+window.__n=0;const f=()=>{window.__n++;requestAnimationFrame(f)};requestAnimationFrame(f);await w(9000);const n=window.__n,fz=T.freezeT;await w(9000);return [n/9,(window.__n-n)/9,fz,T.freezeT,T.DRL?T.DRL.length:-1]

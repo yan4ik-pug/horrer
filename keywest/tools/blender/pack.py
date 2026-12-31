@@ -1,4 +1,4 @@
-# Складає props.js, cars.js і людей у models.js; для далеких людей і коліс робить спрощену копію.  python3 pack.py тека_з_виходами ../../models.js
+# Складає props.js і частини автопарку (w c1 c2 c3 c4 t m) у models.js; для далеких коліс робить спрощену копію.  python3 pack.py тека_з_виходами ../../models.js
 import sys,json,base64,re,numpy as np
 D,O=sys.argv[1:3]
 rd=lambda f:json.loads(re.search(r'const \w+=(.*);\s*$',open(f'{D}/{f}').read(),re.S).group(1))
@@ -12,7 +12,10 @@ def low(p,cell):
     s=float(np.abs(p2).max())/32767;r=dict(n=len(us),t=len(t),s=s,i=b64(t.astype('<u2')),p=b64(np.round(p2/s).astype('<i2')),q=b64(np.round(n2*127).astype('i1')),c=b64(np.round(c2).astype('u1')))
     if 'si' in p:r['si']=b64(de(p['si'],'u1').reshape(-1,4)[rep]);r['sw']=b64(de(p['sw'],'u1').reshape(-1,4)[rep])
     return r
-PP={**rd('pa.js'),**rd('pb.js')};CA=rd('cars.js');PR=rd('props.js')
-for k,v in PP.items():v['lo']=low(v['m'],.042);print(k,v['m']['t'],v['lo']['t'])
-CA['wheel']['lo']=low(CA['wheel']['m'],.22);print('wheel',CA['wheel']['lo']['t'],list(CA['wheel']))
-s='// Моделі, зроблені в Blender скриптами з tools/blender\n'+''.join(f'const {n}={json.dumps(o,separators=(",",":"))};\n' for n,o in(('PROPS',PR),('CARM',CA),('PPL',PP)));open(O,'w').write(s);print(len(s))
+import os
+CA={}
+for f in 'w c1 c2 c3 c4 t m'.split():CA.update(rd(f+'.js'))
+for k in CA:
+    if k.startswith('wheel'):CA[k]['lo']=low(CA[k]['m'],.24);print(k,CA[k]['m']['t'],CA[k]['lo']['t'])
+PR=rd('props.js') if os.path.exists(D+'/props.js') else json.loads(re.search(r'const PROPS=(.*);',open(O).read()).group(1))
+s='// Моделі, зроблені в Blender скриптами з tools/blender\n'+''.join(f'const {n}={json.dumps(o,separators=(",",":"))};\n' for n,o in(('PROPS',PR),('CARM',CA)));open(O,'w').write(s);print(len(s))

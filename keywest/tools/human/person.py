@@ -70,9 +70,10 @@ def make(O,name,f,sh,face,tone,hs,hc,ir,top,topc,bot,botc,S=768,**kw):
     eye=np.arange(len(H['i']));face_=pack.used(dict(H,i=H['i'][:nf]));ne=nf+2*2*16*7;ey=pack.used(dict(H,i=H['i'][nf:ne]));rest=H['i'][ne:];nr=2*11*30*2;er=pack.used(dict(H,i=rest[:nr]));hr=pack.used(dict(H,i=rest[nr:])) if hs else None
     out={}
     for key,N in(('m',(9500,400,900,None,2600,1100,2900,900)),('lo',(1100,120,90,1700,420,180,240,160))):
-        L=[];kinds=[face_,ey,er,hr,tp]+l+[bd,sm];N=N[:5]+(N[5],N[5])+N[6:]
+        L=[];kinds=[face_,ey,er,hr,tp]+l+[bd,sm];N=N[:3]+(3600 if key=="m" and hs in("pony","bun") else N[3],)+N[4:5]+(N[5],N[5])+N[6:]
         for i,(m,n) in enumerate(zip(kinds,N)):
             if m is None:continue
+            if n and key=='m' and S<768 and i not in(1,2):n=int(n*.78)
             m={k:v for k,v in m.items()}
             if i==8 and key=='lo':pass
             col=m.pop('c',None)
@@ -98,6 +99,22 @@ W_=dict(mara=(1,1,dict(lips=1.05,cheek=1.05),'tan','pony',(74,36,25),(84,104,70)
  f2=(1,1,dict(nose=.92,eyey=.001),'fair','bob',(142,104,64),(104,132,110),'tee',G_,'denim',JN,dict(fre=.5)),
  f3=(1,0,dict(lips=1.35,nosew=1.2),'dark','bun',(20,15,13),(52,32,20),'tee',G_,'cotton',(196,186,164),{}),
  f4=(1,0,dict(age=.8,fat=.3),'olive','bob',(120,112,106),(70,58,40),'tee',G_,'cotton',(196,186,164),{}))
+# ще 23 перехожі: легші файли, бо їх багато
+_h=dict(bl=(24,18,15),db=(44,30,22),br=(74,48,30),lb=(116,82,52),bd=(160,124,80),rd=(112,56,32),gr=(128,122,116),wh=(186,182,174));_e=dict(b=(58,38,24),h=(92,70,40),g=(96,116,82),u=(92,118,138),d=(44,28,18));KH=(196,186,164);NV=(70,78,96)
+for n,f,sh,fc,tone,hs,hc,ir,top,kw in[
+ ('m4',0,0,dict(jaw=1.08,brow=1.2,nose=1.10,eyey=-.001),'tan','short','bl','b','tee',dict(beard=.6)),('m5',0,1,dict(wide=1.07,fat=.85,nosew=1.12,lips=.9),'fair','crop','lb','u','tee',dict(beard=.2)),
+ ('m6',0,0,dict(long=.98,nose=1.14,jaw=.95,cheek=1.15,age=.6),'olive','slick','bl','d','stripe',dict(beard=.3)),('m7',0,1,dict(nosew=1.35,lips=1.42,wide=1.05,brow=1.15),'brown','crop','bl','d','tee',{}),
+ ('m8',0,0,dict(age=1.15,fat=.2,long=.97,nose=1.12,lips=.8),'light','short','wh','u','tee',dict(beard=.7)),('m9',0,0,dict(eye=.80,slant=1.3,nose=.88,nosew=1.05,cheek=1.12,long=.90),'light','short','bl','d','tee',{}),
+ ('m10',0,1,dict(jaw=.94,chin=.85,nose=.94,eyey=.001,lips=1.05),'fair','curly','rd','g','stripe',dict(fre=.7)),('m11',0,0,dict(fat=1.0,wide=1.09,nosew=1.2,age=.5),'olive','short','db','b','tee',dict(beard=.85)),
+ ('m12',0,1,dict(nosew=1.2,lips=1.25,long=.96,jaw=.98,age=.7),'dark','short','gr','d','tee',dict(beard=.5)),('m13',0,0,dict(nose=1.05,chin=1.25,jaw=1.07,brow=1.1),'light','slick','bd','u','tee',dict(beard=.25)),
+ ('m14',0,1,dict(nose=1.02,cheek=1.1,mouthw=1.08,wide=1.01),'tan','curly','bl','h','tee',dict(beard=.45)),('m15',0,0,dict(eye=1.08,nosew=1.15,lips=1.15,long=.91),'brown','curly','bl','b','stripe',{}),
+ ('f5',1,1,dict(lips=1.2,cheek=1.12,nose=.92),'tan','long','bl','d','tee',dict(makeup=1)),('f6',1,0,dict(eye=.82,slant=1.4,nose=.84,cheek=1.1,long=.90),'light','bob','bl','d','stripe',{}),
+ ('f7',1,1,dict(nosew=1.25,lips=1.4,wide=1.04),'brown','curly','bl','b','tee',{}),('f8',1,0,dict(age=1.05,nose=1.05,lips=.82,long=.97),'fair','bun','wh','u','tee',{}),
+ ('f9',1,1,dict(nose=.96,chin=1.1,jaw=1.04,mouthw=1.06),'fair','pony','bd','u','tee',dict(fre=.4)),('f10',1,0,dict(fat=.8,wide=1.07,lips=1.1),'olive','long','db','h','tee',{}),
+ ('f11',1,1,dict(nose=1.08,cheek=1.15,long=.97,eyey=.001),'light','curly','rd','g','stripe',dict(fre=.8)),('f12',1,0,dict(lips=1.3,nosew=1.1,eye=1.08),'dark','long','bl','d','tee',dict(makeup=1)),
+ ('f13',1,1,dict(chin=.88,nose=.90,mouthw=.95,long=.90),'tan','bun','br','b','tee',{}),('f14',1,0,dict(age=.6,jaw=1.05,brow=1.1),'olive','pony','gr','h','tee',{}),
+ ('f15',1,1,dict(lips=.95,cheek=1.05,wide=.99,long=.98),'fair','bob','rd','g','tee',{})]:
+    W_[n]=(f,sh,fc,tone,hs,_h[hc],_e[ir],top,G_,'denim' if not sh and sum(map(ord,n))%2 else 'cotton',JN if not sh and sum(map(ord,n))%2 else KH,dict(kw,S=512))
 if __name__=='__main__':
     for n in sys.argv[2:]:
         if n.startswith('sim'):sim(sys.argv[1],int(n[3]),int(n[4]));continue

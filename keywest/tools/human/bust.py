@@ -6,7 +6,7 @@ def norm(m):
 def build(F,sk,style,haircol,iris,S=1024,**kw):
     """атлас 2S x S: ліворуч шкіра; праворуч волосся й очі"""
     c,h,m=skin(F,S,sk,haircol,**kw);v,u=np.mgrid[0:S,0:S];th=u2th((u+.5)/S);y=Y1-(Y1-Y0)*(v+.5)/S
-    if style:hl=hairline(F,th);n=gf(np.random.default_rng(5).normal(size=(S,S)),1.5);n/=n.std();k=ss(hl-.004,hl+.007,y+n*.0012)*.88;c=c*(1-k[...,None])+np.array(haircol)*.62*k[...,None]
+    if style:hl=hairline(F,th);n=gf(np.random.default_rng(5).normal(size=(S,S)),1.5);n/=n.std();k=ss(hl-.004,hl+.007,y+n*.0012)*.88;c=c*(1-k[...,None])+np.array(haircol)*(.70+.24*min(1,sum(haircol)/330))*(1+.10*gf(np.random.default_rng(6).normal(size=(S,S)),(9,.7))[...,None]*9)*k[...,None]
     a=np.where(m['hole'],0,255);A=np.zeros((S,2*S,4),np.uint8);A[:,:S]=np.dstack([c,a]).astype(np.uint8);H=card_tex(S//2,S//2,haircol,curl=.12 if style=='curly' else 0) if style else None
     if style:A[:S//2,S:S+S//2]=H
     e=eye_tex(256,iris);A[S//2:S//2+256,S:S+256]=np.dstack([e,np.full((256,256),255)]).astype(np.uint8)

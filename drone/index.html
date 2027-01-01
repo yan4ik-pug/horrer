@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Рій: Війна в небі</title>
+<meta name="claude:search" content="Піксельна стратегія в реальному часі про війну дронів у вигаданому світі. Гравець будує заводи й електростанції, ставить ППО, запускає дрони та ракети, веде наступ і домовляється з країнами. Між боями відкриває покращення й вигляд дронів. Українська та англійська, для телефона й комп’ютера.">
+<style>
+@font-face{font-family:Russo;src:url(fonts/russoone-cyrillic.woff2);unicode-range:U+400-4FF}
+@font-face{font-family:Russo;src:url(fonts/russoone-latin.woff2);unicode-range:U+0-2FF,U+2000-20FF}
+@font-face{font-family:Rubik;src:url(fonts/rubik-cyrillic.woff2);font-weight:300 900;unicode-range:U+400-4FF}
+@font-face{font-family:Rubik;src:url(fonts/rubik-latin.woff2);font-weight:300 900;unicode-range:U+0-2FF,U+2000-20FF}
+:root{color-scheme:dark;--p:#18252c;--p2:#24353d;--ln:#3d535d;--ink:#eef4f2;--dim:#a9bcc0;--hot:#ff6a45;--me:#35c9b4;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1c27;color:var(--ink);font:500 15px/1.35 Rubik,system-ui,sans-serif;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+button{font:inherit;color:inherit;background:var(--p2);border:0;border-radius:4px;min-height:44px;padding:6px 12px;box-shadow:inset 0 2px #ffffff1c,inset 0 -3px #0006;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #fff}button:disabled{opacity:.45}
+.hot{background:var(--hot);color:#1c0a04;font-family:Russo}.me{background:var(--me);color:#04201c;font-family:Russo}
+img{image-rendering:pixelated;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{pointer-events:auto}
+#top{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(6px + var(--t)) calc(8px + var(--r)) 0 calc(8px + var(--l));pointer-events:none}
+#top>*{pointer-events:auto}
+.st{display:flex;background:#101b21e8;border-radius:4px;height:44px;align-items:center;overflow:hidden}
+.st span{padding:0 10px;line-height:1.1;font:15px/1.1 Russo;font-variant-numeric:tabular-nums;white-space:nowrap}.st small{display:block;font:500 13px/1.1 Rubik;color:var(--dim)}
+.bad{color:#ff8d76!important}
+#top .sp{flex:1}
+#dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:5px;padding:0 calc(8px + var(--r)) calc(7px + var(--b)) calc(8px + var(--l));pointer-events:none}
+#dock button{pointer-events:auto;flex:0 1 104px;height:56px;padding:3px 4px;font:13px/1 Russo;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;background:#1b2a32f2}
+#dock button[aria-pressed=true]{background:var(--me);color:#04201c}#dock img{width:28px;height:28px}
+#tray{position:absolute;left:0;right:0;bottom:calc(68px + var(--b));display:flex;justify-content:safe center;gap:6px;overflow-x:auto;padding:4px calc(8px + var(--r)) 4px calc(8px + var(--l));scrollbar-width:none;pointer-events:none}
+#tray>*{pointer-events:auto;flex:none}
+.card{width:96px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 3px 7px;background:#1b2a32f5;font-size:13px;line-height:1.05;text-align:center}
+.card img{height:36px}.card b{font:14px/1 Russo;color:#ffe08a}.card[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--hot)}.card.no b{color:#ff8d76}
+.nat{display:flex;flex-direction:column;gap:5px;background:#1b2a32f5;border-radius:4px;padding:8px;width:250px}
+.nat h3{margin:0;font:15px/1 Russo;display:flex;gap:7px;align-items:center}.nat i{width:14px;height:14px;flex:none}.nat p{margin:0;font-size:13px;color:var(--dim)}
+.nat div{display:flex;gap:4px}.nat button{flex:1;padding:3px 4px;font-size:13px}
+#col{position:absolute;left:50%;transform:translateX(-50%);top:calc(56px + var(--t));width:min(560px,92vw);pointer-events:none}#col,#msg{display:flex;flex-direction:column;align-items:center;gap:4px}
+#msg div{background:#101b21ee;padding:6px 12px;border-radius:4px;font-size:14px;animation:in .2s;text-align:center}#msg .al{background:#8e1f1a}#msg .gd{background:#135f54}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+#hint{background:#fff3d6;color:#2a1a08;padding:9px 14px;border-radius:4px;max-width:min(480px,90vw);font-weight:600;text-align:center;pointer-events:none}
+#side{position:absolute;right:calc(8px + var(--r));top:calc(58px + var(--t));width:220px;background:#1b2a32f8;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:6px}
+#side h3{margin:0;font:16px/1.1 Russo}#side p{margin:0;font-size:14px;color:var(--dim)}
+#scr{position:fixed;inset:0;background:linear-gradient(90deg,#0c1c27f2 0,#0c1c27cc 55%,#0c1c2740);overflow:auto;padding:calc(18px + var(--t)) calc(20px + var(--r)) calc(18px + var(--b)) calc(20px + var(--l))}
+#scr.full{background:#13222af7}
+h1{font:clamp(44px,9vw,84px)/.9 Russo;margin:0}h1 small{display:block;font-size:.34em;color:var(--hot);margin-top:8px}h2{font:26px/1.1 Russo;margin:0}
+.menu{display:flex;flex-direction:column;gap:10px;max-width:400px;min-height:100%;justify-content:center}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>button{flex:1}
+.big{min-height:60px;font-size:20px}.coin{font:18px Russo;color:#ffe08a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px;max-width:980px}
+.it{background:var(--p2);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:6px;justify-content:space-between}.it h3{margin:0;font:16px/1.1 Russo}.it p{margin:0;font-size:14px;color:var(--dim)}
+.bar{height:8px;background:#0d171c;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--me)}
+#toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#fff3d6;color:#2a1a08;padding:10px 16px;border-radius:4px;font-weight:600;z-index:9}
+@media(max-width:560px){#top{flex-wrap:wrap}.st span{padding:0 7px;font-size:14px}#top .sp{display:none}#col{top:calc(108px + var(--t))}#side{top:calc(108px + var(--t))}.pname{display:none}}
+@media(max-height:430px){.card{height:74px}.card img{height:28px}#dock button{height:48px}#dock img{width:22px;height:22px}#tray{bottom:calc(58px + var(--b))}#hint{padding:6px 12px;font-size:14px}.menu{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" hidden><div id="top"></div><div id="col"><div id="hint" hidden></div><div id="msg" aria-live="polite"></div></div><div id="side" hidden></div><div id="tray"></div><div id="dock"></div></div>
+<main id="scr"></main><div id="toast" hidden></div>
+<script src="game.js"></script><script src="art.js"></script><script src="ui.js"></script>
+</body></html>
